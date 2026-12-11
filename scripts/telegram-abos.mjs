@@ -8,6 +8,7 @@
 // Ein Lauf wartet bis zu MINUTES Minuten auf neue Nachrichten, damit Antworten nach Sekunden kommen.
 // Geänderte Abos werden sofort ins Projekt geschrieben (in GitHub Actions per git push).
 import { execSync } from 'node:child_process';
+import fs from 'node:fs';
 import { TOKEN, PAGE, loadAbos, saveAbos, tg, html } from './telegram.mjs';
 
 if (!TOKEN) { console.log('Telegram ist noch nicht eingerichtet (Geheimnis TELEGRAM_TOKEN fehlt).'); process.exit(0); }
@@ -79,3 +80,5 @@ do {
   saved++;
 } while (Date.now() < until - 10e3);
 console.log(saved ? `${saved}-mal gespeichert` : 'Keine neuen Nachrichten.');
+// Nach einem vollen Lauf soll der Arbeitsablauf gleich den nächsten starten (lückenlos).
+if (MINUTES && process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'weiter=1\n');

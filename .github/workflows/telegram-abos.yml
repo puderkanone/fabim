@@ -1,11 +1,12 @@
 name: Telegram-Abos
 
-# Alle 10 Minuten startet ein Lauf, der knapp 10 Minuten lang auf Nachrichten an den Bot wartet
-# (Abo setzen, /test, /status, /stop). So kommen Antworten meist nach wenigen Sekunden.
+# Der Bot wartet in einem langen Lauf (5 Stunden) auf Nachrichten (Abo setzen, /test, /status, /stop)
+# und antwortet nach wenigen Sekunden. Am Ende startet der Lauf sofort den nächsten, damit der Bot
+# ohne Lücke erreichbar bleibt. Der Zeitplan ist nur die Reserve, falls die Kette einmal abreißt.
 # Geänderte Abos schreibt das Skript selbst verschlüsselt ins Projekt.
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 concurrency:
@@ -13,18 +14,25 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   abos:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 320
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Auf Nachrichten warten
+        id: lesen
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          MINUTES: 9.5
+          MINUTES: 300
         run: node scripts/telegram-abos.mjs
+      - name: Nächsten Lauf starten
+        if: steps.lesen.outputs.weiter == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run telegram-abos.yml --ref main
