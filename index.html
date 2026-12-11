@@ -411,6 +411,38 @@
   .chip.live .sc { color:oklch(0.78 0.16 40); }
   .chip small { font-size:11px; font-weight:700; text-transform:uppercase; opacity:.75; }
 
+  /* Heute/Live, neue Karten */
+  .live-band { display:block; padding:12px 12px 14px; }
+  .live-head { display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; margin-bottom:10px; }
+  .live-sub { font-size:13px; font-weight:600; opacity:.75; }
+  .live-others { display:flex; flex-wrap:wrap; gap:6px; margin-left:auto; }
+  .live-others button { padding:6px 10px; border:1px solid oklch(1 0 0 / .28); border-radius:4px; color:var(--paper); font-weight:700; font-size:13px; }
+  .live-others button:hover { background:oklch(1 0 0 / .12); }
+  .live-others b { color:oklch(0.8 0.15 45); }
+  .live-empty { margin:0; font-size:14px; opacity:.8; }
+  .live-strip { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(220px, 250px); gap:8px; overflow-x:auto; padding-bottom:4px; }
+  .lc { display:flex; flex-direction:column; gap:6px; padding:10px 12px; border-left:4px solid transparent; border-radius:5px; background:oklch(1 0 0 / .08); color:var(--paper); text-align:left; }
+  .lc:hover { background:oklch(1 0 0 / .17); }
+  .lc.live { border-left-color:oklch(0.72 0.18 35); background:oklch(1 0 0 / .13); }
+  .lc-top { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:20px; font:800 12px/1 var(--f); letter-spacing:.06em; text-transform:uppercase; }
+  .lc-top .st { opacity:.8; }
+  .lc.live .st { opacity:1; color:oklch(0.8 0.15 45); font-size:15px; letter-spacing:.02em; }
+  .lc.live .st::before { content:""; display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; background:currentColor; vertical-align:1px; animation:pulse 1.4s ease-in-out infinite; }
+  .lc-row { display:grid; grid-template-columns:24px minmax(0,1fr) auto; align-items:center; gap:8px; }
+  .lc-row .crest { width:24px; height:24px; }
+  .lc-row b { overflow:hidden; font-weight:700; font-size:15px; white-space:nowrap; text-overflow:ellipsis; }
+  .lc-row .n { min-width:1ch; font:italic 900 26px/1 var(--f); text-align:right; }
+  .lc.done .lost { opacity:.5; }
+  .lc-goal { overflow:hidden; padding-top:6px; border-top:1px solid oklch(1 0 0 / .14); font-size:12px; white-space:nowrap; text-overflow:ellipsis; opacity:.85; }
+  .lc .tor { padding:3px 7px; border-radius:3px; background:oklch(0.72 0.18 35); color:var(--ink); font-size:12px; letter-spacing:.08em; }
+  .lc.goal { animation:goal-band 1.4s ease-out 3; }
+  @keyframes goal-band { from { background:oklch(0.72 0.18 35 / .6); } }
+  .game .last-goal { margin:0; padding:7px 12px 9px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
+  .game.goal-flash { animation:goal-card 1.4s ease-out 3; }
+  @keyframes goal-card { from { box-shadow:0 0 0 5px var(--accent); } }
+  @media (max-width:560px) { .live-strip { grid-auto-columns:minmax(205px, 78%); } .live-others { margin-left:0; } }
+  @media (prefers-reduced-motion: reduce) { .lc.goal, .game.goal-flash, .lc.live .st::before { animation:none; } }
+
   /* Torjäger */
   .scorers { padding:12px 2px 4px; }
   .seg.small button { padding:6px 12px; font-size:14px; }
@@ -726,18 +758,22 @@ function gameCard(m) {
   if (done) { s1 = end.pointsTeam1; s2 = end.pointsTeam2; head = `<span><b>Endstand</b></span>`; }
   else if (running) { s1 = goal?.scoreTeam1 ?? 0; s2 = goal?.scoreTeam2 ?? 0; head = `<span class="live">● Läuft</span>`; }
   else if (started) head = `<span><b>${dateShort(date)}</b> · Ergebnis fehlt</span>`;
+  const ns = nowState(m), flash = goalFlash(ns);
+  if (!done && ns.st === 'live') { s1 = ns.s1; s2 = ns.s2; head = `<span class="live">● ${ns.info ? `Live · ${esc(ns.label)}` : 'Läuft'}</span>`; }
+  else if (!done && ns.st === 'done') { s1 = ns.s1; s2 = ns.s2; head = '<span><b>Abpfiff</b></span>'; }
+  const lastGoal = ns.st !== 'pre' && ns.info?.goals.at(-1);
   const side = (t, own, other) => `<div class="side ${done && own < other ? 'lost' : ''}" style="--club:${clubColor(t).color}">
     ${teamButton(t, `${crest(t)}<span><b>${esc(short(t))}</b>${positions[t.teamId] ? `<small>${positions[t.teamId]}.</small>` : ''}</span>`)}
     <span class="n">${own}</span></div>`;
   let chance = '';
-  if (!done && !running) {
+  if (!done && !running && ns.st === 'pre') {
     const [p1, x, p2] = percent(predict(m.team1.teamId, m.team2.teamId));
     chance = `<div class="chance"><div class="bar" aria-hidden="true"><i style="flex:${p1}"></i><i style="flex:${x}"></i><i style="flex:${p2}"></i></div>
       <p><span><b>${p1} %</b> ${esc(short(m.team1))}</span><span><b>${x} %</b> Remis</span><span>${esc(short(m.team2))} <b>${p2} %</b></span></p></div>`;
   }
-  return `<article class="game ${[m.team1.teamId, m.team2.teamId].includes(favId()) ? 'is-fav' : ''}" data-teams="${m.team1.teamId},${m.team2.teamId}">
+  return `<article class="game ${[m.team1.teamId, m.team2.teamId].includes(favId()) ? 'is-fav' : ''} ${flash ? 'goal-flash' : ''}" data-teams="${m.team1.teamId},${m.team2.teamId}">
     <button class="game-top" data-match="${m.matchID}">${head}<span class="go">Aufstellung ›</span></button>
-    ${side(m.team1, s1, s2)}${side(m.team2, s2, s1)}${chance}
+    ${side(m.team1, s1, s2)}${side(m.team2, s2, s1)}${lastGoal ? `<p class="last-goal">⚽ ${goalText(lastGoal, m)}</p>` : ''}${chance}
   </article>`;
 }
 // Spieltag, um den es gerade geht: der des nächsten Spiels, sonst der letzte gespielte.
@@ -854,19 +890,24 @@ const tokens = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 const similarity = (a, b) => a.filter(x => b.some(y => x.slice(0, 5) === y.slice(0, 5))).length;
 const berlinDay = d => d.toLocaleDateString('sv-SE', { timeZone:'Europe/Berlin' }).replace(/-/g, '');
 
-async function findEvent(m, league) {
+function pickEvent(m, events) {
+  if (m.espnId) return events.find(ev => String(ev.id) === String(m.espnId)) ?? null;
   const t1 = tokens(m.team1.teamName + ' ' + m.team1.shortName), t2 = tokens(m.team2.teamName + ' ' + m.team2.shortName);
+  let best = null, bestScore = 0;
+  for (const ev of events) {
+    const sides = ev.competitions[0].competitors;
+    const name = c => tokens(`${c.team.displayName} ${c.team.shortDisplayName} ${c.team.location ?? ''}`);
+    const home = sides.find(c => c.homeAway === 'home'), away = sides.find(c => c.homeAway === 'away');
+    const s1 = similarity(t1, name(home)), s2 = similarity(t2, name(away));
+    if (s1 && s2 && s1 + s2 > bestScore) { best = ev; bestScore = s1 + s2; }
+  }
+  return best;
+}
+async function findEvent(m, league) {
   for (const shift of [0, -1, 1]) {
     const day = berlinDay(new Date(kickoff(m).getTime() + shift * 864e5));
     const board = await espn(`${ESPN_LEAGUE[league]}/scoreboard?dates=${day}`, 60e3);
-    let best = null, bestScore = 0;
-    for (const ev of board.events ?? []) {
-      const sides = ev.competitions[0].competitors;
-      const name = c => tokens(`${c.team.displayName} ${c.team.shortDisplayName} ${c.team.location ?? ''}`);
-      const home = sides.find(c => c.homeAway === 'home'), away = sides.find(c => c.homeAway === 'away');
-      const s1 = similarity(t1, name(home)), s2 = similarity(t2, name(away));
-      if (s1 && s2 && s1 + s2 > bestScore) { best = ev; bestScore = s1 + s2; }
-    }
+    const best = pickEvent(m, board.events ?? []);
     if (best) return best;
   }
   return null;
@@ -1357,7 +1398,57 @@ function countdown(date) {
   if (days) return `in ${days} ${days === 1 ? 'Tag' : 'Tagen'}${hours ? ` und ${hours} Std.` : ''}`;
   return hours ? `in ${hours} Std. ${rest} Min.` : min ? `in ${rest} Min.` : 'gleich';
 }
-const isLive = (m, now = new Date()) => !isDone(m) && kickoff(m) <= now && now - kickoff(m) < 3 * 3600e3;
+const isLive = (m, now = new Date()) => nowState(m, now).st === 'live';
+/* ---------- Live-Stand (ESPN-Anzeigetafel, alle 30 Sekunden während der Spiele) ---------- */
+let liveInfo = new Map(), liveOthers = [], liveTime = null, liveRequest = 0;
+function eventInfo(ev) {
+  const st = ev.status ?? ev.competitions[0].status ?? {}, type = st.type ?? {};
+  const sides = ev.competitions[0].competitors, home = sides.find(c => c.homeAway === 'home'), away = sides.find(c => c.homeAway === 'away');
+  const goals = (ev.competitions[0].details ?? []).filter(d => d.scoringPlay).map(d => ({
+    home:d.team?.id === home.team.id, min:d.clock?.displayValue ?? '', pen:d.penaltyKick, own:d.ownGoal,
+    name:d.athletesInvolved?.[0]?.shortName ?? d.athletesInvolved?.[0]?.displayName ?? 'Tor' }));
+  return { state:type.state, half:type.name === 'STATUS_HALFTIME', s1:Number(home.score ?? 0), s2:Number(away.score ?? 0), clock:st.displayClock ?? '', goals };
+}
+// Stand eines Spiels jetzt: erst das Ergebnis von OpenLigaDB, sonst der Live-Stand von ESPN, sonst die Uhrzeit.
+function nowState(m, now = new Date()) {
+  const info = liveInfo.get(m.matchID), end = endResult(m);
+  if (m.matchIsFinished && end) return { st:'done', s1:end.pointsTeam1, s2:end.pointsTeam2, label:'Ende', info };
+  if (info?.state === 'post') return { st:'done', s1:info.s1, s2:info.s2, label:'Ende', info };
+  if (info?.state === 'in') return { st:'live', s1:info.s1, s2:info.s2, label:info.half ? 'Halbzeit' : info.clock || 'läuft', info };
+  if (!info && !m.matchIsFinished && kickoff(m) <= now && now - kickoff(m) < 3 * 3600e3) {
+    const g = m.goals.at(-1);
+    return { st:'live', s1:g?.scoreTeam1 ?? 0, s2:g?.scoreTeam2 ?? 0, label:'läuft' };
+  }
+  return { st:'pre', label:`${clock(kickoff(m))} Uhr`, info };
+}
+const goalFlash = ns => ns.info?.flash && Date.now() - ns.info.flash < 90e3;
+const goalText = (g, m) => `${esc(g.name)} ${esc(g.min)}${g.pen ? ' (Elfmeter)' : ''}${g.own ? ' (Eigentor)' : ''} · ${esc(short(g.home ? m.team1 : m.team2))}`;
+async function liveSync() {
+  if (!data) return;
+  const league = data.league, now = new Date(), today = berlinDay(now), request = ++liveRequest;
+  const others = Object.keys(LEAGUE_NAME).filter(l => l !== league);
+  const boards = await Promise.all([league, ...others].map(l => espn(`${ESPN_LEAGUE[l]}/scoreboard?dates=${today}`, 25e3).catch(() => null)));
+  if (request !== liveRequest || data?.league !== league) return;
+  const before = JSON.stringify([...liveInfo].map(([id, i]) => [id, i.state, i.s1, i.s2, i.clock]));
+  const next = new Map();
+  for (const m of data.matches.filter(m => berlinDay(kickoff(m)) === today)) {
+    const ev = boards[0] && pickEvent(m, boards[0].events ?? []);
+    if (!ev) continue;
+    const info = eventInfo(ev), old = liveInfo.get(m.matchID);
+    if (old && info.s1 + info.s2 > old.s1 + old.s2) info.flash = Date.now();
+    else if (old?.flash) info.flash = old.flash;
+    next.set(m.matchID, info);
+  }
+  liveInfo = next;
+  liveTime = now;
+  liveOthers = others.map((l, i) => ({ league:l, events:boards[i + 1]?.events ?? [] })).filter(o => o.events.length);
+  renderLive();
+  if (JSON.stringify([...liveInfo].map(([id, i]) => [id, i.state, i.s1, i.s2, i.clock])) !== before) { renderMatches(); renderMine(); }
+}
+function needsLive(now = new Date()) {
+  const today = berlinDay(now);
+  return !!data?.matches.some(m => berlinDay(kickoff(m)) === today && !isDone(m) && kickoff(m) - now < 15 * 60e3 && liveInfo.get(m.matchID)?.state !== 'post');
+}
 function renderMine() {
   const box = $('mine'), id = favId(), team = id && data.teams[id];
   box.hidden = false;
@@ -1374,8 +1465,8 @@ function renderMine() {
   const game = (m, inner) => { const [word, rival] = rivalOf(m); return `<button class="mine-game" data-match="${m.matchID}">${inner}<span>${word}</span>${crest(rival)}<b>${esc(short(rival))}</b></button>`; };
   let nextCell = '<small>Nächstes Spiel</small><span class="meta">Kein Spiel angesetzt.</span>';
   if (live) {
-    const g = live.goals.at(-1), home = live.team1.teamId === id, own = home ? g?.scoreTeam1 ?? 0 : g?.scoreTeam2 ?? 0, other = home ? g?.scoreTeam2 ?? 0 : g?.scoreTeam1 ?? 0;
-    nextCell = `<small>Jetzt live</small>${game(live, `<span class="count">${own}:${other}</span>`)}<span class="meta">Antippen für Aufstellung und Spielverlauf</span>`;
+    const ns = nowState(live), home = live.team1.teamId === id, own = home ? ns.s1 : ns.s2, other = home ? ns.s2 : ns.s1;
+    nextCell = `<small>Jetzt live · ${esc(ns.label)}</small>${game(live, `<span class="count">${own}:${other}</span>`)}<span class="meta">Antippen für Aufstellung und Spielverlauf</span>`;
   } else if (next) {
     const chance = percent(data.predict(next.team1.teamId, next.team2.teamId))[next.team1.teamId === id ? 0 : 2];
     nextCell = `<small>Nächstes Spiel</small><span class="count">${countdown(kickoff(next))}</span>${game(next, '')}
@@ -1391,18 +1482,29 @@ function renderMine() {
 }
 function renderLive(now = new Date()) {
   const box = $('live'), today = berlinDay(now);
-  const list = data.matches.filter(m => berlinDay(kickoff(m)) === today).sort((a, b) => kickoff(a) - kickoff(b));
-  if (!list.length) { box.hidden = true; box.innerHTML = ''; return; }
-  const state = m => isDone(m) ? 'done' : isLive(m, now) ? 'live' : 'pre';
+  const order = { live:0, pre:1, done:2 };
+  const list = data.matches.filter(m => berlinDay(kickoff(m)) === today).map(m => ({ m, ns:nowState(m, now) }))
+    .sort((x, y) => order[x.ns.st] - order[y.ns.st] || kickoff(x.m) - kickoff(y.m));
+  if (!list.length && !liveOthers.length) { box.hidden = true; box.innerHTML = ''; return; }
+  const running = list.filter(x => x.ns.st === 'live').length;
+  const others = liveOthers.map(o => {
+    const n = o.events.filter(ev => (ev.status ?? ev.competitions[0].status)?.type?.state === 'in').length;
+    return `<button data-liga="${o.league}">${LEAGUE_NAME[o.league]}: ${o.events.length} ${o.events.length === 1 ? 'Spiel' : 'Spiele'}${n ? ` · <b>${n} live</b>` : ''}</button>`;
+  }).join('');
+  const card = ({ m, ns }) => {
+    const shown = ns.st !== 'pre', last = shown && ns.info?.goals.at(-1), flash = ns.st === 'live' && goalFlash(ns);
+    const row = (t, own, other) => `<span class="lc-row ${ns.st === 'done' && own < other ? 'lost' : ''}">${crest(t)}<b>${esc(short(t))}</b><span class="n">${shown ? own : ''}</span></span>`;
+    const label = ns.st === 'live' ? ns.label : ns.st === 'done' ? 'Ende' : ns.label;
+    return `<button class="lc ${ns.st} ${flash ? 'goal' : ''}" data-match="${m.matchID}" aria-label="${esc(m.team1.teamName)} gegen ${esc(m.team2.teamName)}: ${shown ? `${ns.s1}:${ns.s2}, ${label}` : `Anpfiff ${label}`}">
+      <span class="lc-top"><span class="st">${esc(label)}</span>${flash ? '<span class="tor">Tor!</span>' : ''}</span>
+      ${row(m.team1, ns.s1, ns.s2)}${row(m.team2, ns.s2, ns.s1)}
+      ${last ? `<span class="lc-goal">⚽ ${goalText(last, m)}</span>` : ''}</button>`;
+  };
   box.hidden = false;
-  box.innerHTML = `<h2 class="live-title">${list.some(m => state(m) === 'live') ? '<span class="dot"></span>Live' : 'Heute'}</h2>
-    <div class="live-strip">${list.map(m => {
-      const st = state(m), end = endResult(m), g = m.goals.at(-1);
-      const score = st === 'done' ? `${end.pointsTeam1}:${end.pointsTeam2}` : st === 'live' ? `${g?.scoreTeam1 ?? 0}:${g?.scoreTeam2 ?? 0}` : clock(kickoff(m));
-      return `<button class="chip ${st}" data-match="${m.matchID}" aria-label="${esc(m.team1.teamName)} gegen ${esc(m.team2.teamName)}, ${st === 'pre' ? 'Anpfiff ' + score + ' Uhr' : score}">
-        <span class="t">${esc(short(m.team1))}</span>${crest(m.team1)}<span class="sc">${score}</span>${crest(m.team2)}<span class="t">${esc(short(m.team2))}</span>
-        <small>${st === 'live' ? 'läuft' : st === 'done' ? 'Ende' : 'Uhr'}</small></button>`;
-    }).join('')}</div>`;
+  box.innerHTML = `<div class="live-head"><h2 class="live-title">${running ? '<span class="dot"></span>Live' : 'Heute'}</h2>
+      <span class="live-sub">${list.length ? `${list.length} ${list.length === 1 ? 'Spiel' : 'Spiele'}${running ? ` · ${running} ${running === 1 ? 'läuft' : 'laufen'}` : ''}` : 'Heute keine Spiele in diesem Wettbewerb'}${liveTime ? ` · aktualisiert ${clock(liveTime)} Uhr` : ''}</span>
+      ${others ? `<div class="live-others">${others}</div>` : ''}</div>
+    ${list.length ? `<div class="live-strip">${list.map(card).join('')}</div>` : ''}`;
 }
 // Vereine aus der ESPN-Statistik den eigenen Vereinen zuordnen.
 function teamFromEspn(t) {
@@ -1467,6 +1569,7 @@ async function load() {
     renderTable();
     renderMine();
     renderLive();
+    liveSync();
     if ($('sheet').open) renderSheet(true);
     const next = matches.filter(isUpcoming).sort((a, b) => kickoff(a) - kickoff(b))[0];
     setStatus(`${LEAGUE_NAME[league]} ${season}/${String(season + 1).slice(2)}${next ? ` · als Nächstes <span class="circled">${dayName(next)}</span>` : ''} · Stand ${clock(new Date())} Uhr`);
@@ -1515,6 +1618,8 @@ $('matches').addEventListener('focusout', () => mark(null));
 
 if (matchMedia('(max-width:1099px)').matches) document.body.dataset.panel = store.get('panel') ?? 'table';
 setInterval(load, 60000);
+setInterval(() => { if (!document.hidden && needsLive()) liveSync(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && data) liveSync(); });
 load();
 </script>
 </body>
