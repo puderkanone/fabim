@@ -34,16 +34,22 @@ function testText(abo) {
   ].filter(Boolean).join('\n');
 }
 
+// Speichert die Abos und schiebt sie ins Projekt. Scheitert das Hochladen (jemand anderes hat gerade
+// etwas hochgeladen), wird es bis zu dreimal neu versucht. Der Bot läuft in jedem Fall weiter.
 function persist(abos) {
   saveAbos(abos);
   if (!process.env.GITHUB_ACTIONS) return;
   const run = cmd => execSync(cmd, { stdio:'inherit' });
-  run('git config user.name "github-actions[bot]"');
-  run('git config user.email "41898283+github-actions[bot]@users.noreply.github.com"');
-  run('git add scripts/abos.enc');
-  run('git commit -q -m "Telegram-Abos aktualisiert"');
-  run('git pull -q --rebase');
-  run('git push -q');
+  try {
+    run('git config user.name "github-actions[bot]"');
+    run('git config user.email "41898283+github-actions[bot]@users.noreply.github.com"');
+    run('git add scripts/abos.enc');
+    run('git commit -q -m "Telegram-Abos aktualisiert"');
+  } catch (e) { console.log('Nichts zu speichern:', e.message); return; }
+  for (let i = 0; i < 3; i++) {
+    try { run('git pull -q --rebase -X theirs'); run('git push -q'); return; }
+    catch (e) { console.log(`Hochladen fehlgeschlagen (Versuch ${i + 1}):`, e.message); try { run('git rebase --abort'); } catch {} }
+  }
 }
 
 const abos = loadAbos();
