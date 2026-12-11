@@ -1785,7 +1785,7 @@ function toggleTheme() {
 
 /* ---------- Mitteilungen (Telegram) ---------- */
 // Benutzername des Telegram-Bots (ohne @). Leer, solange der Bot noch nicht angelegt ist.
-const TG_BOT = '';
+const TG_BOT = 'fabim_fussball_bot';
 const ntChoice = (() => { try { return { w:true, e:false, c:false, t:true, ...JSON.parse(store.get('ntChoice') ?? '{}') }; } catch { return { w:true, e:false, c:false, t:true }; } })();
 let ntTeam = null, ntState = 'none';
 // ESPN-Nummer des Lieblingsvereins (für die Tor-Mitteilungen). In der CL sind die Nummern schon die von ESPN.
