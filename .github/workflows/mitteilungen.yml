@@ -1,0 +1,37 @@
+name: Mitteilungen
+
+# Zeiten in UTC (Winter: +1 Stunde, Sommer: +2 Stunden für deutsche Zeit).
+on:
+  schedule:
+    - cron: '0 15 * * 5'   # Freitag 16 Uhr: Wochenend-Vorschau
+    - cron: '0 8 * * 1'    # Montag 9 Uhr: Ergebnisse und Tabellenspitze
+    - cron: '0 10 * * 2'   # Dienstag 11 Uhr: Champions League der Woche
+  workflow_dispatch:
+    inputs:
+      art:
+        description: 'Welche Mitteilung?'
+        type: choice
+        options: [wochenende, ergebnisse, cl]
+
+permissions:
+  contents: write
+
+jobs:
+  senden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/mitteilungen.mjs ${{ inputs.art }}
+      # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderungen ab. Ein kleiner Eintrag hält ihn wach.
+      - name: Zeitplan wach halten
+        if: github.event_name == 'schedule'
+        run: |
+          date -u +"%Y-%m-%dT%H:%MZ" > scripts/letzter-lauf.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add scripts/letzter-lauf.txt
+          git commit -m "Mitteilungen: letzter Lauf" || true
+          git push || true

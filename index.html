@@ -496,6 +496,24 @@
   .toast span { font-weight:700; }
   .toast.against { background:var(--card); color:var(--ink); }
 
+  /* Mitteilungen */
+  dialog#notify { width:min(580px, 94vw); max-height:92dvh; padding:20px 22px 18px; border:2px solid var(--ink); border-radius:6px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
+  dialog#notify::backdrop { background:oklch(0.1 0.01 260 / .55); }
+  .nt-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .nt-head h2 { margin:0; font:italic 900 extra-condensed 38px/1 var(--f); text-transform:uppercase; }
+  .nt-lead { margin:10px 0 12px; font-size:16px; }
+  .nt-steps { margin:0 0 14px; padding-left:22px; font-size:15px; }
+  .nt-steps li + li { margin-top:6px; }
+  .nt-steps a { color:var(--accent); font-weight:800; }
+  .nt-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 14px; margin-bottom:8px; padding:12px 14px; border:1.5px solid var(--line); border-left:5px solid var(--accent); border-radius:4px; background:var(--card); }
+  .nt-row b { font-weight:800; }
+  .nt-row small { display:block; color:var(--muted); font-size:13px; }
+  .nt-row code { display:inline-block; margin-top:5px; padding:2px 6px; border-radius:3px; background:var(--soft); font-size:12px; user-select:all; }
+  .nt-act { display:flex; flex-wrap:wrap; gap:6px; }
+  .nt-act a, .nt-act button { padding:7px 11px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--ink); font-weight:800; font-size:13px; text-decoration:none; white-space:nowrap; }
+  .nt-act a { border-color:var(--accent); background:var(--accent); color:#fff; }
+  .nt-act button:hover { background:var(--soft); }
+
   /* Torjäger */
   .scorers { padding:12px 2px 4px; }
   .seg.small button { padding:6px 12px; font-size:14px; }
@@ -611,9 +629,26 @@
     <button data-liga="bl2">2. Liga</button>
     <button data-liga="cl">Champions League</button>
   </div>
+  <button class="theme-btn" data-notify aria-label="Mitteilungen einrichten" title="Mitteilungen aufs Handy">🔔</button>
   <button class="theme-btn" data-theme-toggle aria-label="Dunkles Design einschalten" title="Hell oder dunkel">☾</button>
   </div>
 </header>
+<dialog id="notify" aria-labelledby="notify-title">
+  <div class="nt-head"><h2 id="notify-title">Mitteilungen</h2><button class="round" data-notify-close aria-label="Schließen">×</button></div>
+  <p class="nt-lead">Kurze Nachrichten aufs Handy, auch wenn die Seite zu ist. Nimm nur, was du willst.</p>
+  <ol class="nt-steps">
+    <li><b>App „ntfy“ installieren</b> (kostenlos, ohne Konto): <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a> · <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a></li>
+    <li>Unten auf <b>Abonnieren</b> tippen. Klappt das nicht: Namen kopieren, in der App auf <b>+</b> tippen und einfügen.</li>
+    <li>Mit <b>Test</b> prüfen, ob die Nachricht ankommt.</li>
+  </ol>
+  <div class="nt-row"><div><b>Freitag, 16 Uhr: Wochenend-Vorschau</b><small>Wer in der 1. und 2. Liga wann spielt</small><code>fb-25nfudw3zi-wochenende</code></div>
+    <div class="nt-act"><a href="ntfy://ntfy.sh/fb-25nfudw3zi-wochenende">Abonnieren</a><button data-copy="fb-25nfudw3zi-wochenende">Name kopieren</button><button data-probe="fb-25nfudw3zi-wochenende">Test</button></div></div>
+  <div class="nt-row"><div><b>Montag, 9 Uhr: Ergebnisse</b><small>Alle Ergebnisse der 1. Liga und die Tabellenspitze</small><code>fb-25nfudw3zi-ergebnisse</code></div>
+    <div class="nt-act"><a href="ntfy://ntfy.sh/fb-25nfudw3zi-ergebnisse">Abonnieren</a><button data-copy="fb-25nfudw3zi-ergebnisse">Name kopieren</button><button data-probe="fb-25nfudw3zi-ergebnisse">Test</button></div></div>
+  <div class="nt-row"><div><b>Dienstag, 11 Uhr: Champions League</b><small>Die Spiele der Woche, deutsche Vereine markiert (nur in CL-Wochen)</small><code>fb-25nfudw3zi-cl</code></div>
+    <div class="nt-act"><a href="ntfy://ntfy.sh/fb-25nfudw3zi-cl">Abonnieren</a><button data-copy="fb-25nfudw3zi-cl">Name kopieren</button><button data-probe="fb-25nfudw3zi-cl">Test</button></div></div>
+  <p class="note">Verschickt werden die Nachrichten von einem Zeitplan bei GitHub über den freien Dienst ntfy.sh. Von dir wird nichts gespeichert. Abbestellen: das Thema in der App löschen.</p>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="assertive" hidden></div>
 <main>
   <section class="live-band" id="live" aria-label="Spiele heute" hidden></section>
@@ -1618,6 +1653,21 @@ function toggleTheme() {
   themeButton();
 }
 
+/* ---------- Mitteilungen (ntfy.sh) ---------- */
+async function copyTopic(button) {
+  try { await navigator.clipboard.writeText(button.dataset.copy); button.textContent = 'Kopiert ✓'; }
+  catch { button.textContent = 'Bitte von Hand kopieren'; }
+  setTimeout(() => { button.textContent = 'Name kopieren'; }, 2500);
+}
+async function probeTopic(button) {
+  button.disabled = true; button.textContent = 'Sendet …';
+  try {
+    const res = await fetch('https://ntfy.sh/', { method:'POST', body:JSON.stringify({ topic:button.dataset.probe, title:'Test von deiner Fußball-Seite', message:'Wenn du das liest, kommen die Mitteilungen an. ⚽', tags:['soccer'], click:location.href }) });
+    button.textContent = res.ok ? 'Gesendet ✓' : 'Fehler';
+  } catch { button.textContent = 'Keine Verbindung'; }
+  setTimeout(() => { button.disabled = false; button.textContent = 'Test'; }, 3000);
+}
+
 function needsLive(now = new Date()) {
   const today = berlinDay(now);
   return !!data?.matches.some(m => berlinDay(kickoff(m)) === today && !isDone(m) && kickoff(m) - now < 15 * 60e3 && liveInfo.get(m.matchID)?.state !== 'post');
@@ -1758,7 +1808,11 @@ document.addEventListener('click', e => {
   const button = e.target.closest('button');
   if (!button) return;
   const d = button.dataset;
-  if (d.tipp) changeTipp(Number(d.tipp), Number(d.i), Number(d.d));
+  if ('notify' in d) $('notify').showModal();
+  else if ('notifyClose' in d) $('notify').close();
+  else if (d.copy) copyTopic(button);
+  else if (d.probe) probeTopic(button);
+  else if (d.tipp) changeTipp(Number(d.tipp), Number(d.i), Number(d.d));
   else if (d.tippClear) clearTipp(Number(d.tippClear));
   else if ('alarm' in d) toggleAlarm();
   else if ('themeToggle' in d) toggleTheme();
@@ -1796,6 +1850,7 @@ $('matches').addEventListener('focusout', () => mark(null));
 
 if (matchMedia('(max-width:1099px)').matches) document.body.dataset.panel = store.get('panel') ?? 'table';
 themeButton();
+$('notify').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('toast').addEventListener('click', e => { e.currentTarget.hidden = true; });
 setInterval(load, 60000);
 setInterval(() => { if (!document.hidden && needsLive()) liveSync(); }, 30000);
