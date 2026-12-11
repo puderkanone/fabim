@@ -589,13 +589,6 @@
   @keyframes sim-pop { 40% { transform:scale(1.25); color:var(--accent); } }
   .sim-board .clock { padding:4px 10px; border-radius:3px; background:var(--ink); color:var(--paper); font:italic 900 18px/1 var(--f); }
   .sim-board .clock.on::before { content:""; display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; background:var(--accent); vertical-align:1px; }
-  .sim-pitch { position:relative; height:58px; margin:14px 0; border-radius:5px; background:repeating-linear-gradient(90deg, var(--grass-a) 0 10%, var(--grass-b) 10% 20%); overflow:hidden; }
-  .sim-pitch::before { content:""; position:absolute; inset:6px; border:2px solid oklch(1 0 0 / .7); border-radius:2px; background:linear-gradient(90deg, transparent calc(50% - 1px), oklch(1 0 0 / .7) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
-  .sim-pitch i { position:absolute; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; box-shadow:0 0 0 2px oklch(0.2 0.01 260), 0 3px 6px oklch(0 0 0 / .35); transition:left .45s ease-in-out; }
-  .sim-pitch .goal-l, .sim-pitch .goal-r { position:absolute; top:18px; bottom:18px; width:6px; background:oklch(1 0 0 / .85); }
-  .sim-pitch .goal-l { left:0; } .sim-pitch .goal-r { right:0; }
-  .sim-pitch .flash { position:absolute; inset:0; display:grid; place-items:center; background:var(--accent); color:#fff; font:italic 900 extra-condensed 40px/1 var(--f); text-transform:uppercase; animation:sim-flash 1.6s ease-out forwards; }
-  @keyframes sim-flash { 0%, 60% { opacity:1; } 100% { opacity:0; } }
   .sim-stats { display:grid; gap:8px; margin:0 0 16px; padding:14px 16px; border:2px solid var(--ink); border-radius:6px; background:var(--card); }
   .sim-stat { display:grid; grid-template-columns:36px 1fr 36px; align-items:center; gap:8px; font-weight:800; }
   .sim-stat span:last-child { text-align:right; }
@@ -643,6 +636,59 @@
   }
   @media (prefers-reduced-motion: reduce) { .sim-board .sc.pop, .sim-pitch .flash, .sim-board .clock.on::before { animation:none; } .sim-pitch i { transition:none; } }
 
+  /* Simulator: Spielfeld, Trainer, Karriere */
+  .sim-board .t small { min-height:1em; font-size:12px; line-height:1.35; color:var(--ink); background:var(--card); padding:0 6px; border-radius:3px; }
+  .sim-board .t small:empty { background:none; }
+  .sim-field { position:relative; margin:14px 0; border:2px solid var(--ink); border-radius:6px; overflow:hidden; background:#3b8746; box-shadow:5px 5px 0 var(--shade); }
+  .sim-field canvas { display:block; width:100%; }
+  .sim-over { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; opacity:0; }
+  .sim-over.on { opacity:1; }
+  .sim-over::before { content:attr(data-text); padding:8px 22px; border-radius:5px; background:var(--accent); color:#fff; font:italic 900 extra-condensed 44px/1 var(--f); text-transform:uppercase; box-shadow:4px 4px 0 oklch(0 0 0 / .35); }
+  .sim-over { font-size:0; }
+  .sim-coach { display:grid; gap:10px; margin:0 0 14px; padding:14px 16px; border:2px solid var(--ink); border-radius:6px; background:var(--card); }
+  .sim-coach-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 14px; }
+  .sim-coach-head b { font:italic 900 20px/1.1 var(--f); text-transform:uppercase; }
+  .fit-label { display:flex; align-items:center; gap:8px; font-weight:800; font-size:14px; }
+  .fitbar { display:block; width:110px; height:10px; border-radius:5px; background:var(--soft); overflow:hidden; }
+  .fitbar i { display:block; height:100%; background:var(--accent); }
+  .sim-coach-row { display:grid; grid-template-columns:92px 1fr; align-items:center; gap:10px; }
+  .sim-coach-row > span { font:800 11px/1.2 var(--f); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  .sim-coach-row .seg { flex-wrap:wrap; justify-self:start; }
+  .sim-subst { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
+  .sim-subst small { color:var(--muted); font-size:13px; }
+  .sim-ghost:disabled { opacity:.45; cursor:default; }
+  .sim-kicker { margin:0 0 8px; font:800 12px/1.2 var(--f); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  .sim-duel { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; margin:0 0 6px; }
+  .sim-duel span { display:flex; align-items:center; gap:8px; min-width:0; font:italic 900 22px/1.1 var(--f); text-transform:uppercase; }
+  .sim-duel span:last-child { flex-direction:row-reverse; text-align:right; }
+  .sim-duel span b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sim-duel .crest { width:34px; height:34px; }
+  .sim-duel i { font-style:normal; color:var(--muted); font-weight:700; }
+  .sim-intro h3, .sim-sub { margin:18px 0 8px; font:italic 900 24px/1 var(--f); text-transform:uppercase; }
+  .sim-intro h3 { margin-top:4px; }
+  .sim-intro p { max-width:60ch; }
+  .sim-intro select { width:100%; max-width:360px; padding:10px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--ink); font:700 16px var(--f); }
+  .sim-career-head { display:flex; align-items:center; gap:14px; margin:0 0 14px; padding:14px 16px; border:2px solid var(--ink); border-radius:6px; background:var(--ink); color:var(--paper); box-shadow:5px 5px 0 var(--accent); }
+  .sim-career-head .hero-crest { flex:none; width:58px; height:58px; }
+  .sim-career-head .hero-crest img { width:40px; height:40px; }
+  .sim-career-head b { display:block; font:italic 900 extra-condensed 28px/1.05 var(--f); text-transform:uppercase; }
+  .sim-career-head span { font-size:15px; }
+  .sim-career-head strong { font-size:19px; }
+  :root[data-theme="dark"] .sim-career-head { background:var(--card); color:var(--ink); }
+  .sim-next { padding:14px 16px; border:2px solid var(--ink); border-radius:6px; background:var(--card); }
+  .sim-next .sim-row { margin-bottom:0; }
+  .sim-verdict { margin:0 0 10px; font:italic 900 26px/1.15 var(--f); }
+  .linkish { padding:0; color:var(--accent); font-weight:800; text-decoration:underline; text-underline-offset:3px; }
+  @media (max-width:560px) {
+    .sim-coach { padding:12px; }
+    .sim-coach-row { grid-template-columns:1fr; gap:5px; }
+    .sim-coach-row .seg button { padding:6px 9px; font-size:13px; }
+    .sim-over::before { font-size:30px; }
+    .sim-duel span { font-size:17px; }
+    .sim-duel .crest { width:26px; height:26px; }
+    .sim-career-head b { font-size:22px; }
+    .sim-board .t small { font-size:11px; }
+  }
   /* Torjäger */
   .scorers { padding:12px 2px 4px; }
   .seg.small button { padding:6px 12px; font-size:14px; }
@@ -777,7 +823,7 @@
 <main>
   <section class="live-band" id="live" aria-label="Spiele heute" hidden></section>
   <section class="mine" id="mine" aria-label="Mein Verein" hidden></section>
-  <button class="sim-open" data-sim-open><b>Simulator</b><span>Spiel live durchspielen, Spieltag oder ganze Saison würfeln</span><span class="go">Los ›</span></button>
+  <button class="sim-open" data-sim-open><b>Simulator</b><span>Spiel auf dem Feld coachen, Karriere mit deinem Verein, Saison würfeln</span><span class="go">Los ›</span></button>
   <div class="seg panel-switch" role="group" aria-label="Bereich">
     <button data-panel="table">Tabelle</button>
     <button data-panel="games">Spiele</button>
@@ -1958,114 +2004,425 @@ function renderOutlook() {
   $('legend').innerHTML = `<span>Die ${o.left} offenen Spiele ${o.runs.toLocaleString('de-DE')}-mal durchgespielt, jeweils mit der eigenen Siegchance-Schätzung. Pl. ist der Platz heute. Keine Garantie.</span>`;
 }
 
-/* ---------- Simulator: ein Spiel live, einen Spieltag oder den Rest der Saison durchspielen ---------- */
-// Grundlage ist dieselbe Schätzung wie bei der Siegchance (Tore dieser und der letzten Saison).
-const sim = { tab:'match', home:null, away:null, speed:'normal', run:null, timer:0, day:null, dayRes:null, season:null, rosters:{} };
-const SPEEDS = { fast:['Schnell', 220], normal:['Normal', 650], slow:['Gemütlich', 1300], now:['Sofort', 0] };
+/* ---------- Simulator: Spielfeld mit 22 Spielern, Trainer-Steuerung und Karriere ---------- */
+// Wie oft getroffen wird, kommt aus derselben Schätzung wie die Siegchance (erwartete Tore je Team).
+// Taktik, Formation, Kraft, Wechsel und Platzverweise verschieben diese Werte während des Spiels.
+// Das Spielfeld zeigt den Verlauf: Pässe, Ballverluste, Schüsse, Paraden und Tore.
+const sim = { tab:'match', home:null, away:null, coach:0, form:'4-4-2', tac:2, speed:'normal', run:null, timer:0, raf:0, season:null, rosters:{}, careerMatch:null, careerClub:null };
+// Name, Millisekunden je Spielminute, Tempo der Bewegungen
+const SPEEDS = { fast:['Schnell', 260, 1.7], normal:['Normal', 650, 1.15], slow:['Gemütlich', 1200, 0.9], now:['Sofort', 0, 1] };
+// Name, eigene Tore ×, Gegentore ×, Ballbesitz +
+const TACTICS = [['Mauern', 0.65, 0.7, -0.06], ['Defensiv', 0.85, 0.85, -0.03], ['Normal', 1, 1, 0], ['Offensiv', 1.2, 1.2, 0.03], ['Brechstange', 1.45, 1.5, 0.05]];
+// Grundpositionen in Metern (eigenes Tor links), Rollen, Wirkung [Tore ×, Gegentore ×, Ballbesitz +]
+const FORMATIONS = {
+  '4-4-2': { pos:[[5,34],[20,10],[17,26],[17,42],[20,58],[38,12],[35,28],[35,40],[38,56],[52,27],[52,41]], role:'GDDDDMMMMFF', fx:[1, 1, 0] },
+  '4-3-3': { pos:[[5,34],[20,10],[17,26],[17,42],[20,58],[34,20],[31,34],[34,48],[50,13],[54,34],[50,55]], role:'GDDDDMMMFFF', fx:[1.07, 1.06, 0] },
+  '3-5-2': { pos:[[5,34],[18,18],[16,34],[18,50],[34,7],[33,24],[30,34],[33,44],[34,61],[52,27],[52,41]], role:'GDDDMMMMMFF', fx:[1.02, 1.03, 0.04] }
+};
+const W = 105, H = 68, POS_ORDER = { G:0, D:1, M:2, F:3 };
 const rnd = n => Math.floor(Math.random() * n);
 const pickOne = list => list[rnd(list.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function weighted(list, weight) {
+  const w = list.map(weight), sum = w.reduce((a, b) => a + b, 0);
+  if (!(sum > 0)) return pickOne(list);
+  let x = Math.random() * sum;
+  for (let i = 0; i < list.length; i++) if ((x -= w[i]) < 0) return list[i];
+  return list.at(-1);
+}
 function poissonSample(mean) {
   const limit = Math.exp(-mean);
   let k = 0, p = Math.random();
   while (p > limit && k < 12) { k++; p *= Math.random(); }
   return k;
 }
-const clubOf = id => data.teams[id];
-const simColor = id => clubColor(clubOf(id)).color;
+const clubOf = id => data.teams[id] ?? { teamName:'?', shortName:'?', teamIconUrl:'' };
+const teamName = (r, k) => short(clubOf(r.ids[k]));
 
-// Kader von ESPN, damit Torschützen echte Namen haben. Ohne Verbindung gibt es Rückennummern.
-async function espnTeamId(id) {
-  if (data.league === 'cl') return id;
-  const games = teamGames(id), m = games.filter(isDone).at(-1) ?? games[0];
-  const ev = m && await findEvent(m, data.league);
-  return ev?.competitions[0].competitors.find(c => c.homeAway === (m.team1.teamId === id ? 'home' : 'away'))?.team.id ?? null;
+// Trikots: Vereinsfarbe, der Gast spielt in Weiß, wenn sich die Farben zu ähnlich sind.
+function kits(h, a) {
+  const k1 = clubColor(clubOf(h)), k2 = clubColor(clubOf(a));
+  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const [x, y] = [rgb(k1.color), rgb(k2.color)];
+  return [k1, Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 110 ? { color:'#f2f2ee', text:'#1b1f2e' } : k2];
 }
+
+// Kader von ESPN: Positionen und Rückennummern, die Startelf des letzten Spiels zuerst.
 async function loadRoster(id) {
   const key = `${data.league}:${id}`;
-  if (sim.rosters[key]) return sim.rosters[key];
+  if (key in sim.rosters) return sim.rosters[key];
   let squad = null;
   try {
-    const espnId = await espnTeamId(id);
+    const games = teamGames(id), m = games.filter(isDone).at(-1) ?? games[0];
+    const ev = m && (data.league === 'cl' && m.espnId ? { id:m.espnId } : await findEvent(m, data.league));
+    const side = m && (m.team1.teamId === id ? 'home' : 'away');
+    const espnId = data.league === 'cl' ? id : ev?.competitions?.[0].competitors.find(c => c.homeAway === side)?.team.id;
     if (espnId) {
-      const r = await espn(`${ESPN_LEAGUE[data.league]}/teams/${espnId}/roster`, 6 * 3600e3);
-      const list = (r.athletes ?? []).map(a => ({ name:a.shortName ?? a.displayName, pos:a.position?.abbreviation ?? 'M' }));
-      if (list.length >= 11) squad = list;
+      const [team, summary] = await Promise.all([
+        espn(`${ESPN_LEAGUE[data.league]}/teams/${espnId}/roster`, 6 * 3600e3).catch(() => null),
+        ev && isDone(m) ? espn(`${ESPN_LEAGUE[data.league]}/summary?event=${ev.id}`, 1800e3).catch(() => null) : null]);
+      const starters = new Set((summary && rosterFor(summary, side)?.roster || []).filter(p => p.starter).map(p => String(p.athlete.id)));
+      const list = (team?.athletes ?? []).map(a => ({ name:a.shortName ?? a.displayName, no:String(a.jersey ?? ''),
+        pos:'GDMF'.includes(a.position?.abbreviation) ? a.position.abbreviation : 'M', start:starters.has(String(a.id)) }));
+      if (list.length >= 14 && list.some(p => p.pos === 'G')) squad = list.sort((a, b) => b.start - a.start);
     }
   } catch {}
   return sim.rosters[key] = squad;
 }
-function player(id, kind) {
-  const squad = sim.rosters[`${data.league}:${id}`];
-  if (!squad) return kind === 'keeper' ? `der Torwart von ${short(clubOf(id))}` : `die Nummer ${2 + rnd(24)}`;
-  const weight = { goal:{ F:6, M:3, D:1, G:0 }, card:{ F:1, M:3, D:4, G:0.2 }, keeper:{ G:1 } }[kind];
-  const pool = squad.flatMap(p => Array(Math.round((weight[p.pos] ?? 0) * 2)).fill(p.name));
-  return pool.length ? pickOne(pool) : pickOne(squad).name;
+function squadFor(id, form) {
+  const generic = Array.from({ length:20 }, (_, i) => ({ name:`Nr. ${i + 1}`, no:String(i + 1), pos:'GDDDDMMMMFFGDDMMMFFM'[i] }));
+  const pool = [...(sim.rosters[`${data.league}:${id}`] ?? generic)].map(p => ({ ...p }));
+  const xi = [...FORMATIONS[form].role].map(role => {
+    let i = pool.findIndex(p => p.pos === role);
+    if (i < 0) i = pool.findIndex(p => p.pos !== 'G');
+    return pool.splice(Math.max(0, i), 1)[0];
+  });
+  xi.forEach((p, i) => Object.assign(p, { slot:i, booked:false, seed:Math.random() * 6, x:0, y:0, tx:0, ty:0 }));
+  return { xi, bench:pool.filter(p => p.pos !== 'G').slice(0, 9) };
+}
+const slotPos = (r, k, p) => FORMATIONS[r.form[k]].pos[p.slot] ?? [30, 34];
+const roleOf = (r, k, p) => FORMATIONS[r.form[k]].role[p.slot] ?? 'M';
+const toAbs = (k, x, y) => k ? [W - x, H - y] : [x, y];
+const keeperOf = (r, k) => r.teams[k].find(p => roleOf(r, k, p) === 'G') ?? r.teams[k][0];
+// Plätze neu verteilen (nach Wechsel, Platzverweis oder neuer Formation): Torwart, Abwehr, Mittelfeld, Sturm.
+function assignSlots(r, k) {
+  r.teams[k].sort((a, b) => POS_ORDER[a.pos] - POS_ORDER[b.pos] || a.slot - b.slot).forEach((p, i) => { p.slot = i; });
 }
 
 // ---- Ein Spiel ----
-function newRun(home, away) {
+function newRun(home, away, coach) {
   const [l1, l2] = data.predict.rates(home, away);
-  return { ids:[home, away], lam:[l1, l2], min:0, half:1, extra:[1 + rnd(3), 2 + rnd(5)], s:[0, 0], shots:[0, 0], on:[0, 0], corners:[0, 0],
-    yellow:[0, 0], red:[0, 0], poss:[0, 0], ev:[], ball:50, done:false, paused:false, flash:null, booked:[new Set(), new Set()] };
+  const r = { ids:[home, away], lam:[l1, l2], coach, kits:kits(home, away), min:0, half:1, extra:[1 + rnd(3), 2 + rnd(5)],
+    s:[0, 0], shots:[0, 0], on:[0, 0], corners:[0, 0], yellow:[0, 0], red:[0, 0], poss:[0, 0], possNow:0,
+    tac:[0, 1].map(k => k === coach ? sim.tac : 2), form:[0, 1].map(k => k === coach ? sim.form : '4-4-2'),
+    fit:[1, 1], subs:[0, 0], boost:[1, 1], scorers:[[], []], ev:[], done:false, paused:false,
+    teams:[], bench:[], queue:[], ball:{ x:W / 2, y:H / 2, z:0, owner:null, flight:null }, hold:0, freeze:0, after:null, overlay:'', t:0 };
+  for (const k of [0, 1]) { const { xi, bench } = squadFor(r.ids[k], r.form[k]); r.teams[k] = xi; r.bench[k] = bench; }
+  kickOff(r, 0);
+  return r;
+}
+function kickOff(r, k) {
+  for (const t of [0, 1]) for (const p of r.teams[t]) {
+    const [bx, by] = slotPos(r, t, p);
+    [p.x, p.y] = toAbs(t, Math.min(bx * 0.92, 49), by);
+  }
+  const taker = r.teams[k].filter(p => roleOf(r, k, p) === 'F')[0] ?? r.teams[k].at(-1);
+  taker.x = k ? W / 2 + 1 : W / 2 - 1; taker.y = H / 2;
+  r.ball = { x:W / 2, y:H / 2, z:0, owner:{ k, p:taker }, flight:null };
+  r.hold = 0.8;
 }
 const minuteLabel = r => r.half === 1 ? (r.min > 45 ? `45+${r.min - 45}'` : `${r.min}'`) : (r.min > 90 ? `90+${r.min - 90}'` : `${r.min}'`);
 function addEvent(r, type, icon, text) { r.ev.unshift({ m:minuteLabel(r), type, icon, text }); }
-function simMinute(r) {
-  if (r.done) return;
-  r.min++;
-  r.flash = null;
-  const end1 = 45 + r.extra[0], end2 = 90 + r.extra[1];
-  if (r.min === 1 && r.half === 1) addEvent(r, 'big', '📣', `Anpfiff! ${short(clubOf(r.ids[0]))} gegen ${short(clubOf(r.ids[1]))}.`);
-  const strength = r.lam.map((l, k) => l * (r.red[k] ? 0.7 : 1) * (r.red[1 - k] ? 1.3 : 1));
-  const share = strength[0] / (strength[0] + strength[1]);
-  const own = Math.random() < 0.35 + share * 0.3 ? 0 : 1;
-  r.poss[own]++;
-  let target = own === 0 ? 55 + rnd(25) : 45 - rnd(25);
+function strengthOf(r, k) {
+  const o = 1 - k, mine = FORMATIONS[r.form[k]].fx, theirs = FORMATIONS[r.form[o]].fx;
+  return r.lam[k] * TACTICS[r.tac[k]][1] * TACTICS[r.tac[o]][2] * mine[0] * theirs[1] * r.boost[k]
+    * (r.red[k] ? 0.7 : 1) * (r.red[o] ? 1.3 : 1) * (0.55 + 0.45 * r.fit[k]) * (1 + (1 - r.fit[o]) * 0.5);
+}
+function pickPlayer(r, k, kind) {
+  const weight = { goal:{ F:6, M:3, D:1, G:0 }, card:{ F:1, M:3, D:4, G:0.2 } }[kind];
+  return weighted(r.teams[k], p => weight[roleOf(r, k, p)] ?? 1);
+}
+function substitute(r, k, byCoach = false) {
+  const bench = r.bench[k], team = teamName(r, k);
+  if (r.subs[k] >= 5 || !bench.length || r.done) return false;
+  const want = r.tac[k] >= 3 ? 'F' : r.tac[k] <= 1 ? 'D' : null;
+  let i = want ? bench.findIndex(b => b.pos === want) : -1;
+  if (i < 0) i = 0;
+  const inP = bench.splice(i, 1)[0];
+  const field = r.teams[k].filter(p => roleOf(r, k, p) !== 'G' && !p.fresh);
+  const fits = want === 'F' ? field.filter(p => p.pos !== 'F') : want === 'D' ? field.filter(p => p.pos !== 'D') : field.filter(p => p.pos === inP.pos);
+  const pool = fits.length ? fits : field;
+  if (!pool.length) { bench.splice(i, 0, inP); return false; }
+  const out = pool.find(p => p.booked) ?? pickOne(pool), outName = out.name;
+  if (inP.pos === 'F' && out.pos !== 'F') r.boost[k] *= 1.06;
+  if (inP.pos === 'D' && out.pos !== 'D') r.boost[1 - k] *= 0.94;
+  Object.assign(out, { name:inP.name, no:inP.no, pos:inP.pos, booked:false, fresh:true });
+  r.subs[k]++; r.fit[k] = Math.min(1, r.fit[k] + 0.045);
+  assignSlots(r, k);
+  addEvent(r, '', '🔁', `${byCoach ? 'Dein Wechsel' : `Wechsel bei ${team}`}: ${inP.name} kommt für ${outName}.`);
+  return true;
+}
+// Der Computer-Trainer: macht hinten auf, wenn er zurückliegt, und mauert eine Führung über die Zeit.
+function aiCoach(r) {
   for (const k of [0, 1]) {
-    const team = short(clubOf(r.ids[k])), other = r.ids[1 - k];
-    const shotRate = 4 + strength[k] * 6;
-    if (Math.random() < shotRate / 90) {
-      r.shots[k]++;
-      target = k === 0 ? 92 : 8;
-      const x = Math.random();
-      if (x < strength[k] / shotRate) {
-        r.s[k]++; r.on[k]++;
-        const who = player(r.ids[k], 'goal');
-        const how = Math.random() < 0.1 ? `verwandelt den Elfmeter sicher` : pickOne(['trifft per Kopf', 'schiebt eiskalt ein', 'trifft aus 18 Metern', 'staubt nach einer Ecke ab', 'zieht ab und trifft ins Eck', 'vollendet einen schnellen Konter', 'trifft nach schöner Kombination']);
-        addEvent(r, 'goal', '⚽', `TOR für ${team}! ${who} ${how}. ${r.s[0]}:${r.s[1]}`);
-        r.flash = `Tor für ${team}!`;
-        target = 50;
-      } else if (x < 0.38) {
-        r.on[k]++;
-        if (Math.random() < 0.45) addEvent(r, '', '🧤', `${pickOne(['Starke Parade', 'Glanztat', 'Sicher gehalten'])}: ${player(other, 'keeper')} pariert gegen ${player(r.ids[k], 'goal')}.`);
-      } else if (Math.random() < 0.18) {
-        addEvent(r, '', '😮', pickOne([`${player(r.ids[k], 'goal')} trifft nur den Pfosten!`, `Knapp vorbei! ${player(r.ids[k], 'goal')} verzieht.`, `${team} mit der Riesenchance, doch der Ball geht drüber.`]));
-      }
-    }
-    if (Math.random() < (3.5 + strength[k] * 2) / 90) r.corners[k]++;
-    if (Math.random() < 1.9 / 90) {
-      const who = player(r.ids[k], 'card');
-      if (r.booked[k].has(who) && Math.random() < 0.5) { r.red[k]++; addEvent(r, 'big', '🟥', `Gelb-Rot für ${who} (${team})! ${team} nur noch zu zehnt.`); }
-      else { r.yellow[k]++; r.booked[k].add(who); addEvent(r, '', '🟨', `Gelbe Karte für ${who} (${team}).`); }
-    } else if (Math.random() < 0.06 / 90) { r.red[k]++; addEvent(r, 'big', '🟥', `Glatt Rot für ${player(r.ids[k], 'card')} (${team})!`); }
-  }
-  r.ball = Math.max(4, Math.min(96, target));
-  if (r.half === 1 && r.min === end1) { addEvent(r, 'big', '⏸', `Halbzeit. ${r.s[0]}:${r.s[1]}`); r.half = 2; r.min = 45; r.ball = 50; }
-  else if (r.half === 2 && r.min === end2) {
-    r.done = true; r.ball = 50;
-    const [a, b] = r.s, h = short(clubOf(r.ids[0])), g = short(clubOf(r.ids[1]));
-    addEvent(r, 'big', '🏁', `Abpfiff! ${a > b ? `${h} gewinnt` : a < b ? `${g} gewinnt` : 'Unentschieden'} ${a}:${b}.`);
+    if (k === r.coach) continue;
+    const diff = r.s[k] - r.s[1 - k];
+    let want = 2;
+    if (r.half === 2) want = diff < 0 && r.min >= 84 ? 4 : diff < 0 && r.min >= 65 ? 3 : diff > 0 && r.min >= 78 ? 1 : 2;
+    if (r.red[k] && want > 1 && diff >= 0) want = 1;
+    if (want !== r.tac[k]) { r.tac[k] = want; addEvent(r, '', '📋', `${teamName(r, k)} stellt auf ${TACTICS[want][0]} um.`); }
+    if (r.half === 2 && [58, 66, 74, 82].includes(r.min)) substitute(r, k);
   }
 }
-function stopSim() { clearTimeout(sim.timer); sim.timer = 0; }
+function simMinute(r) {
+  const end1 = 45 + r.extra[0], end2 = 90 + r.extra[1];
+  if (r.half === 1 && r.min >= end1) {
+    addEvent(r, 'big', '⏸', `Halbzeit. ${r.s[0]}:${r.s[1]}`);
+    r.half = 2; r.min = 45; r.overlay = 'Halbzeit'; r.freeze = 2.2; r.after = () => kickOff(r, 1);
+    if (sim.speed === 'now') kickOff(r, 1);
+    return;
+  }
+  if (r.half === 2 && r.min >= end2) {
+    r.done = true; r.overlay = 'Abpfiff'; r.ball.owner = null; r.ball.flight = null;
+    const [a, b] = r.s;
+    addEvent(r, 'big', '🏁', `Abpfiff! ${a > b ? `${teamName(r, 0)} gewinnt` : a < b ? `${teamName(r, 1)} gewinnt` : 'Unentschieden'} ${a}:${b}.`);
+    return;
+  }
+  r.min++;
+  if (r.min === 1) addEvent(r, 'big', '📣', `Anpfiff! ${teamName(r, 0)} gegen ${teamName(r, 1)}.`);
+  if (r.min > 50) for (const k of [0, 1]) r.fit[k] = Math.max(0.6, r.fit[k] - 0.0032 - (r.tac[k] >= 3 ? 0.0012 : 0));
+  aiCoach(r);
+  const st = [0, 1].map(k => strengthOf(r, k));
+  const lean = TACTICS[r.tac[0]][3] - TACTICS[r.tac[1]][3] + FORMATIONS[r.form[0]].fx[2] - FORMATIONS[r.form[1]].fx[2];
+  const own = Math.random() < clamp(0.35 + st[0] / (st[0] + st[1]) * 0.3 + lean, 0.2, 0.8) ? 0 : 1;
+  r.poss[own]++; r.possNow = own;
+  for (const k of [0, 1]) {
+    const team = teamName(r, k), shotRate = 4 + st[k] * 6;
+    if (Math.random() < shotRate / 90) {
+      r.shots[k]++;
+      const x = Math.random(), kind = x < st[k] / shotRate ? 'goal' : x < 0.38 ? 'save' : 'miss';
+      if (kind !== 'miss') r.on[k]++;
+      const act = { k, kind, age:0 };
+      if (sim.speed === 'now') resolveShot(r, act, null);
+      else if (kind !== 'miss' || Math.random() < 0.5) r.queue.push(act);
+      else if (Math.random() < 0.3) addEvent(r, '', '😮', `Knapp vorbei! ${pickPlayer(r, k, 'goal').name} (${team}) verzieht.`);
+    }
+    if (Math.random() < (3.5 + st[k] * 2) / 90) r.corners[k]++;
+    if (Math.random() < 1.9 / 90) {
+      const p = pickPlayer(r, k, 'card');
+      if (p.booked && Math.random() < 0.5) sendOff(r, k, p, `Gelb-Rot für ${p.name} (${team})! ${team} nur noch zu zehnt.`);
+      else { r.yellow[k]++; p.booked = true; addEvent(r, '', '🟨', `Gelbe Karte für ${p.name} (${team}).`); }
+    } else if (Math.random() < 0.06 / 90) {
+      const p = pickPlayer(r, k, 'card');
+      sendOff(r, k, p, `Glatt Rot für ${p.name} (${team})!`);
+    }
+  }
+}
+function sendOff(r, k, p, text) {
+  if (r.teams[k].length <= 7) return;
+  r.red[k]++;
+  addEvent(r, 'big', '🟥', text);
+  r.teams[k] = r.teams[k].filter(q => q !== p);
+  assignSlots(r, k);
+  const b = r.ball;
+  if (b.owner?.p === p) b.owner = { k:1 - k, p:nearest(r, 1 - k, b) };
+  if (b.flight?.receiver === p) b.flight.receiver = nearest(r, k, b.flight);
+}
+function resolveShot(r, act, shooter) {
+  const k = act.k, team = teamName(r, k), name = (shooter ?? pickPlayer(r, k, 'goal')).name;
+  if (act.kind === 'goal') {
+    r.s[k]++;
+    r.scorers[k].push(`${name} ${minuteLabel(r)}`);
+    const how = pickOne(['trifft per Kopf', 'schiebt eiskalt ein', 'trifft aus 18 Metern', 'staubt nach einer Ecke ab', 'zieht ab und trifft ins Eck', 'vollendet einen schnellen Konter', 'trifft nach schöner Kombination']);
+    addEvent(r, 'goal', '⚽', `TOR für ${team}! ${name} ${how}. ${r.s[0]}:${r.s[1]}`);
+  } else if (act.kind === 'save') {
+    if (Math.random() < 0.6) addEvent(r, '', '🧤', `${pickOne(['Starke Parade', 'Glanztat', 'Sicher gehalten'])}: ${keeperOf(r, 1 - k).name} pariert gegen ${name}.`);
+  } else if (Math.random() < 0.45) {
+    addEvent(r, '', '😮', pickOne([`${name} trifft nur den Pfosten!`, `Knapp vorbei! ${name} verzieht.`, `${team} mit der Riesenchance, ${name} jagt den Ball drüber.`]));
+  }
+}
+
+// ---- Bewegung auf dem Spielfeld ----
+const nearest = (r, k, pt, skipKeeper = true) => {
+  const list = r.teams[k].filter(p => !skipKeeper || roleOf(r, k, p) !== 'G');
+  return (list.length ? list : r.teams[k]).reduce((best, p) => dist(p, pt) < dist(best, pt) ? p : best);
+};
+function think(r, dt, f) {
+  const b = r.ball, own = b.owner?.k ?? b.flight?.k ?? r.possNow;
+  for (const k of [0, 1]) {
+    const att = own === k, bx = k ? W - b.x : b.x, by = k ? H - b.y : b.y;
+    for (const p of r.teams[k]) {
+      const [sx, sy] = slotPos(r, k, p), role = roleOf(r, k, p);
+      let tx, ty;
+      if (role === 'G') { tx = clamp(4 + (bx - 30) * 0.05, 2, 11); ty = 34 + (by - 34) * 0.22; }
+      else {
+        tx = clamp(sx + (bx - 45) * 0.55 + (att ? 9 : -3) + (r.tac[k] - 2) * 3, role === 'D' ? 6 : 10, att ? 99 : 92);
+        ty = clamp(sy + (by - 34) * 0.32, 3, 65);
+        tx += Math.sin(r.t * 0.7 + p.seed) * 1.3; ty += Math.cos(r.t * 0.6 + p.seed) * 1.3;
+      }
+      [p.tx, p.ty] = toAbs(k, tx, ty);
+    }
+    if (!att && !r.freeze) {
+      const pressers = r.teams[k].filter(p => roleOf(r, k, p) !== 'G').sort((a, c) => dist(a, b) - dist(c, b)).slice(0, r.tac[k] >= 3 ? 2 : 1);
+      for (const p of pressers) { p.tx = b.x + (k ? 1.4 : -1.4); p.ty = b.y; }
+    }
+  }
+  if (b.owner) { const { k, p } = b.owner; p.tx = p.x + (k ? -6 : 6); p.ty = p.y + (34 - p.y) * 0.15; }
+  if (b.flight?.receiver) { b.flight.receiver.tx = b.flight.tx; b.flight.receiver.ty = b.flight.ty; }
+  if (b.flight?.keeper) { b.flight.keeper.tx = b.flight.tx; b.flight.keeper.ty = b.flight.ty; }
+  const vmax = 8.5 * f * dt;
+  for (const k of [0, 1]) for (const p of r.teams[k]) {
+    const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy);
+    if (d < 0.01) continue;
+    const v = (b.owner?.p === p ? 0.55 : 1) * vmax * (d < 3 ? d / 3 : 1);
+    p.x += dx / d * Math.min(d, v); p.y += dy / d * Math.min(d, v);
+  }
+}
+function fly(r, kind, k, tx, ty, speed, extra = {}) {
+  const b = r.ball, d = Math.hypot(tx - b.x, ty - b.y);
+  b.flight = { kind, k, x0:b.x, y0:b.y, tx, ty, t:0, dur:Math.max(0.22, d / speed), lift:d > 28 ? 2.6 : 0.5, ...extra };
+  b.owner = null;
+}
+function pass(r, k, p, q, hold) {
+  const lead = k ? -1.5 : 1.5;
+  fly(r, 'pass', k, clamp(q.x + lead, 1, W - 1), q.y, 22, { receiver:q });
+  r.nextHold = hold;
+}
+function intercept(r, k) {
+  const q = nearest(r, k, r.ball);
+  fly(r, 'pass', k, q.x, q.y, 24, { receiver:q });
+  r.nextHold = 0.5;
+}
+function shoot(r, k, p, act) {
+  const goalX = k ? 0 : W, keeper = keeperOf(r, 1 - k);
+  if (act.kind === 'goal') fly(r, 'shot', k, goalX + (k ? -1.3 : 1.3), 34 + (Math.random() * 5.6 - 2.8), 30, { act, shooter:p });
+  else if (act.kind === 'save') fly(r, 'shot', k, keeper.x + (k ? 0.6 : -0.6), clamp(keeper.y + (Math.random() * 4 - 2), 31, 37), 30, { act, shooter:p, keeper });
+  else fly(r, 'shot', k, goalX + (k ? -2.5 : 2.5), 34 + (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 6), 30, { act, shooter:p });
+}
+function decide(r) {
+  const b = r.ball, { k, p } = b.owner, act = r.queue[0];
+  const goalX = k ? 0 : W, toGoal = Math.hypot(goalX - p.x, 34 - p.y);
+  const prog = q => k ? W - q.x : q.x;
+  const mates = r.teams[k].filter(q => q !== p);
+  if (!mates.length) return;
+  if (act && act.k !== k) return intercept(r, act.k);
+  if (act) {
+    if (toGoal < 24 || (toGoal < 30 && roleOf(r, k, p) !== 'D') || act.age > 6) return shoot(r, k, p, act);
+    const ahead = mates.filter(q => roleOf(r, k, q) !== 'G' && prog(q) > prog(p) + 4);
+    if (!ahead.length) { r.hold = 0.35; return; }
+    return pass(r, k, p, weighted(ahead, q => prog(q)), 0.22);
+  }
+  if (r.possNow !== k && Math.random() < 0.5) return intercept(r, 1 - k);
+  const free = q => Math.min(...r.teams[1 - k].map(o => dist(o, q)));
+  const options = mates.filter(q => !(roleOf(r, k, q) === 'G' && prog(p) > 40));
+  const to = weighted(options.length ? options : mates, q => Math.max(0.2, (prog(q) > 80 ? 0.4 : 1) * (1 + (prog(q) - prog(p)) / 25)) * Math.min(1.5, free(q) / 6 + 0.3) * (dist(p, q) > 40 ? 0.3 : 1));
+  pass(r, k, p, to, 0.55 + Math.random() * 0.55);
+}
+function land(r, fl) {
+  const b = r.ball;
+  if (fl.kind === 'pass') {
+    const q = r.teams[fl.k].includes(fl.receiver) ? fl.receiver : nearest(r, fl.k, b);
+    b.owner = { k:fl.k, p:q }; r.hold = r.nextHold ?? 0.6;
+    return;
+  }
+  const act = fl.act;
+  r.queue.shift();
+  resolveShot(r, act, fl.shooter);
+  if (act.kind === 'goal') {
+    r.overlay = 'Tor!'; r.freeze = 2.4; r.after = () => kickOff(r, 1 - act.k);
+    updateMatchUI(true);
+  } else if (act.kind === 'save') {
+    b.owner = { k:1 - act.k, p:fl.keeper ?? keeperOf(r, 1 - act.k) }; r.hold = 1.1;
+    updateMatchUI();
+  } else {
+    r.freeze = 0.9;
+    r.after = () => { const kp = keeperOf(r, 1 - act.k); b.x = kp.x; b.y = kp.y; b.owner = { k:1 - act.k, p:kp }; r.hold = 0.9; };
+    updateMatchUI();
+  }
+}
+function step(r, dt) {
+  const f = SPEEDS[sim.speed][2];
+  r.t += dt;
+  if (r.freeze > 0) {
+    r.freeze -= dt * f;
+    if (r.freeze <= 0) { r.freeze = 0; r.overlay = ''; const next = r.after; r.after = null; next?.(); }
+  }
+  if (r.queue[0]) r.queue[0].age += dt * f;
+  think(r, dt, f);
+  const b = r.ball;
+  if (b.flight) {
+    const fl = b.flight;
+    fl.t += dt * f;
+    const u = Math.min(1, fl.t / fl.dur);
+    b.x = fl.x0 + (fl.tx - fl.x0) * u; b.y = fl.y0 + (fl.ty - fl.y0) * u; b.z = Math.sin(u * Math.PI) * fl.lift;
+    if (u >= 1) { b.flight = null; b.z = 0; land(r, fl); }
+  } else if (b.owner) {
+    const { k, p } = b.owner;
+    b.x = p.x + (k ? -0.9 : 0.9); b.y = p.y + 0.3;
+    if (!r.freeze) { r.hold -= dt * f; if (r.hold <= 0) decide(r); }
+  }
+}
+function drawField(r, cv) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+  if (!w) return;
+  const M = 3, s = w * dpr / (W + 2 * M);
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round((H + 2 * M) * s); }
+  const c = cv.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  for (let i = 0; i < 14; i++) { c.fillStyle = i % 2 ? '#3b8746' : '#43924e'; c.fillRect(i * cv.width / 14, 0, cv.width / 14 + 1, cv.height); }
+  c.setTransform(s, 0, 0, s, M * s, M * s);
+  c.strokeStyle = 'rgba(255,255,255,.78)'; c.lineWidth = Math.max(0.22, 1.4 / s);
+  c.strokeRect(0, 0, W, H);
+  c.beginPath(); c.moveTo(W / 2, 0); c.lineTo(W / 2, H); c.stroke();
+  c.beginPath(); c.arc(W / 2, H / 2, 9.15, 0, Math.PI * 2); c.stroke();
+  for (const side of [0, 1]) {
+    const x = side ? W : 0, d = side ? -1 : 1;
+    c.strokeRect(side ? W - 16.5 : 0, H / 2 - 20.16, 16.5, 40.32);
+    c.strokeRect(side ? W - 5.5 : 0, H / 2 - 9.16, 5.5, 18.32);
+    c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(side ? W : -2, H / 2 - 3.66, 2, 7.32);
+    c.strokeRect(side ? W : -2, H / 2 - 3.66, 2, 7.32);
+    c.beginPath(); c.arc(x + d * 11, H / 2, 9.15, side ? Math.PI - 0.93 : -0.93, side ? Math.PI + 0.93 : 0.93); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.78)'; c.beginPath(); c.arc(x + d * 11, H / 2, 0.35, 0, Math.PI * 2); c.fill();
+  }
+  const rad = Math.max(1.55, 7 / s), b = r.ball;
+  for (const k of [0, 1]) {
+    const kit = r.kits[k];
+    for (const p of r.teams[k]) {
+      const keeper = roleOf(r, k, p) === 'G';
+      c.beginPath(); c.arc(p.x, p.y, rad, 0, Math.PI * 2);
+      c.fillStyle = keeper ? (k ? '#5fcf9c' : '#f4c542') : kit.color; c.fill();
+      c.lineWidth = b.owner?.p === p ? Math.max(0.35, 2.2 / s) : Math.max(0.18, 1 / s);
+      c.strokeStyle = b.owner?.p === p ? '#fff' : 'rgba(0,0,0,.5)'; c.stroke();
+      if (rad * s >= 8 && p.no) {
+        c.fillStyle = keeper ? '#1b1f2e' : kit.text; c.font = `800 ${rad * 1.05}px system-ui, sans-serif`;
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.no, p.x, p.y + rad * 0.06);
+      }
+    }
+  }
+  const br = Math.max(0.75, 3.6 / s);
+  c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(b.x + 0.3, b.y + 0.4, br, br * 0.7, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(b.x, b.y - b.z * 0.6, br, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill();
+  c.lineWidth = Math.max(0.15, 0.9 / s); c.strokeStyle = '#1b1f2e'; c.stroke();
+  const over = $('sim-over');
+  if (over && over.dataset.text !== r.overlay) { over.dataset.text = r.overlay; over.textContent = r.overlay; over.classList.toggle('on', !!r.overlay); }
+}
+function startAnim() {
+  cancelAnimationFrame(sim.raf);
+  let last = performance.now();
+  const frame = now => {
+    const r = sim.run, cv = $('sim-canvas');
+    if (!r || !cv || !$('sim').open) return;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    r.lastFrame = now;
+    if (!r.paused && !r.done) step(r, dt);
+    drawField(r, cv);
+    if (!r.done || r.freeze > 0) sim.raf = requestAnimationFrame(frame);
+  };
+  sim.raf = requestAnimationFrame(frame);
+}
+function stopSim() { clearTimeout(sim.timer); sim.timer = 0; cancelAnimationFrame(sim.raf); }
 function tickSim() {
   const r = sim.run;
+  clearTimeout(sim.timer);
   if (!r || r.done || r.paused) return;
-  if (sim.speed === 'now') { while (!r.done) simMinute(r); renderSim(); return; }
-  const before = r.s[0] + r.s[1];
-  simMinute(r);
-  renderSim(r.s[0] + r.s[1] > before);
-  if (!r.done) sim.timer = setTimeout(tickSim, SPEEDS[sim.speed][1] * (r.flash ? 3 : 1));
+  if (sim.speed === 'now') {
+    for (const act of r.queue.splice(0)) resolveShot(r, act, null);
+    r.ball.flight = null;
+    while (!r.done) simMinute(r);
+    r.freeze = 0; r.after = null;
+    updateMatchUI(); startAnim();
+    return;
+  }
+  // Ist die Seite verdeckt, pausiert der Browser die Animation. Dann rechnet die Uhr die Bewegung selbst weiter.
+  if (performance.now() - (r.lastFrame ?? 0) > 400) for (let i = 0; i < Math.max(4, SPEEDS[sim.speed][1] / 50); i++) step(r, 0.05);
+  if (!r.queue.length && !r.freeze) {
+    simMinute(r);
+    updateMatchUI();
+    if (r.done) { startAnim(); return; }
+  }
+  sim.timer = setTimeout(tickSim, SPEEDS[sim.speed][1]);
 }
 async function startSim() {
   stopSim();
@@ -2073,129 +2430,230 @@ async function startSim() {
   $('sim-body').innerHTML = '<p class="wait">Die Mannschaften kommen aufs Feld …</p>';
   await Promise.all([loadRoster(h), loadRoster(a)]);
   if (sim.home !== h || sim.away !== a || sim.tab !== 'match') return;
-  sim.run = newRun(h, a);
+  sim.run = newRun(h, a, sim.coach);
+  renderSim();
   tickSim();
 }
 
-// ---- Spieltag und Saison ----
-function sampleGame(m) {
-  const [l1, l2] = data.predict.rates(m.team1.teamId, m.team2.teamId);
-  return { m, g1:poissonSample(l1), g2:poissonSample(l2) };
+// ---- Spielansicht ----
+function segHtml(attr, items, current) {
+  return `<div class="seg small" role="group">${items.map(([value, label]) => `<button data-${attr}="${value}" aria-pressed="${String(value) === String(current)}">${label}</button>`).join('')}</div>`;
 }
-function tableAfter(results) {
-  const rows = new Map(data.table.map(t => [t.teamInfoId, { id:t.teamInfoId, n:t.matches, pts:t.points, gf:t.goals, ga:t.opponentGoals }]));
-  for (const { m, g1, g2 } of results) {
-    const a = rows.get(m.team1.teamId), b = rows.get(m.team2.teamId);
-    if (!a || !b) continue;
-    a.n++; b.n++; a.gf += g1; a.ga += g2; b.gf += g2; b.ga += g1;
-    if (g1 > g2) a.pts += 3; else if (g1 < g2) b.pts += 3; else { a.pts++; b.pts++; }
+function renderMatch(body) {
+  body.innerHTML = `<div class="sim-board" id="sim-board"></div>
+    <div class="sim-field"><canvas id="sim-canvas" role="img" aria-label="Spielfeld mit beiden Mannschaften und dem Ball"></canvas><div class="sim-over" id="sim-over" aria-live="polite"></div></div>
+    <div id="sim-coach"></div><div class="sim-row" id="sim-ctrl"></div><div class="sim-stats" id="sim-stats"></div><ol class="sim-ticker" id="sim-ticker"></ol>`;
+  updateMatchUI();
+  startAnim();
+}
+function updateMatchUI(goalPop = false) {
+  const r = sim.run, board = $('sim-board');
+  if (!r || !board) return;
+  const [k1, k2] = r.kits, style = `--c1:${k1.color};--c2:${k2.color}`;
+  const team = k => `<div class="t"><span class="hero-crest">${crest(clubOf(r.ids[k]))}</span><b>${esc(teamName(r, k))}</b><small>${r.scorers[k].map(esc).join('<br>')}</small></div>`;
+  board.setAttribute('style', style);
+  board.innerHTML = `${team(0)}<div class="mid"><span class="sc ${goalPop ? 'pop' : ''}">${r.s[0]}:${r.s[1]}</span><span class="clock">${r.done ? 'Ende' : r.paused ? 'Pause' : r.min ? minuteLabel(r) : '0\''}</span></div>${team(1)}`;
+  const c = r.coach;
+  $('sim-coach').innerHTML = c >= 0 && !r.done ? `<div class="sim-coach">
+      <div class="sim-coach-head"><b>Du coachst ${esc(teamName(r, c))}</b><span class="fit-label">Kraft ${Math.round(r.fit[c] * 100)} %<i class="fitbar"><i style="width:${Math.round((r.fit[c] - 0.6) / 0.4 * 100)}%"></i></i></span></div>
+      <div class="sim-coach-row"><span>Taktik</span>${segHtml('sim-tac', TACTICS.map((t, i) => [i, t[0]]), r.tac[c])}</div>
+      <div class="sim-coach-row"><span>Formation</span>${segHtml('sim-form', Object.keys(FORMATIONS).map(f => [f, f]), r.form[c])}</div>
+      <div class="sim-coach-row"><span>Wechsel</span><div class="sim-subst"><button class="sim-ghost" data-sim-sub ${r.subs[c] >= 5 || !r.bench[c].length ? 'disabled' : ''}>🔁 Einwechseln (${5 - r.subs[c]} übrig)</button>
+        <small>${r.tac[c] >= 3 ? 'Bringt einen Stürmer.' : r.tac[c] <= 1 ? 'Bringt einen Verteidiger.' : 'Frische Beine auf gleicher Position.'} Ab der 2. Halbzeit lässt die Kraft nach.</small></div></div>
+    </div>` : '';
+  const speedSeg = segHtml('sim-speed', Object.entries(SPEEDS).map(([k, [t]]) => [k, t]), sim.speed);
+  $('sim-ctrl').innerHTML = r.done
+    ? (sim.careerMatch ? '<button class="sim-go" data-sim-career-take>Ergebnis übernehmen ›</button>' : '<button class="sim-go" data-sim-start>Nochmal</button><button class="sim-ghost" data-sim-return>Rückspiel</button><button class="sim-ghost" data-sim-new>Andere Teams</button>')
+    : `<button class="sim-ghost" data-sim-pause>${r.paused ? '▶ Weiter' : '⏸ Pause'}</button>${speedSeg}<button class="sim-ghost" data-sim-new>Abbrechen</button>`;
+  const total = Math.max(1, r.poss[0] + r.poss[1]);
+  const stat = (label, v1, v2, pct) => {
+    const sum = Math.max(1, v1 + v2), w1 = pct ? v1 : v1 / sum * 100, w2 = pct ? v2 : v2 / sum * 100;
+    return `<div class="sim-stat"><span>${pct ? `${Math.round(v1)} %` : v1}</span><div><i style="width:${w1}%"></i><i style="width:${w2}%"></i><em>${label}</em></div><span>${pct ? `${Math.round(v2)} %` : v2}</span></div>`;
+  };
+  const stats = $('sim-stats');
+  stats.setAttribute('style', style);
+  stats.innerHTML = stat('Ballbesitz', r.poss[0] / total * 100, r.poss[1] / total * 100, true) + stat('Schüsse', r.shots[0], r.shots[1]) + stat('Aufs Tor', r.on[0], r.on[1])
+    + stat('Ecken', r.corners[0], r.corners[1]) + stat('Gelb', r.yellow[0], r.yellow[1]) + (r.red[0] + r.red[1] ? stat('Rot', r.red[0], r.red[1]) : '')
+    + stat('Kraft', Math.round(r.fit[0] * 100), Math.round(r.fit[1] * 100), true);
+  $('sim-ticker').innerHTML = r.ev.map(e => `<li class="${e.type}"><span class="m">${e.m}</span><span>${e.icon}</span><span>${esc(e.text)}</span></li>`).join('');
+}
+function renderPrematch(body) {
+  const [h, a] = [sim.home, sim.away], career = sim.careerMatch;
+  const teams = Object.values(data.teams).sort((x, y) => short(x).localeCompare(short(y), 'de'));
+  const opts = sel => teams.map(t => `<option value="${t.teamId}" ${t.teamId === sel ? 'selected' : ''}>${esc(t.teamName)}</option>`).join('');
+  const [p1, x, p2] = percent(data.predict(h, a)), [l1, l2] = data.predict.rates(h, a);
+  const num = v => v.toFixed(1).replace('.', ',');
+  body.innerHTML = `${career ? `<p class="sim-kicker">Karriere · ${esc(career.day)}</p><div class="sim-duel"><span>${crest(clubOf(h))}<b>${esc(short(clubOf(h)))}</b></span><i>gegen</i><span>${crest(clubOf(a))}<b>${esc(short(clubOf(a)))}</b></span></div>`
+      : `<div class="sim-pick"><label>Heim<select data-sim-team="home">${opts(h)}</select></label><span class="vs">gegen</span><label>Gast<select data-sim-team="away">${opts(a)}</select></label></div>`}
+    <p class="sim-odds">Schätzung: <b>${p1} %</b> Heimsieg · <b>${x} %</b> Remis · <b>${p2} %</b> Auswärtssieg · erwartete Tore <b>${num(l1)} : ${num(l2)}</b></p>
+    <div class="sim-coach">
+      ${career ? '' : `<div class="sim-coach-row"><span>Du coachst</span>${segHtml('sim-coach', [[0, esc(short(clubOf(h)))], [1, esc(short(clubOf(a)))], [-1, 'Niemand']], sim.coach)}</div>`}
+      ${sim.coach >= 0 ? `<div class="sim-coach-row"><span>Formation</span>${segHtml('sim-form', Object.keys(FORMATIONS).map(f => [f, f]), sim.form)}</div>
+      <div class="sim-coach-row"><span>Taktik</span>${segHtml('sim-tac', TACTICS.map((t, i) => [i, t[0]]), sim.tac)}</div>` : ''}
+      <div class="sim-coach-row"><span>Tempo</span>${segHtml('sim-speed', Object.entries(SPEEDS).map(([k, [t]]) => [k, t]), sim.speed)}</div>
+    </div>
+    <div class="sim-row"><button class="sim-go" data-sim-start>Anpfiff</button>${career ? '<button class="sim-ghost" data-sim-tab="career">Zurück zur Karriere</button>' : '<button class="sim-ghost" data-sim-swap>Heim und Gast tauschen</button>'}</div>
+    <p class="note">Auf dem Spielfeld siehst du beide Teams in Vereinsfarben mit Rückennummern. Als Trainer stellst du während des Spiels Taktik und Formation um und wechselst ein: Offensiv bringt mehr Tore, aber auch mehr Gegentore. Die Startelf ist die aus dem letzten echten Spiel (ESPN).</p>`;
+}
+
+// ---- Spieltag, Saison und Karriere ----
+const sampleScore = (h, a) => data.predict.rates(h, a).map(poissonSample);
+function tableFrom(base, games) {
+  const rows = new Map(base.map(r => [r.id, { ...r }]));
+  for (const { h, a, g } of games) {
+    const x = rows.get(h), y = rows.get(a);
+    if (!x || !y || !g) continue;
+    x.n++; y.n++; x.gf += g[0]; x.ga += g[1]; y.gf += g[1]; y.ga += g[0];
+    if (g[0] > g[1]) x.pts += 3; else if (g[0] < g[1]) y.pts += 3; else { x.pts++; y.pts++; }
   }
-  return [...rows.values()].sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf);
+  return [...rows.values()].sort((p, q) => q.pts - p.pts || (q.gf - q.ga) - (p.gf - p.ga) || q.gf - p.gf);
 }
-function openDays() {
-  const ids = [...new Set(data.matches.filter(m => !isDone(m) && !m.group.knockout).map(m => m.group.groupOrderID))].sort((a, b) => a - b);
-  return ids.map(id => ({ id, name:dayName(data.matches.find(m => m.group.groupOrderID === id)) }));
+const realTable = () => data.table.map(t => ({ id:t.teamInfoId, n:t.matches, pts:t.points, gf:t.goals, ga:t.opponentGoals }));
+const openGames = () => data.matches.filter(m => !isDone(m) && !m.group.knockout).sort((a, b) => a.group.groupOrderID - b.group.groupOrderID || kickoff(a) - kickoff(b));
+function resultsHtml(games, mine) {
+  return `<div class="sim-results">${games.map(({ h, a, g }) => `<div class="sim-res ${[h, a].includes(mine) ? 'fav' : ''}">
+    <span>${crest(clubOf(h))}<b>${esc(short(clubOf(h)))}</b></span><span class="sc">${g[0]}:${g[1]}</span><span>${crest(clubOf(a))}<b>${esc(short(clubOf(a)))}</b></span></div>`).join('')}</div>`;
 }
-function resultsHtml(results) {
-  return `<div class="sim-results">${results.map(({ m, g1, g2 }) => `<div class="sim-res ${[m.team1.teamId, m.team2.teamId].includes(favId()) ? 'fav' : ''}">
-    <span>${crest(m.team1)}<b>${esc(short(m.team1))}</b></span><span class="sc">${g1}:${g2}</span><span>${crest(m.team2)}<b>${esc(short(m.team2))}</b></span></div>`).join('')}</div>`;
-}
-function tableHtml(rows, zones) {
+function tableHtml(rows, prev, mine) {
   const zoneEnd = data.league === 'cl' ? [7, 23] : data.league === 'bl2' ? [1, 2, 14, 15] : [3, 5, 14, 15];
   return `<table class="sim-table"><thead><tr><th>Pl.</th><th>+/−</th><th class="team-cell">Verein</th><th class="col-sp">Sp.</th><th class="col-goals">Tore</th><th>Diff.</th><th>Pkt.</th></tr></thead>
     <tbody>${rows.map((r, i) => {
-      const t = clubOf(r.id), was = data.positions[r.id], move = was ? was - (i + 1) : 0;
-      return `<tr class="${r.id === favId() ? 'fav' : ''} ${zones && zoneEnd.includes(i) ? 'zone-end' : ''}"><td><span class="rank ${zones ? zoneOf(i) : ''}">${i + 1}</span></td>
+      const t = clubOf(r.id), was = prev?.[r.id], move = was ? was - (i + 1) : 0;
+      return `<tr class="${r.id === mine ? 'fav' : ''} ${zoneEnd.includes(i) ? 'zone-end' : ''}"><td><span class="rank ${zoneOf(i)}">${i + 1}</span></td>
         <td>${move > 0 ? `<span class="move up">${arrow('up')}${move}</span>` : move < 0 ? `<span class="move down">${arrow('down')}${-move}</span>` : '<span class="move">–</span>'}</td>
         <td class="team-cell"><span>${crest(t)}<b>${esc(short(t))}</b></span></td><td class="col-sp">${r.n}</td><td class="col-goals">${r.gf}:${r.ga}</td>
         <td>${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td class="pts">${r.pts}</td></tr>`;
     }).join('')}</tbody></table>`;
 }
+const placesOf = rows => Object.fromEntries(rows.map((r, i) => [r.id, i + 1]));
+const careerKey = () => `karriere-${data.league}`;
+function careerLoad() {
+  try { const c = JSON.parse(store.get(careerKey()) ?? 'null'); return c?.games?.every(g => data.teams[g.h] && data.teams[g.a]) ? c : null; } catch { return null; }
+}
+const careerSave = c => store.set(careerKey(), c ? JSON.stringify(c) : '');
+const dayLabel = d => { const m = data.matches.find(x => x.group.groupOrderID === d); return m ? dayName(m) : `${d}. Spieltag`; };
+function careerNew(club) {
+  const games = openGames().map(m => ({ d:m.group.groupOrderID, h:m.team1.teamId, a:m.team2.teamId, g:null }));
+  const base = realTable();
+  return { club, base, games, days:[...new Set(games.map(g => g.d))], next:0, last:null, prev:placesOf(tableFrom(base, [])) };
+}
+function careerPlayDay(c, myScore) {
+  const d = c.days[c.next];
+  c.prev = placesOf(tableFrom(c.base, c.games));
+  for (const g of c.games) if (g.d === d) g.g = myScore && [g.h, g.a].includes(c.club) ? myScore : sampleScore(g.h, g.a);
+  c.last = d; c.next++;
+  careerSave(c);
+}
+function renderCareer(body) {
+  const c = careerLoad();
+  if (!c) {
+    const teams = Object.values(data.teams).sort((x, y) => short(x).localeCompare(short(y), 'de'));
+    const pick = sim.careerClub ?? favId() ?? teams[0].teamId;
+    const left = openGames().length;
+    body.innerHTML = `<div class="sim-intro"><h3>Deine Saison</h3><p>Übernimm einen Verein und spiel die restliche Saison zu Ende. Deine Spiele erlebst du auf dem Spielfeld und coachst sie selbst, alle anderen Spiele werden ausgewürfelt. Am Ende steht deine eigene Abschlusstabelle.</p>
+      ${left ? `<label class="sim-pick" style="display:block"><select data-sim-club>${teams.map(t => `<option value="${t.teamId}" ${t.teamId === pick ? 'selected' : ''}>${esc(t.teamName)}</option>`).join('')}</select></label>
+      <div class="sim-row"><button class="sim-go" data-sim-career-start>Karriere starten</button></div><p class="note">${left} Spiele sind noch offen. Dein Stand wird auf diesem Gerät gespeichert.</p>` : '<p class="wait">Es sind keine Spiele mehr offen.</p>'}</div>`;
+    return;
+  }
+  const rows = tableFrom(c.base, c.games), place = rows.findIndex(r => r.id === c.club) + 1, me = rows[place - 1], club = clubOf(c.club);
+  const done = c.next >= c.days.length;
+  let next = '';
+  if (!done) {
+    const d = c.days[c.next], mine = c.games.find(g => g.d === d && [g.h, g.a].includes(c.club));
+    next = mine ? `<div class="sim-next"><p class="sim-kicker">Als Nächstes · ${esc(dayLabel(d))} · ${c.next + 1} von ${c.days.length}</p>
+        <div class="sim-duel"><span>${crest(clubOf(mine.h))}<b>${esc(short(clubOf(mine.h)))}</b></span><i>gegen</i><span>${crest(clubOf(mine.a))}<b>${esc(short(clubOf(mine.a)))}</b></span></div>
+        <div class="sim-row"><button class="sim-go" data-sim-career-play>Spiel coachen</button><button class="sim-ghost" data-sim-career-quick>Schnell simulieren</button></div></div>`
+      : `<div class="sim-next"><p class="sim-kicker">${esc(dayLabel(d))}: ${esc(short(club))} hat spielfrei</p><div class="sim-row"><button class="sim-go" data-sim-career-quick>Spieltag simulieren</button></div></div>`;
+  } else {
+    const n = rows.length, z = data.league;
+    const verdict = place === 1 ? (z === 'bl2' ? '🏆 Zweitliga-Meister und Aufstieg!' : z === 'cl' ? '🏆 Erster der Ligaphase!' : '🏆 Deutscher Meister!')
+      : z === 'bl2' && place <= 2 ? '⬆ Direkter Aufstieg!' : z === 'bl2' && place === 3 ? 'Relegation um den Aufstieg.'
+      : z === 'cl' ? (place <= 8 ? 'Direkt im Achtelfinale.' : place <= 24 ? 'Weiter in die Play-offs.' : 'In der Ligaphase ausgeschieden.')
+      : place >= n - 1 ? '⬇ Abstieg.' : place === n - 2 ? 'Relegation gegen den Abstieg.' : z === 'bl1' && place <= 4 ? '⭐ Champions League erreicht!' : z === 'bl1' && place <= 6 ? 'Europapokal erreicht.' : 'Klassenerhalt geschafft.';
+    next = `<div class="sim-next"><p class="sim-kicker">Saison beendet</p><p class="sim-verdict">${verdict}</p><div class="sim-row"><button class="sim-go" data-sim-career-end>Neue Karriere</button></div></div>`;
+  }
+  const lastGames = c.last != null ? c.games.filter(g => g.d === c.last) : [];
+  body.innerHTML = `<div class="sim-career-head"><span class="hero-crest">${crest(club)}</span><div><b>${esc(club.teamName)}</b><span>Platz <strong>${place}</strong> · ${me.pts} Punkte · ${me.gf}:${me.ga} Tore · ${me.n} Spiele</span></div></div>
+    ${next}
+    ${lastGames.length ? `<h3 class="sim-sub">${esc(dayLabel(c.last))}</h3>${resultsHtml(lastGames, c.club)}` : ''}
+    <h3 class="sim-sub">Deine Tabelle</h3>${tableHtml(rows, c.prev, c.club)}
+    <p class="note">Pfeile: Veränderung zum vorigen Spieltag. ${done ? '' : '<button class="linkish" data-sim-career-end>Karriere beenden</button>'}</p>`;
+}
 
-// ---- Anzeige ----
-function openSim(tab = 'match', home = null, away = null) {
+// ---- Fenster und Reiter ----
+function openSim(tab = 'match') {
   sim.tab = tab;
-  const next = data.matches.filter(m => !isDone(m) && kickoff(m) > new Date()).sort((a, b) => kickoff(a) - kickoff(b));
-  const fav = favId(), favNext = fav && next.find(m => [m.team1.teamId, m.team2.teamId].includes(fav));
-  const pick = favNext ?? next[0] ?? data.matches[0];
-  if (home && away) { sim.home = home; sim.away = away; }
-  else if (!sim.home || !clubOf(sim.home) || !clubOf(sim.away)) { sim.home = pick.team1.teamId; sim.away = pick.team2.teamId; sim.run = null; }
+  if (!sim.home || !data.teams[sim.home] || !data.teams[sim.away]) {
+    const next = data.matches.filter(m => !isDone(m) && kickoff(m) > new Date()).sort((a, b) => kickoff(a) - kickoff(b));
+    const fav = favId(), favNext = fav && next.find(m => [m.team1.teamId, m.team2.teamId].includes(fav));
+    const pick = favNext ?? next[0] ?? data.matches[0];
+    sim.home = pick.team1.teamId; sim.away = pick.team2.teamId; sim.run = null; sim.careerMatch = null;
+    sim.coach = fav === sim.away ? 1 : 0;
+  }
   if (!$('sim').open) $('sim').showModal();
   renderSim();
 }
-function renderSim(goalPop = false) {
-  $('sim-tabs').innerHTML = [['match', 'Spiel'], ['day', 'Spieltag'], ['season', 'Saison']]
+function renderSim() {
+  $('sim-tabs').innerHTML = [['match', 'Spiel'], ['career', 'Karriere'], ['season', 'Saison würfeln']]
     .map(([k, t]) => `<button role="tab" data-sim-tab="${k}" aria-selected="${sim.tab === k}">${t}</button>`).join('');
   const body = $('sim-body');
   if (sim.tab === 'match') {
-    const r = sim.run, [h, a] = [sim.home, sim.away];
-    const c1 = simColor(h), c2 = simColor(a);
-    if (!r || r.ids[0] !== h || r.ids[1] !== a) {
-      const teams = Object.values(data.teams).sort((x, y) => short(x).localeCompare(short(y), 'de'));
-      const opts = sel => teams.map(t => `<option value="${t.teamId}" ${t.teamId === sel ? 'selected' : ''}>${esc(t.teamName)}</option>`).join('');
-      const [p1, x, p2] = percent(data.predict(h, a)), [l1, l2] = data.predict.rates(h, a);
-      body.innerHTML = `<div class="sim-pick"><label>Heim<select data-sim-team="home">${opts(h)}</select></label><span class="vs">gegen</span><label>Gast<select data-sim-team="away">${opts(a)}</select></label></div>
-        <p class="sim-odds">Schätzung: <b>${p1} %</b> Heimsieg · <b>${x} %</b> Remis · <b>${p2} %</b> Auswärtssieg · erwartete Tore <b>${l1.toFixed(1).replace('.', ',')} : ${l2.toFixed(1).replace('.', ',')}</b></p>
-        <div class="sim-row"><div class="seg small" role="group" aria-label="Tempo">${Object.entries(SPEEDS).map(([k, [t]]) => `<button data-sim-speed="${k}" aria-pressed="${sim.speed === k}">${t}</button>`).join('')}</div></div>
-        <div class="sim-row"><button class="sim-go" data-sim-start>Anpfiff</button><button class="sim-ghost" data-sim-swap>Heim und Gast tauschen</button></div>
-        <p class="note">Jedes Spiel geht anders aus. Torschützen kommen aus dem echten Kader (ESPN), wenn er erreichbar ist.</p>`;
-      return;
-    }
-    const total = Math.max(1, r.poss[0] + r.poss[1]);
-    const stat = (label, v1, v2, pct) => {
-      const sum = Math.max(1, v1 + v2), w1 = pct ? v1 : v1 / sum * 100, w2 = pct ? v2 : v2 / sum * 100;
-      return `<div class="sim-stat"><span>${pct ? `${Math.round(v1)} %` : v1}</span><div><i style="width:${w1}%"></i><i style="width:${w2}%"></i><em>${label}</em></div><span>${pct ? `${Math.round(v2)} %` : v2}</span></div>`;
-    };
-    const team = (id) => `<div class="t"><span class="hero-crest">${crest(clubOf(id))}</span><b>${esc(short(clubOf(id)))}</b></div>`;
-    body.innerHTML = `<div class="sim-board" style="--c1:${c1};--c2:${c2}">${team(h)}
-        <div class="mid"><span class="sc ${goalPop ? 'pop' : ''}">${r.s[0]}:${r.s[1]}</span><span class="clock ${r.done ? '' : 'on'}">${r.done ? 'Ende' : r.paused ? 'Pause' : minuteLabel(r)}</span></div>${team(a)}</div>
-      <div class="sim-pitch" aria-hidden="true"><span class="goal-l"></span><span class="goal-r"></span><i style="left:${r.ball}%"></i>${r.flash ? `<span class="flash">${esc(r.flash)}</span>` : ''}</div>
-      <div class="sim-row">${r.done
-        ? '<button class="sim-go" data-sim-start>Nochmal</button><button class="sim-ghost" data-sim-return>Rückspiel</button><button class="sim-ghost" data-sim-new>Andere Teams</button>'
-        : `<button class="sim-ghost" data-sim-pause>${r.paused ? '▶ Weiter' : '⏸ Pause'}</button><div class="seg small" role="group" aria-label="Tempo">${Object.entries(SPEEDS).map(([k, [t]]) => `<button data-sim-speed="${k}" aria-pressed="${sim.speed === k}">${t}</button>`).join('')}</div><button class="sim-ghost" data-sim-new>Abbrechen</button>`}</div>
-      <div class="sim-stats" style="--c1:${c1};--c2:${c2}">${stat('Ballbesitz', r.poss[0] / total * 100, r.poss[1] / total * 100, true)}${stat('Schüsse', r.shots[0], r.shots[1])}${stat('Aufs Tor', r.on[0], r.on[1])}${stat('Ecken', r.corners[0], r.corners[1])}${stat('Gelb', r.yellow[0], r.yellow[1])}${r.red[0] + r.red[1] ? stat('Rot', r.red[0], r.red[1]) : ''}</div>
-      <ol class="sim-ticker">${r.ev.map(e => `<li class="${e.type}"><span class="m">${e.m}</span><span>${e.icon}</span><span>${esc(e.text)}</span></li>`).join('')}</ol>`;
+    const r = sim.run;
+    if (r && r.ids[0] === sim.home && r.ids[1] === sim.away) renderMatch(body); else renderPrematch(body);
     return;
   }
-  if (sim.tab === 'day') {
-    const days = openDays();
-    if (!days.length) { body.innerHTML = '<p class="wait">Alle Spieltage sind gespielt.</p>'; return; }
-    if (!days.some(d => d.id === sim.day)) sim.day = days[0].id;
-    const res = sim.dayRes?.day === sim.day ? sim.dayRes.results : null;
-    body.innerHTML = `<div class="sim-row"><label class="sim-pick" style="display:block"><select data-sim-day>${days.map(d => `<option value="${d.id}" ${d.id === sim.day ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></label>
-        <button class="sim-go" data-sim-roll>${res ? 'Nochmal würfeln' : 'Spieltag simulieren'}</button></div>
-      ${res ? `${resultsHtml(res)}<h3 class="sim-sub">Tabelle danach</h3>${tableHtml(tableAfter(res), true)}<p class="note">Pfeile: Veränderung zur echten Tabelle von heute.</p>`
-        : '<p class="note">Alle noch offenen Spiele dieses Spieltags werden einmal ausgespielt, danach siehst du die neue Tabelle.</p>'}`;
-    return;
-  }
-  const res = sim.season;
-  const rest = data.matches.filter(m => !isDone(m) && !m.group.knockout).length;
+  if (sim.tab === 'career') { renderCareer(body); return; }
+  const res = sim.season, rest = openGames();
   if (!res) {
     body.innerHTML = `<div class="sim-row"><button class="sim-go" data-sim-season>Saison zu Ende spielen</button></div>
-      <p class="note">${rest ? `Die ${rest} offenen Spiele werden einmal komplett ausgespielt. Wer wird Meister, wer steigt ab? Jeder Durchgang ist anders. Die Chancen über viele Durchgänge stehen unter „Prognose“ in der Tabelle.` : 'Es sind keine Spiele mehr offen.'}</p>`;
+      <p class="note">${rest.length ? `Die ${rest.length} offenen Spiele werden auf einen Schlag ausgespielt. Wer wird Meister, wer steigt ab? Jeder Durchgang ist anders. Die Chancen über viele Durchgänge stehen unter „Prognose“ in der Tabelle.` : 'Es sind keine Spiele mehr offen.'}</p>`;
     return;
   }
-  const rows = tableAfter(res), first = clubOf(rows[0].id);
+  const rows = tableFrom(realTable(), res), first = clubOf(rows[0].id);
   const down = data.league === 'cl' ? [] : rows.slice(-2).map(r => short(clubOf(r.id)));
   const fav = favId(), favPlace = fav ? rows.findIndex(r => r.id === fav) + 1 : 0;
-  const best = res.reduce((b, g) => (g.g1 + g.g2 > (b?.g1 ?? 0) + (b?.g2 ?? 0) ? g : b), null);
+  const best = res.reduce((b, g) => (g.g[0] + g.g[1] > (b ? b.g[0] + b.g[1] : -1) ? g : b), null);
   body.innerHTML = `<div class="sim-row"><button class="sim-go" data-sim-season>Nochmal</button></div>
     <p class="sim-note">${data.league === 'cl' ? `🏆 <b>${esc(short(first))}</b> gewinnt die Ligaphase mit ${rows[0].pts} Punkten.` : `🏆 <b>${esc(first.teamName)}</b> wird ${data.league === 'bl2' ? 'Zweitliga-Meister' : 'Deutscher Meister'} mit ${rows[0].pts} Punkten.`}
       ${down.length ? `<br>⬇ Absteiger: <b>${down.map(esc).join('</b> und <b>')}</b>.` : ''}
       ${favPlace ? `<br>⭐ ${esc(short(clubOf(fav)))} landet auf Platz <b>${favPlace}</b>.` : ''}
-      ${best ? `<br>🔥 Torreichstes Spiel: ${esc(short(best.m.team1))} ${best.g1}:${best.g2} ${esc(short(best.m.team2))}.` : ''}</p>
-    ${tableHtml(rows, true)}`;
+      ${best ? `<br>🔥 Torreichstes Spiel: ${esc(short(clubOf(best.h)))} ${best.g[0]}:${best.g[1]} ${esc(short(clubOf(best.a)))}.` : ''}</p>
+    ${tableHtml(rows, data.positions, fav)}<p class="note">Pfeile: Veränderung zur echten Tabelle von heute.</p>`;
 }
 function simClick(d) {
-  if (d.simTab) { stopSim(); if (sim.run && !sim.run.done) sim.run.paused = true; sim.tab = d.simTab; renderSim(); }
+  const r = sim.run, live = r && !r.done && r.coach >= 0 && sim.tab === 'match' && r.ids[0] === sim.home && r.ids[1] === sim.away;
+  if (d.simTab) { stopSim(); if (r && !r.done) r.paused = true; sim.tab = d.simTab; renderSim(); }
   else if ('simStart' in d) startSim();
-  else if (d.simSpeed) { sim.speed = d.simSpeed; renderSim(); if (sim.run && !sim.run.done && !sim.run.paused) { stopSim(); tickSim(); } }
-  else if ('simPause' in d) { const r = sim.run; r.paused = !r.paused; stopSim(); renderSim(); if (!r.paused) tickSim(); }
-  else if ('simSwap' in d) { [sim.home, sim.away] = [sim.away, sim.home]; renderSim(); }
-  else if ('simReturn' in d) { [sim.home, sim.away] = [sim.away, sim.home]; sim.run = null; startSim(); }
-  else if ('simNew' in d) { stopSim(); sim.run = null; renderSim(); }
-  else if ('simRoll' in d) { sim.dayRes = { day:sim.day, results:data.matches.filter(m => m.group.groupOrderID === sim.day && !isDone(m) && !m.group.knockout).sort((a, b) => kickoff(a) - kickoff(b)).map(sampleGame) }; renderSim(); }
-  else if ('simSeason' in d) { sim.season = data.matches.filter(m => !isDone(m) && !m.group.knockout).map(sampleGame); renderSim(); }
+  else if (d.simSpeed) {
+    sim.speed = d.simSpeed;
+    if (r && !r.done && !r.paused && $('sim-board')) { tickSim(); updateMatchUI(); } else renderSim();
+  }
+  else if ('simPause' in d) { r.paused = !r.paused; updateMatchUI(); if (!r.paused) { tickSim(); startAnim(); } }
+  else if ('simSwap' in d) { [sim.home, sim.away] = [sim.away, sim.home]; if (sim.coach >= 0) sim.coach = 1 - sim.coach; renderSim(); }
+  else if ('simReturn' in d) { [sim.home, sim.away] = [sim.away, sim.home]; if (sim.coach >= 0) sim.coach = 1 - sim.coach; sim.run = null; startSim(); }
+  else if ('simNew' in d) { stopSim(); sim.run = null; sim.careerMatch = null; renderSim(); }
+  else if (d.simCoach) { sim.coach = Number(d.simCoach); renderSim(); }
+  else if (d.simTac) {
+    const t = Number(d.simTac);
+    if (live) { if (r.tac[r.coach] !== t) { r.tac[r.coach] = t; addEvent(r, '', '📋', `Du stellst auf ${TACTICS[t][0]} um.`); } updateMatchUI(); }
+    else { sim.tac = t; renderSim(); }
+  }
+  else if (d.simForm) {
+    if (live) { if (r.form[r.coach] !== d.simForm) { r.form[r.coach] = d.simForm; assignSlots(r, r.coach); addEvent(r, '', '📋', `Du stellst auf ${d.simForm} um.`); } updateMatchUI(); }
+    else { sim.form = d.simForm; renderSim(); }
+  }
+  else if ('simSub' in d) { if (live) { substitute(r, r.coach, true); updateMatchUI(); } }
+  else if ('simSeason' in d) { sim.season = openGames().map(m => ({ h:m.team1.teamId, a:m.team2.teamId, g:sampleScore(m.team1.teamId, m.team2.teamId) })); renderSim(); }
+  else if ('simCareerStart' in d) { const club = Number(document.querySelector('[data-sim-club]')?.value) || favId(); careerSave(careerNew(club)); renderSim(); }
+  else if ('simCareerPlay' in d) {
+    const c = careerLoad(), day = c.days[c.next], g = c.games.find(x => x.d === day && [x.h, x.a].includes(c.club));
+    stopSim();
+    Object.assign(sim, { home:g.h, away:g.a, coach:g.h === c.club ? 0 : 1, run:null, careerMatch:{ day:dayLabel(day) }, tab:'match' });
+    renderSim();
+  }
+  else if ('simCareerQuick' in d) { careerPlayDay(careerLoad(), null); renderSim(); }
+  else if ('simCareerTake' in d) { const c = careerLoad(); if (c && r) careerPlayDay(c, [...r.s]); sim.careerMatch = null; sim.run = null; sim.tab = 'career'; renderSim(); }
+  else if ('simCareerEnd' in d) { if (confirm('Karriere wirklich beenden? Der Spielstand wird gelöscht.')) { careerSave(null); renderSim(); } }
   else return false;
   return true;
 }
@@ -2293,7 +2751,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.matches('[data-sim-team]')) { sim[e.target.dataset.simTeam] = Number(e.target.value); sim.run = null; renderSim(); return; }
-  if (e.target.matches('[data-sim-day]')) { sim.day = Number(e.target.value); renderSim(); return; }
+  if (e.target.matches('[data-sim-club]')) { sim.careerClub = Number(e.target.value); return; }
   if (e.target.matches('[data-nt]')) { ntChoice[e.target.dataset.nt] = e.target.checked; store.set('ntChoice', JSON.stringify(ntChoice)); ntLink(); return; }
   if (e.target.matches('[data-compare]')) { current().other = Number(e.target.value); renderSheet(false); }
 });
