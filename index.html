@@ -521,6 +521,8 @@
   .nt-go { display:block; margin:14px 0 6px; padding:13px 16px; border-radius:5px; background:oklch(0.53 0.13 240); color:#fff; font:italic 900 22px/1 var(--f); text-align:center; text-transform:uppercase; text-decoration:none; box-shadow:4px 4px 0 var(--shade); }
   .nt-go:hover { background:oklch(0.47 0.13 240); }
   .nt-go[aria-disabled="true"] { opacity:.45; pointer-events:none; }
+  .nt-test { display:block; margin:10px 0 6px; padding:11px 16px; border:2px solid var(--ink); border-radius:5px; background:var(--card); color:var(--ink); font:italic 900 18px/1 var(--f); text-align:center; text-transform:uppercase; text-decoration:none; }
+  .nt-test:hover { background:var(--soft); }
   .nt-hint { margin:4px 0 0; font-size:14px; color:var(--muted); }
   .nt-wait { padding:12px 14px; border:2px dashed var(--line); border-radius:4px; color:var(--muted); }
   /* Vereins-Abo im Mitteilungs-Fenster */
@@ -1824,7 +1826,9 @@ function drawNotify() {
     + row('e', ['', 'Montag, 9 Uhr: Ergebnisse', 'Alle Ergebnisse der 1. Liga und die Tabellenspitze'])
     + row('c', ['', 'Dienstag, 11 Uhr: Champions League', 'Die Spiele der Woche, deutsche Vereine markiert'])
     + `<a class="nt-go" id="nt-go" target="_blank" rel="noopener">In Telegram einschalten</a>
-      <p class="nt-hint">Telegram öffnet sich mit dem Bot. Tippe dort auf <b>Starten</b>. Die Bestätigung kommt nach spätestens 10 Minuten. Zum Ändern einfach hier neu auswählen und noch einmal tippen.</p>`;
+      <p class="nt-hint">Telegram öffnet sich mit dem Bot. Tippe dort auf <b>Starten</b>. Die Bestätigung kommt meist nach wenigen Sekunden, spätestens nach 10 Minuten. Zum Ändern einfach hier neu auswählen und noch einmal tippen.</p>
+      <a class="nt-test" href="https://t.me/${TG_BOT}?start=test" target="_blank" rel="noopener">🧪 Testnachricht schicken</a>
+      <p class="nt-hint">Schickt dir eine Beispiel-Mitteilung, so siehst du, ob alles ankommt. Geht auch im Chat mit dem Befehl /test.</p>`;
   ntLink();
 }
 async function renderNotify() {

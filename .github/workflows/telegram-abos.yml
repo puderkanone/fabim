@@ -1,6 +1,8 @@
 name: Telegram-Abos
 
-# Alle 10 Minuten neue Nachrichten an den Bot lesen (Abo setzen, /status, /stop) und die verschlüsselten Abos speichern.
+# Alle 10 Minuten startet ein Lauf, der knapp 10 Minuten lang auf Nachrichten an den Bot wartet
+# (Abo setzen, /test, /status, /stop). So kommen Antworten meist nach wenigen Sekunden.
+# Geänderte Abos schreibt das Skript selbst verschlüsselt ins Projekt.
 on:
   schedule:
     - cron: '*/10 * * * *'
@@ -15,23 +17,14 @@ permissions:
 jobs:
   abos:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Nachrichten lesen
-        id: lesen
+      - name: Auf Nachrichten warten
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-        run: node scripts/telegram-abos.mjs | tee ausgabe.txt
-      - name: Abos speichern
-        run: |
-          if grep -q geaendert ausgabe.txt; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-            git add scripts/abos.enc
-            git commit -m "Telegram-Abos aktualisiert"
-            git pull --rebase
-            git push
-          fi
+          MINUTES: 9.5
+        run: node scripts/telegram-abos.mjs
