@@ -1,4 +1,4 @@
-// Schickt kurze Fußball-Mitteilungen über ntfy.sh (kostenlose App für Android und iPhone).
+// Schickt kurze Fußball-Mitteilungen über den Telegram-Bot an alle, die das jeweilige Abo haben.
 // Läuft per GitHub Actions nach Zeitplan:
 //   Freitag:  wer am Wochenende in der 1. und 2. Bundesliga spielt
 //   Montag:   Ergebnisse des Wochenendes und die Tabellenspitze der 1. Bundesliga
@@ -6,8 +6,7 @@
 // Aufruf: node scripts/mitteilungen.mjs [wochenende|ergebnisse|cl] [--probe]
 //   --probe zeigt die Mitteilung nur an und schickt nichts.
 
-const BASE = 'fb-25nfudw3zi';
-const PAGE = 'https://puderkanone.github.io/fabim/';
+import { loadAbos, sendTo, html, PAGE } from './telegram.mjs';
 const TZ = 'Europe/Berlin';
 
 const args = process.argv.slice(2);
@@ -30,16 +29,11 @@ async function json(url) {
 }
 const games = league => json(`https://api.openligadb.de/getmatchdata/${league}/${season}`);
 
-async function send(suffix, title, lines, tags) {
-  const message = lines.join('\n');
-  console.log(`--- ${BASE}-${suffix}: ${title}\n${message}\n`);
-  if (probe) return;
-  const res = await fetch('https://ntfy.sh/', {
-    method:'POST',
-    headers:{ 'Content-Type':'application/json' },
-    body:JSON.stringify({ topic:`${BASE}-${suffix}`, title, message, tags, click:PAGE })
-  });
-  if (!res.ok) throw new Error(`ntfy antwortet mit ${res.status}`);
+const abos = loadAbos();
+const FLAG = { wochenende:'w', ergebnisse:'e', cl:'c' };
+async function send(kind, title, lines) {
+  const text = `<b>${html(title)}</b>\n${lines.map(html).join('\n')}\n\n<a href="${PAGE}">Zur Seite</a>`;
+  await sendTo(abos, abo => abo[FLAG[kind]], text, probe);
 }
 
 // Spiele zwischen jetzt und in vier Tagen, nach Anstoß sortiert, mit Tag und Uhrzeit.
@@ -59,7 +53,7 @@ if (kind === 'wochenende') {
   const lines = [];
   if (a.length) lines.push(`1. Bundesliga, ${a[0].group.groupName}:`, ...schedule(a));
   if (b.length) lines.push('', `2. Bundesliga, ${b[0].group.groupName}:`, ...schedule(b));
-  await send('wochenende', 'Das Fußball-Wochenende', lines, ['soccer']);
+  await send('wochenende', '⚽ Das Fußball-Wochenende', lines);
 }
 
 if (kind === 'ergebnisse') {
@@ -70,7 +64,7 @@ if (kind === 'ergebnisse') {
   if (!done.length) { console.log('Keine neuen Ergebnisse.'); process.exit(0); }
   const lines = [`${done[0].group.groupName}:`, ...done.map(m => `${name(m.team1)} ${final(m).pointsTeam1}:${final(m).pointsTeam2} ${name(m.team2)}`),
     '', 'Tabellenspitze:', ...table.slice(0, 4).map((t, i) => `${i + 1}. ${t.shortName || t.teamName}  ${t.points} Pkt.`)];
-  await send('ergebnisse', 'Ergebnisse 1. Bundesliga', lines, ['soccer', 'trophy']);
+  await send('ergebnisse', '🏆 Ergebnisse 1. Bundesliga', lines);
 }
 
 if (kind === 'cl') {
@@ -86,5 +80,5 @@ if (kind === 'cl') {
     const d = new Date(e.date), star = [home, away].some(x => german.test(x.team.displayName)) ? ' ★' : '';
     return `${day(d)} ${time(d)}  ${home.team.shortDisplayName} – ${away.team.shortDisplayName}${star}`;
   });
-  await send('cl', 'Champions League diese Woche', [...lines, '', '★ mit deutschem Verein'], ['soccer', 'star']);
+  await send('cl', '⭐ Champions League diese Woche', [...lines, '', '★ mit deutschem Verein']);
 }

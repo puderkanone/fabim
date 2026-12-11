@@ -25,6 +25,8 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/mitteilungen.mjs ${{ inputs.art }}
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
       # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderungen ab. Ein kleiner Eintrag hält ihn wach.
       - name: Zeitplan wach halten
         if: github.event_name == 'schedule'
@@ -34,4 +36,5 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add scripts/letzter-lauf.txt
           git commit -m "Mitteilungen: letzter Lauf" || true
+          git pull --rebase || true
           git push || true

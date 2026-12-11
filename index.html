@@ -514,6 +514,40 @@
   .nt-act a { border-color:var(--accent); background:var(--accent); color:#fff; }
   .nt-act button:hover { background:var(--soft); }
 
+  /* Telegram-Auswahl */
+  label.nt-row { justify-content:flex-start; flex-wrap:nowrap; cursor:pointer; }
+  label.nt-row input { flex:none; width:22px; height:22px; margin:0; accent-color:var(--accent); }
+  label.nt-row.off { cursor:default; opacity:.6; }
+  .nt-go { display:block; margin:14px 0 6px; padding:13px 16px; border-radius:5px; background:oklch(0.53 0.13 240); color:#fff; font:italic 900 22px/1 var(--f); text-align:center; text-transform:uppercase; text-decoration:none; box-shadow:4px 4px 0 var(--shade); }
+  .nt-go:hover { background:oklch(0.47 0.13 240); }
+  .nt-go[aria-disabled="true"] { opacity:.45; pointer-events:none; }
+  .nt-hint { margin:4px 0 0; font-size:14px; color:var(--muted); }
+  .nt-wait { padding:12px 14px; border:2px dashed var(--line); border-radius:4px; color:var(--muted); }
+  /* Vereins-Abo im Mitteilungs-Fenster */
+  .nt-row.nt-goal { border-color:var(--accent); background:var(--accent-soft); }
+
+  /* Prognose */
+  .panel-head .seg.modes button { padding-inline:11px; }
+  .outlook { width:100%; border-collapse:collapse; }
+  .outlook th { position:sticky; top:0; z-index:1; padding:8px 6px; background:var(--card); font:800 11px/1.1 var(--f); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:right; border-bottom:2px solid var(--ink); }
+  .outlook th.team-cell, .outlook td.team-cell { text-align:left; }
+  .outlook td { padding:6px; border-bottom:1px solid var(--line); text-align:right; font-weight:700; }
+  .outlook td.exp { font:italic 900 18px/1 var(--f); }
+  .outlook .pct span { display:inline-block; min-width:46px; padding:4px 6px; border-radius:3px; font-size:14px; background:color-mix(in oklch, var(--c) calc(var(--p) * 0.9%), transparent); white-space:nowrap; }
+  .outlook .pct.zero span { color:var(--muted); font-weight:500; }
+  .outlook tr.fav td { background:var(--accent-soft); }
+  @media (max-width:560px) {
+    .panel-head .seg.modes { width:100%; }
+    .panel-head .seg.modes button { flex:1 1 auto; padding:7px 5px; font-size:13px; }
+    .outlook .pct span { min-width:0; padding:3px 4px; font-size:12px; }
+    .outlook td, .outlook th { padding-inline:3px; }
+    .outlook th { font-size:10px; letter-spacing:.02em; }
+    .outlook td.exp { font-size:16px; }
+    .outlook .team-cell b { display:inline-block; max-width:84px; overflow:hidden; font-size:14px; white-space:nowrap; text-overflow:ellipsis; vertical-align:middle; }
+    .outlook th { letter-spacing:0; }
+    .outlook .team-cell .crest { display:none; }
+  }
+
   /* Torjäger */
   .scorers { padding:12px 2px 4px; }
   .seg.small button { padding:6px 12px; font-size:14px; }
@@ -635,19 +669,9 @@
 </header>
 <dialog id="notify" aria-labelledby="notify-title">
   <div class="nt-head"><h2 id="notify-title">Mitteilungen</h2><button class="round" data-notify-close aria-label="Schließen">×</button></div>
-  <p class="nt-lead">Kurze Nachrichten aufs Handy, auch wenn die Seite zu ist. Nimm nur, was du willst.</p>
-  <ol class="nt-steps">
-    <li><b>App „ntfy“ installieren</b> (kostenlos, ohne Konto): <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a> · <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a></li>
-    <li>Unten auf <b>Abonnieren</b> tippen. Klappt das nicht: Namen kopieren, in der App auf <b>+</b> tippen und einfügen.</li>
-    <li>Mit <b>Test</b> prüfen, ob die Nachricht ankommt.</li>
-  </ol>
-  <div class="nt-row"><div><b>Freitag, 16 Uhr: Wochenend-Vorschau</b><small>Wer in der 1. und 2. Liga wann spielt</small><code>fb-25nfudw3zi-wochenende</code></div>
-    <div class="nt-act"><a href="ntfy://ntfy.sh/fb-25nfudw3zi-wochenende">Abonnieren</a><button data-copy="fb-25nfudw3zi-wochenende">Name kopieren</button><button data-probe="fb-25nfudw3zi-wochenende">Test</button></div></div>
-  <div class="nt-row"><div><b>Montag, 9 Uhr: Ergebnisse</b><small>Alle Ergebnisse der 1. Liga und die Tabellenspitze</small><code>fb-25nfudw3zi-ergebnisse</code></div>
-    <div class="nt-act"><a href="ntfy://ntfy.sh/fb-25nfudw3zi-ergebnisse">Abonnieren</a><button data-copy="fb-25nfudw3zi-ergebnisse">Name kopieren</button><button data-probe="fb-25nfudw3zi-ergebnisse">Test</button></div></div>
-  <div class="nt-row"><div><b>Dienstag, 11 Uhr: Champions League</b><small>Die Spiele der Woche, deutsche Vereine markiert (nur in CL-Wochen)</small><code>fb-25nfudw3zi-cl</code></div>
-    <div class="nt-act"><a href="ntfy://ntfy.sh/fb-25nfudw3zi-cl">Abonnieren</a><button data-copy="fb-25nfudw3zi-cl">Name kopieren</button><button data-probe="fb-25nfudw3zi-cl">Test</button></div></div>
-  <p class="note">Verschickt werden die Nachrichten von einem Zeitplan bei GitHub über den freien Dienst ntfy.sh. Von dir wird nichts gespeichert. Abbestellen: das Thema in der App löschen.</p>
+  <p class="nt-lead">Kurze Nachrichten per <b>Telegram</b>, auch wenn die Seite zu ist. Kreuz an, was du willst.</p>
+  <div id="nt-body"></div>
+  <p class="note">Abbestellen: dem Bot <b>/stop</b> schreiben, nachsehen: <b>/status</b>. Deine Auswahl liegt verschlüsselt im Projekt bei GitHub.</p>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="assertive" hidden></div>
 <main>
@@ -661,11 +685,12 @@
     <section class="panel" id="tabelle" aria-labelledby="table-title">
       <div class="panel-head">
         <h2 id="table-title">Tabelle</h2>
-        <div class="seg" role="group" aria-label="Tabellenart">
+        <div class="seg modes" role="group" aria-label="Tabellenart">
           <button data-mode="all">Gesamt</button>
           <button data-mode="home">Heim</button>
           <button data-mode="away">Auswärts</button>
           <button data-mode="scorers">Torjäger</button>
+          <button data-mode="outlook">Prognose</button>
         </div>
       </div>
       <p class="hint">Scrollt für sich. Verein antippen für Bilanz, Spiele, Vergleich und Aufstellung.</p>
@@ -923,6 +948,7 @@ const zoneOf = i => {
 };
 function renderTable() {
   if (tableMode === 'scorers') { renderScorers(); return; }
+  if (tableMode === 'outlook') { renderOutlook(); return; }
   const legend = data.league === 'cl'
     ? [['cl','Achtelfinale'], ['eu','Playoffs'], ['out','Ausgeschieden']]
     : data.league === 'bl2'
@@ -1653,19 +1679,59 @@ function toggleTheme() {
   themeButton();
 }
 
-/* ---------- Mitteilungen (ntfy.sh) ---------- */
-async function copyTopic(button) {
-  try { await navigator.clipboard.writeText(button.dataset.copy); button.textContent = 'Kopiert ✓'; }
-  catch { button.textContent = 'Bitte von Hand kopieren'; }
-  setTimeout(() => { button.textContent = 'Name kopieren'; }, 2500);
+/* ---------- Mitteilungen (Telegram) ---------- */
+// Benutzername des Telegram-Bots (ohne @). Leer, solange der Bot noch nicht angelegt ist.
+const TG_BOT = '';
+const ntChoice = (() => { try { return { w:true, e:false, c:false, t:true, ...JSON.parse(store.get('ntChoice') ?? '{}') }; } catch { return { w:true, e:false, c:false, t:true }; } })();
+let ntTeam = null, ntState = 'none';
+// ESPN-Nummer des Lieblingsvereins (für die Tor-Mitteilungen). In der CL sind die Nummern schon die von ESPN.
+async function favEspnId(id) {
+  if (data.league === 'cl') return id;
+  const games = teamGames(id), m = games.filter(isDone).at(-1) ?? games[0];
+  const ev = m && await findEvent(m, data.league);
+  return ev?.competitions[0].competitors.find(c => c.homeAway === (m.team1.teamId === id ? 'home' : 'away'))?.team.id ?? null;
 }
-async function probeTopic(button) {
-  button.disabled = true; button.textContent = 'Sendet …';
-  try {
-    const res = await fetch('https://ntfy.sh/', { method:'POST', body:JSON.stringify({ topic:button.dataset.probe, title:'Test von deiner Fußball-Seite', message:'Wenn du das liest, kommen die Mitteilungen an. ⚽', tags:['soccer'], click:location.href }) });
-    button.textContent = res.ok ? 'Gesendet ✓' : 'Fehler';
-  } catch { button.textContent = 'Keine Verbindung'; }
-  setTimeout(() => { button.disabled = false; button.textContent = 'Test'; }, 3000);
+// Startwert für den Bot, z. B. w1e0c1t124nBorussia_Dortmund (Telegram erlaubt nur A–Z, 0–9, _ und -, höchstens 64 Zeichen).
+function ntPayload() {
+  let p = `w${+ntChoice.w}e${+ntChoice.e}c${+ntChoice.c}`;
+  if (ntChoice.t && ntTeam) {
+    const name = ntTeam.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    p += `t${ntTeam.id}n${name}`;
+  }
+  return p.slice(0, 64);
+}
+function ntLink() {
+  const link = $('nt-go');
+  if (!link) return;
+  const any = ntChoice.w || ntChoice.e || ntChoice.c || (ntChoice.t && ntTeam);
+  link.href = `https://t.me/${TG_BOT}?start=${ntPayload()}`;
+  link.setAttribute('aria-disabled', String(!any));
+}
+function drawNotify() {
+  const body = $('nt-body'), id = favId(), team = id && data?.teams[id];
+  if (!TG_BOT) { body.innerHTML = '<p class="nt-wait">Der Telegram-Bot wird gerade eingerichtet. Danach kannst du hier auswählen.</p>'; return; }
+  const goal = !team ? ['off', '⚽ Tore deines Vereins sofort', 'Erst „Mein Verein“ wählen: Verein öffnen und auf ☆ tippen.']
+    : ntState === 'wait' ? ['off', `⚽ Tore von ${esc(short(team))} sofort`, 'Wird gesucht …']
+    : !ntTeam ? ['off', `⚽ Tore von ${esc(short(team))} sofort`, 'Gerade nicht erreichbar, bitte später noch einmal öffnen.']
+    : ['', `⚽ Tore von ${esc(short(team))} sofort`, 'Bei jedem Tor und Gegentor, dazu der Endstand. Bundesliga und Champions League.'];
+  const row = (key, [off, title, text]) => `<label class="nt-row ${key === 't' ? 'nt-goal' : ''} ${off}"><input type="checkbox" data-nt="${key}" ${ntChoice[key] && !off ? 'checked' : ''} ${off ? 'disabled' : ''}><div><b>${title}</b><small>${text}</small></div></label>`;
+  body.innerHTML = row('t', goal)
+    + row('w', ['', 'Freitag, 16 Uhr: Wochenend-Vorschau', 'Wer in der 1. und 2. Liga wann spielt'])
+    + row('e', ['', 'Montag, 9 Uhr: Ergebnisse', 'Alle Ergebnisse der 1. Liga und die Tabellenspitze'])
+    + row('c', ['', 'Dienstag, 11 Uhr: Champions League', 'Die Spiele der Woche, deutsche Vereine markiert'])
+    + `<a class="nt-go" id="nt-go" target="_blank" rel="noopener">In Telegram einschalten</a>
+      <p class="nt-hint">Telegram öffnet sich mit dem Bot. Tippe dort auf <b>Starten</b>. Die Bestätigung kommt nach spätestens 10 Minuten. Zum Ändern einfach hier neu auswählen und noch einmal tippen.</p>`;
+  ntLink();
+}
+async function renderNotify() {
+  const id = favId();
+  ntTeam = null; ntState = id ? 'wait' : 'none';
+  drawNotify();
+  if (!id || !TG_BOT) return;
+  try { const espnId = await favEspnId(id); if (espnId) ntTeam = { id:espnId, name:data.teams[id].teamName }; } catch {}
+  if (favId() !== id) return;
+  ntState = 'done';
+  drawNotify();
 }
 
 function needsLive(now = new Date()) {
@@ -1742,6 +1808,48 @@ function teamFromEspn(t) {
   }
   return best;
 }
+/* ---------- Saison-Prognose: Rest der Saison tausendfach durchspielen ---------- */
+function seasonOutlook(runs = 2000) {
+  const rest = data.matches.filter(m => !isDone(m) && !m.group.knockout);
+  const ids = data.table.map(t => t.teamInfoId);
+  if (!rest.length || !ids.length) return null;
+  const base = Object.fromEntries(data.table.map(t => [t.teamInfoId, { pts:t.points, gd:t.goalDiff }]));
+  const games = rest.filter(m => base[m.team1.teamId] && base[m.team2.teamId]).map(m => [m.team1.teamId, m.team2.teamId, data.predict(m.team1.teamId, m.team2.teamId)]);
+  const places = Object.fromEntries(ids.map(id => [id, new Array(ids.length).fill(0)])), sum = Object.fromEntries(ids.map(id => [id, 0]));
+  const pts = {}, key = {};
+  for (let r = 0; r < runs; r++) {
+    for (const id of ids) pts[id] = base[id].pts;
+    for (const [a, b, p] of games) {
+      const x = Math.random();
+      if (x < p[0]) pts[a] += 3; else if (x < p[0] + p[1]) { pts[a]++; pts[b]++; } else pts[b] += 3;
+    }
+    for (const id of ids) { key[id] = pts[id] * 1000 + base[id].gd + (Math.random() - 0.5) * 8; sum[id] += pts[id]; }
+    ids.slice().sort((a, b) => key[b] - key[a]).forEach((id, i) => places[id][i]++);
+  }
+  return { ids, places, sum, runs, left:games.length };
+}
+function renderOutlook() {
+  const o = seasonOutlook();
+  if (!o) { $('table').innerHTML = '<p class="wait">Keine offenen Spiele mehr, die Prognose ist erst in der nächsten Saison wieder spannend.</p>'; $('legend').innerHTML = ''; return; }
+  const cols = data.league === 'cl'
+    ? [['Top 8', 0, 7, 'var(--blue)'], ['Top 24', 0, 23, 'var(--orange)'], ['Aus', 24, 99, 'var(--loss)']]
+    : data.league === 'bl2'
+    ? [['Aufstieg', 0, 1, 'var(--win)'], ['Top 3', 0, 2, 'var(--orange)'], ['Abstieg', 16, 17, 'var(--loss)']]
+    : [['Meister', 0, 0, 'var(--accent)'], ['Top 4', 0, 3, 'var(--blue)'], ['Abstieg', 16, 17, 'var(--loss)']];
+  const share = (id, from, to) => o.places[id].slice(from, to + 1).reduce((a, b) => a + b, 0) / o.runs * 100;
+  const fmt = v => v === 0 ? '–' : v < 1 ? '<1 %' : v > 99 && v < 100 ? '>99 %' : `${Math.round(v)} %`;
+  const rows = o.ids.slice().sort((a, b) => o.sum[b] - o.sum[a]);
+  $('table').innerHTML = `<table class="outlook"><thead><tr><th>Pl.</th><th class="team-cell">Verein</th><th title="Erwartete Punkte am Saisonende">Ø Pkt.</th>${cols.map(c => `<th>${c[0]}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(id => {
+      const t = data.teams[id];
+      return `<tr class="${id === favId() ? 'fav' : ''}"><td><span class="rank">${data.positions[id] ?? ''}</span></td>
+        <td class="team-cell">${teamButton(t, `${crest(t)}<b>${esc(short(t))}</b>`)}</td>
+        <td class="exp">${Math.round(o.sum[id] / o.runs)}</td>
+        ${cols.map(([, from, to, c]) => { const v = share(id, from, to); return `<td class="pct ${v === 0 ? 'zero' : ''}"><span style="--p:${Math.min(100, v).toFixed(0)};--c:${c}">${fmt(v)}</span></td>`; }).join('')}</tr>`;
+    }).join('')}</tbody></table>`;
+  $('legend').innerHTML = `<span>Die ${o.left} offenen Spiele ${o.runs.toLocaleString('de-DE')}-mal durchgespielt, jeweils mit der eigenen Siegchance-Schätzung. Pl. ist der Platz heute. Keine Garantie.</span>`;
+}
+
 let scorerKind = 'goals';
 async function renderScorers() {
   const league = data.league;
@@ -1808,10 +1916,8 @@ document.addEventListener('click', e => {
   const button = e.target.closest('button');
   if (!button) return;
   const d = button.dataset;
-  if ('notify' in d) $('notify').showModal();
+  if ('notify' in d) { $('notify').showModal(); renderNotify(); }
   else if ('notifyClose' in d) $('notify').close();
-  else if (d.copy) copyTopic(button);
-  else if (d.probe) probeTopic(button);
   else if (d.tipp) changeTipp(Number(d.tipp), Number(d.i), Number(d.d));
   else if (d.tippClear) clearTipp(Number(d.tippClear));
   else if ('alarm' in d) toggleAlarm();
@@ -1833,6 +1939,7 @@ document.addEventListener('click', e => {
   else if ('close' in d) $('sheet').close();
 });
 document.addEventListener('change', e => {
+  if (e.target.matches('[data-nt]')) { ntChoice[e.target.dataset.nt] = e.target.checked; store.set('ntChoice', JSON.stringify(ntChoice)); ntLink(); return; }
   if (e.target.matches('[data-compare]')) { current().other = Number(e.target.value); renderSheet(false); }
 });
 // Klick neben das Fenster schließt es.
