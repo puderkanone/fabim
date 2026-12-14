@@ -76,7 +76,7 @@ async function naechstes(arg, abo) {
 }
 
 async function heute() {
-  const ymd = new Date().toLocaleDateString('sv-SE', { timeZone:TZ }).replace(/-/g, '');
+  const ymd = process.env.TAG ?? new Date().toLocaleDateString('sv-SE', { timeZone:TZ }).replace(/-/g, '');   // TAG nur zum Testen
   const leagues = [['ger.1', '1. Bundesliga'], ['ger.2', '2. Bundesliga'], ['uefa.champions', 'Champions League']];
   const boards = await Promise.all(leagues.map(([l]) => json(`https://site.api.espn.com/apis/site/v2/sports/soccer/${l}/scoreboard?dates=${ymd}`).catch(() => null)));
   const out = ['📅 <b>Fußball heute</b>'];
