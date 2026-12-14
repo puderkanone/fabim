@@ -663,6 +663,21 @@
   .pk-end span { font-size:17px; }
   .pk-end.won { background:var(--win); color:#fff; }
   .pk-end.lost { background:var(--card); }
+  .pk-end.champ { background:linear-gradient(135deg, #f4c430, #e8a400); color:#1b1f2e; }
+  .pk-cup-btn { display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:9px 16px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--ink); font:italic 900 20px/1 var(--f); text-transform:uppercase; }
+  .pk-cup-btn small { font:600 12px/1.2 var(--f); font-style:normal; text-transform:none; color:var(--muted); }
+  .pk-cup-btn:hover { background:var(--ink); color:var(--paper); }
+  .pk-cup-btn:hover small { color:inherit; }
+  .pk-round { margin:0 0 8px; font:800 12px/1 var(--f); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  .pk-round b { color:var(--accent); }
+  .pk-path { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:0 0 12px; padding:0; list-style:none; }
+  .pk-path li { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 4px; border:2px solid var(--line); border-radius:6px; font-size:13px; text-align:center; }
+  .pk-path li span { font:800 11px/1 var(--f); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .pk-path li .crest { width:26px; height:26px; }
+  .pk-path li b { max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .pk-path li.done { border-color:var(--win); background:color-mix(in oklch, var(--win) 14%, transparent); }
+  .pk-path li.now { border-color:var(--ink); }
+  .pk-path li.out { border-color:var(--loss); background:color-mix(in oklch, var(--loss) 12%, transparent); }
   .pk-again { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
   @media (max-width:560px) {
     .sim-head { padding:12px 14px 10px; }
@@ -2143,10 +2158,21 @@ function renderOutlook() {
 /* ---------- Elfmeter-Duell ---------- */
 // Du schießt und hältst selbst. Echte Vereine mit echten Schützen (Kader von ESPN), fünf Schüsse je Team,
 // danach geht es Paar um Paar weiter, bis eine Entscheidung fällt.
-const pk = { home:null, away:null, level:'normal', game:null, rosters:{}, token:0, raf:0, timers:[] };
+const pk = { home:null, away:null, level:'normal', game:null, cup:null, rosters:{}, token:0, raf:0, timers:[] };
+const CUP_ROUNDS = ['Viertelfinale', 'Halbfinale', 'Finale'];
+// Pokal: drei Gegner, erst ein schwächerer, dann ein mittlerer, im Finale einer aus der Spitze.
+function pkCupStart() {
+  const ids = data.table.map(t => t.teamInfoId).filter(id => id !== pk.home), n = ids.length;
+  const from = (a, b) => ids.slice(Math.floor(n * a), Math.max(Math.floor(n * a) + 1, Math.floor(n * b)));
+  const pickFrom = list => list[rnd(list.length)];
+  const final = pickFrom(from(0, 0.3)), semi = pickFrom(from(0.3, 0.65).filter(id => id !== final)), quarter = pickFrom(from(0.65, 1).filter(id => id !== final && id !== semi));
+  pk.cup = { opps:[quarter ?? ids.at(-1), semi ?? ids[Math.floor(n / 2)], final ?? ids[0]], round:0, out:false, won:false };
+  pk.away = pk.cup.opps[0];
+  pkStart();
+}
 const PK_LEVEL = {
   easy:   { name:'Leicht', read:.18, err:.8,  period:1500, run:1900, tell:.8,  miss:.24 },
-  normal: { name:'Normal', read:.32, err:1,   period:1150, run:1550, tell:.62, miss:.14 },
+  normal: { name:'Normal', read:.28, err:1,   period:1150, run:1550, tell:.62, miss:.14 },
   hard:   { name:'Schwer', read:.46, err:1.2, period:850,  run:1250, tell:.5,  miss:.07 }
 };
 const GOAL = { l:50, r:350, top:80, ground:215 }, SPOT = { x:200, y:276 };
@@ -2351,7 +2377,7 @@ function pkOutcome(x, y, dive, weak) {
   if (x < GOAL.l || x > GOAL.r) return { ok:false, kind:'wide', x, y };
   if (y < GOAL.top) return { ok:false, kind:'over', x, y };
   // Reichweite des Torwarts als Ellipse um die Stelle, an die er springt. Die oberen Ecken erreicht er nie.
-  const [kx, ky, rx, ry] = dive === 0 ? [200, 165, 62, 58] : [200 + dive * 102, 152, 76, 50];
+  const [kx, ky, rx, ry] = dive === 0 ? [200, 165, 60, 56] : [200 + dive * 100, 142, 68, 46];
   const f = weak ? 1.3 : 1;
   const saved = ((x - kx) / (rx * f)) ** 2 + ((y - ky) / (ry * f)) ** 2 <= 1;
   return { ok:!saved, kind:saved ? 'save' : 'goal', x, y };
@@ -2409,6 +2435,10 @@ function pkFinish(win) {
   const g = pk.game, s = pkStats();
   g.done = true; g.phase = 'done'; g.win = win;
   s.duels++; if (win === 0) s.wins++;
+  if (pk.cup) {
+    if (win !== 0) pk.cup.out = true;
+    else if (pk.cup.round === CUP_ROUNDS.length - 1) { pk.cup.won = true; s.cups = (s.cups ?? 0) + 1; }
+  }
   pkSaveStats(s);
   if (win === 0) cheer(true);
   whistle();
@@ -2508,26 +2538,33 @@ function pkRender() {
     body.innerHTML = `<div class="pk-setup">
       <div class="sim-pick"><label>Dein Verein<select data-pk-team="home">${opts(pk.home)}</select></label><span class="vs">gegen</span><label>Gegner<select data-pk-team="away">${opts(pk.away)}</select></label></div>
       <div class="pk-levels" role="group" aria-label="Schwierigkeit">${Object.entries(PK_LEVEL).map(([k, v]) => `<button data-pk-level="${k}" aria-pressed="${pk.level === k}">${v.name}</button>`).join('')}</div>
-      <button class="pk-go" data-pk-start>Zum Punkt ›</button>
+      <div class="pk-again"><button class="pk-go" data-pk-start>Zum Punkt ›</button><button class="pk-cup-btn" data-pk-cup>🏆 Pokal spielen<small>3 Runden, immer stärkere Gegner</small></button></div>
       <ol class="pk-how">
         <li><b>Schießen:</b> Tippe ins Tor, wohin du zielst. Dann stoppst du den Kraftbalken im grünen Bereich. Zu fest geht er drüber, zu schwach hält der Torwart leichter.</li>
         <li><b>Halten:</b> Der Schütze läuft an. Tippe links, Mitte oder rechts, bevor er schießt. Sein Blick verrät manchmal die Ecke, aber nicht immer.</li>
         <li>Fünf Schüsse je Team, danach geht es Paar um Paar weiter.</li>
       </ol>
-      ${s.duels || s.shots ? `<p class="pk-stats">Deine Bilanz: <b>${s.duels}</b> ${s.duels === 1 ? 'Duell' : 'Duelle'}, <b>${s.wins}</b> gewonnen · Trefferquote <b>${s.shots ? Math.round(100 * s.goals / s.shots) : 0} %</b> · <b>${s.saves}</b> von ${s.faced} gehalten</p>` : ''}
+      ${s.duels || s.shots ? `<p class="pk-stats">Deine Bilanz: <b>${s.duels}</b> ${s.duels === 1 ? 'Duell' : 'Duelle'}, <b>${s.wins}</b> gewonnen · Trefferquote <b>${s.shots ? Math.round(100 * s.goals / s.shots) : 0} %</b> · <b>${s.saves}</b> von ${s.faced} gehalten${s.cups ? ` · <b>${s.cups}</b> ${s.cups === 1 ? 'Pokal' : 'Pokale'} 🏆` : ''}</p>` : ''}
     </div>`;
     return;
   }
+  const cup = pk.cup, roundName = cup ? CUP_ROUNDS[cup.round] : '';
+  const cupPath = cup ? `<ol class="pk-path">${CUP_ROUNDS.map((r, i) => `<li class="${i < cup.round || (i === cup.round && (cup.won || (g.done && g.win === 0))) ? 'done' : i === cup.round ? (cup.out ? 'out' : 'now') : ''}"><span>${r}</span>${crest(clubOf(cup.opps[i]))}<b>${esc(short(clubOf(cup.opps[i])))}</b></li>`).join('')}</ol>` : '';
   if (g.done) {
     const [a, b] = [pkGoals(g, 0), pkGoals(g, 1)], me = short(clubOf(g.ids[0])), them = short(clubOf(g.ids[1]));
-    body.innerHTML = `<div class="pk-score" id="pk-score"></div>
-      <div class="pk-end ${g.win === 0 ? 'won' : 'lost'}"><b>${g.win === 0 ? 'Gewonnen!' : 'Verloren.'}</b>
-        <span>${esc(g.win === 0 ? me : them)} gewinnt ${Math.max(a, b)}:${Math.min(a, b)} im Elfmeterschießen.</span></div>
-      <div class="pk-again"><button class="pk-go" data-pk-start>Revanche ›</button><button class="round" data-pk-setup>Andere Teams</button></div>`;
+    const line = `${esc(g.win === 0 ? me : them)} gewinnt ${Math.max(a, b)}:${Math.min(a, b)} im Elfmeterschießen.`;
+    let head, buttons;
+    if (!cup) { head = g.win === 0 ? 'Gewonnen!' : 'Verloren.'; buttons = '<button class="pk-go" data-pk-start>Revanche ›</button><button class="round" data-pk-setup>Andere Teams</button>'; }
+    else if (cup.won) { head = '🏆 Pokalsieger!'; buttons = '<button class="pk-go" data-pk-cup>Neuer Pokal ›</button><button class="round" data-pk-setup>Zur Auswahl</button>'; }
+    else if (cup.out) { head = `Aus im ${roundName}.`; buttons = '<button class="pk-go" data-pk-cup>Neuer Pokal ›</button><button class="round" data-pk-setup>Zur Auswahl</button>'; }
+    else { head = `${roundName} gewonnen!`; buttons = `<button class="pk-go" data-pk-cup-next>Weiter: ${CUP_ROUNDS[cup.round + 1]} gegen ${esc(short(clubOf(cup.opps[cup.round + 1])))} ›</button>`; }
+    body.innerHTML = `${cupPath}<div class="pk-score" id="pk-score"></div>
+      <div class="pk-end ${g.win === 0 ? 'won' : 'lost'} ${cup?.won ? 'champ' : ''}"><b>${head}</b><span>${line}</span></div>
+      <div class="pk-again">${buttons}</div>`;
     pkBoard();
     return;
   }
-  body.innerHTML = `<div class="pk-score" id="pk-score"></div>
+  body.innerHTML = `${cup ? `<p class="pk-round">Pokal · <b>${roundName}</b></p>` : ''}<div class="pk-score" id="pk-score"></div>
     <div class="pk-stage-wrap"><div class="pk-stage" id="pk-stage"></div><div class="pk-call" id="pk-call" hidden></div></div>
     <p class="pk-info" id="pk-info" role="status" aria-live="polite"></p>
     <div class="pk-ctl" id="pk-ctl"></div>`;
@@ -2586,7 +2623,9 @@ function cheer(loud) {
 }
 function simClick(d) {
   if ('pkStart' in d) pkStart();
-  else if ('pkSetup' in d) { pkStop(); pk.game = null; pkRender(); }
+  else if ('pkCup' in d) pkCupStart();
+  else if ('pkCupNext' in d) { if (pk.cup && !pk.cup.out && !pk.cup.won) { pk.cup.round++; pk.away = pk.cup.opps[pk.cup.round]; pkStart(); } }
+  else if ('pkSetup' in d) { pkStop(); pk.game = null; pk.cup = null; pkRender(); }
   else if (d.pkLevel) { pk.level = d.pkLevel; pkRender(); }
   else if ('pkShoot' in d) pkShoot();
   else if (d.pkDive) pkDive(Number(d.pkDive));
@@ -2699,7 +2738,7 @@ document.addEventListener('change', e => {
   if (e.target.matches('[data-pk-team]')) {
     const k = e.target.dataset.pkTeam, o = k === 'home' ? 'away' : 'home', v = Number(e.target.value);
     if (pk[o] === v) pk[o] = pk[k];
-    pk[k] = v; pkRender(); return;
+    pk[k] = v; pk.cup = null; pkRender(); return;
   }
   if (e.target.matches('[data-nt]')) { ntChoice[e.target.dataset.nt] = e.target.checked; store.set('ntChoice', JSON.stringify(ntChoice)); ntLink(); return; }
   if (e.target.matches('[data-compare]')) { current().other = Number(e.target.value); renderSheet(false); }
