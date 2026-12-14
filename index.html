@@ -189,6 +189,7 @@
   .hero::before { content:""; position:absolute; inset:0; background:repeating-linear-gradient(115deg, transparent 0 34px, oklch(1 0 0 / .08) 34px 68px); pointer-events:none; }
   .hero.split { background:linear-gradient(105deg, var(--club) 0 50%, var(--club2) 50% 100%); }
   .hero-bar { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+  .hero-actions { display:flex; gap:8px; margin-left:auto; }
   .round { display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 14px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--ink); font-weight:800; }
   .round:hover { background:var(--ink); color:var(--paper); }
   .round.icon { width:40px; padding:0; justify-content:center; margin-left:auto; }
@@ -1052,7 +1053,7 @@ const formHtml = list => `<span class="form" aria-label="Form: ${list.map(f => (
   Array.from({ length:5 - list.length }, () => '<i class="empty"></i>').join('') +
   list.map(f => `<i class="${f.letter}" title="${f.own}:${f.other} ${f.home ? 'gegen' : 'bei'} ${esc(short(f.rival))}">${f.letter}</i>`).join('')}</span>`;
 // Platzierung nach jedem Spieltag (für die Kurve), einmal pro Datenstand gerechnet.
-function history() {
+function placeHistory() {
   if (data.history) return data.history;
   const last = Math.max(0, ...data.matches.filter(isDone).map(m => m.group.groupOrderID));
   data.history = Array.from({ length:last }, (_, i) => standings(data.matches, data.teams, i + 1));
@@ -1340,6 +1341,34 @@ const SOURCE = 'Aufstellungen, Wechsel, Tore und Karten: ESPN (inoffizielle Schn
 /* ---------- Teamseite und Spielseite ---------- */
 let stack = [];                      // geöffnete Seiten, die oberste wird gezeigt
 const current = () => stack.at(-1);
+// Die Adresse folgt der offenen Seite: #bl1, #bl1/spiel/123, #cl/verein/45. So lässt sich alles teilen.
+const pageHash = () => { const p = current(); return `#${liga}${p ? `/${p.type === 'club' ? 'verein' : 'spiel'}/${p.id}` : ''}`; };
+const syncHash = () => { try { history.replaceState(null, '', pageHash()); } catch {} };
+// Aus einem geteilten Link: Wettbewerb und Seite, die nach dem Laden aufgehen soll.
+let fromLink = (() => {
+  const hit = /^#(bl1|bl2|cl)(?:\/(spiel|verein)\/(\d+))?$/.exec(location.hash);
+  if (!hit) return null;
+  liga = hit[1];
+  return hit[2] ? { league:hit[1], type:hit[2] === 'verein' ? 'club' : 'match', id:Number(hit[3]) } : null;
+})();
+async function sharePage() {
+  const url = location.origin + location.pathname + pageHash();
+  const title = $('sheet-name')?.textContent.trim() || document.title;
+  try {
+    if (navigator.share) return await navigator.share({ title, text:`${title} – Fußball`, url });
+    await navigator.clipboard.writeText(url);
+    showNote('Link kopiert', 'Du kannst ihn jetzt einfügen und verschicken.');
+  } catch (e) { if (e?.name !== 'AbortError') showNote('Teilen ging nicht', url); }
+}
+// Kurzer Hinweis unten, ohne Pfiff und Vibration.
+function showNote(title, line) {
+  const box = $('toast');
+  box.className = 'toast note';
+  box.innerHTML = `<b>${esc(title)}</b><span>${esc(line)}</span>`;
+  box.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { box.hidden = true; }, 4000);
+}
 function openSheet(page, push = false) {
   stack = push && $('sheet').open ? [...stack, page] : [page];
   if (!$('sheet').open) $('sheet').showModal();
@@ -1349,7 +1378,7 @@ function renderSheet(refresh) {
   const page = current();
   if (!page || !data) return;
   const token = ++clubRequest;
-  if (!refresh) $('sheet').scrollTop = 0;
+  if (!refresh) { $('sheet').scrollTop = 0; syncHash(); }
   const run = page.type === 'club' ? renderClub : renderGame;
   Promise.resolve(run(page, refresh, token)).catch(e => {
     if (token !== clubRequest || refresh) return;
@@ -1358,7 +1387,7 @@ function renderSheet(refresh) {
 }
 const setMain = (html, refresh) => { $('sheet-main').innerHTML = html; $('sheet-main').classList.toggle('calm', refresh); };
 const heroBar = () => `<div class="hero-bar">${stack.length > 1 ? `<button class="round" data-back>${arrow('up').replace('M5 1 9.5 8h-9z', 'M1 5 8 .5v9z')} Zurück</button>` : ''}
-  <button class="round icon" data-close aria-label="Schließen"><svg><use href="#cross"/></svg></button></div>`;
+  <span class="hero-actions"><button class="round" data-share aria-label="Link zu dieser Seite teilen">Teilen</button><button class="round icon" data-close aria-label="Schließen"><svg><use href="#cross"/></svg></button></span></div>`;
 function tabs(page, list) {
   $('sheet-tabs').hidden = false;
   $('sheet-tabs').innerHTML = list.map(([id, label]) => `<button role="tab" data-tab="${id}" aria-selected="${page.tab === id}">${label}</button>`).join('');
@@ -1403,7 +1432,7 @@ function clubInfo(id) {
       : lastL !== 'N' ? `${unbeaten} ${unbeaten === 1 ? 'Spiel' : 'Spiele'} ungeschlagen`
       : count(g => g.letter === 'N') > 1 ? `${count(g => g.letter === 'N')} Niederlagen in Folge` : `${winless} ${winless === 1 ? 'Spiel' : 'Spiele'} ohne Sieg`;
   }
-  const places = history().map(h => h.get(id)).filter(Boolean);
+  const places = placeHistory().map(h => h.get(id)).filter(Boolean);
   const next = games.find(m => isUpcoming(m) && kickoff(m) > new Date());
   let nextHtml = '';
   if (next) {
@@ -1432,7 +1461,7 @@ function clubInfo(id) {
 function drawChart(id) {
   const box = $('chart');
   if (!box) return;
-  const places = history().map(h => h.get(id)), n = data.table.length, last = places.length;
+  const places = placeHistory().map(h => h.get(id)), n = data.table.length, last = places.length;
   const W = 640, H = 230, L = 34, R = 64, T = 12, B = 30;
   const x = d => L + (last === 1 ? 0 : (d - 1) / (last - 1)) * (W - L - R);
   const y = p => T + (p - 1) / (n - 1) * (H - T - B);
@@ -2822,6 +2851,11 @@ async function load() {
     renderLive();
     liveSync();
     if ($('sheet').open) renderSheet(true);
+    else syncHash();
+    if (fromLink?.league === league) {
+      const p = fromLink; fromLink = null;
+      if (p.type === 'club' ? data.teams[p.id] : matches.some(m => m.matchID === p.id)) openSheet({ type:p.type, id:p.id });
+    }
     const next = matches.filter(isUpcoming).sort((a, b) => kickoff(a) - kickoff(b))[0];
     setStatus(`${LEAGUE_NAME[league]} ${season}/${String(season + 1).slice(2)}${next ? ` · als Nächstes <span class="circled">${dayName(next)}</span>` : ''} · Stand ${clock(new Date())} Uhr`);
   } catch (e) {
@@ -2853,6 +2887,7 @@ document.addEventListener('click', e => {
   else if (d.mode) { tableMode = d.mode; pressed(); if (data?.league === liga) renderTable(); $('table').scrollTop = 0; }
   else if (d.panel) { document.body.dataset.panel = d.panel; store.set('panel', d.panel); pressed(); centerStrip(); }
   else if (button.classList.contains('more')) { shownDays += STEP; renderMatches(); }
+  else if ('share' in d) sharePage();
   else if (d.club) openSheet({ type:'club', id:Number(d.club) }, 'push' in d);
   else if (d.match) openSheet({ type:'match', id:Number(d.match) }, $('sheet').open);
   else if (d.tab) { current().tab = d.tab; renderSheet(false); }
@@ -2868,7 +2903,7 @@ document.addEventListener('change', e => {
 });
 // Klick neben das Fenster schließt es.
 $('sheet').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
-$('sheet').addEventListener('close', () => { stack = []; clubRequest++; });
+$('sheet').addEventListener('close', () => { stack = []; clubRequest++; syncHash(); });
 
 // Spiel überfahren markiert beide Vereine in der Tabelle.
 const mark = card => {
