@@ -589,148 +589,92 @@
     .outlook .team-cell .crest { display:none; }
   }
 
-  /* Simulator */
+  /* Elfmeter-Duell */
   .sim-open { display:flex; align-items:center; gap:14px; width:100%; margin:0 0 26px; padding:14px 18px; border:2px solid var(--ink); border-radius:6px; background:var(--ink); color:var(--paper); text-align:left; box-shadow:6px 6px 0 var(--accent); }
   .sim-open:hover { transform:translate(-1px, -1px); box-shadow:8px 8px 0 var(--accent); }
   .sim-open b { font:italic 900 extra-condensed 32px/1 var(--f); text-transform:uppercase; }
   .sim-open span { font-size:15px; opacity:.9; }
   .sim-open .go { margin-left:auto; padding:7px 14px; border-radius:4px; background:var(--accent); color:#fff; font:italic 900 22px/1 var(--f); }
   :root[data-theme="dark"] .sim-open { --ink:oklch(0.11 0.01 260); --paper:oklch(0.95 0.004 250); border-color:var(--line); }
-  dialog#sim { width:min(860px, 100vw); height:100dvh; max-width:none; max-height:none; margin:0 0 0 auto; padding:0; border:0; border-left:5px solid var(--ink); background:var(--paper); color:var(--ink); }
+  dialog#sim { width:min(760px, 100vw); height:100dvh; max-width:none; max-height:none; margin:0 0 0 auto; padding:0; border:0; border-left:5px solid var(--ink); background:var(--paper); color:var(--ink); }
   dialog#sim::backdrop { background:oklch(0.1 0.01 260 / .55); }
   dialog#sim[open] { display:flex; flex-direction:column; }
-  .sim-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 22px 10px; }
+  .sim-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 22px 12px; border-bottom:2px solid var(--ink); }
   .sim-head h2 { margin:0; font:italic 900 extra-condensed 40px/1 var(--f); text-transform:uppercase; }
   .sim-head h2 span { color:var(--accent); }
-  .sim-tabs { display:flex; gap:2px; padding:0 22px 10px; border-bottom:2px solid var(--ink); }
-  .sim-tabs button { padding:9px 14px; border-radius:4px; font:italic 900 17px/1 var(--f); text-transform:uppercase; color:var(--muted); }
-  .sim-tabs button[aria-selected="true"] { background:var(--ink); color:var(--paper); }
-  .sim-body { flex:1; overflow:auto; padding:18px 22px 40px; }
+  .sim-body { flex:1; overflow:auto; padding:16px 22px 40px; }
   .sim-pick { display:grid; grid-template-columns:1fr auto 1fr; align-items:end; gap:10px; }
   .sim-pick label { display:flex; flex-direction:column; gap:5px; font:800 11px/1 var(--f); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
-  .sim-pick select { padding:10px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--ink); font:700 16px var(--f); }
+  .sim-pick select { min-width:0; padding:10px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--ink); font:700 16px var(--f); }
   .sim-pick .vs { padding-bottom:12px; font:italic 900 20px/1 var(--f); }
-  .sim-odds { margin:14px 0; color:var(--muted); font-size:14px; }
-  .sim-odds b { color:var(--ink); }
-  .sim-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin:14px 0; }
-  .sim-go { padding:13px 26px; border-radius:5px; background:var(--accent); color:#fff; font:italic 900 22px/1 var(--f); text-transform:uppercase; box-shadow:4px 4px 0 var(--shade); }
-  .sim-go:hover { filter:brightness(1.08); }
-  .sim-ghost { padding:10px 16px; border:2px solid var(--ink); border-radius:5px; background:var(--card); color:var(--ink); font-weight:800; }
-  .sim-ghost:hover { background:var(--soft); }
-  .sim-board { position:relative; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; padding:16px; border:2px solid var(--ink); border-radius:6px; background:linear-gradient(100deg, var(--c1) 0 30%, var(--card) 30% 70%, var(--c2) 70%); box-shadow:5px 5px 0 var(--shade); }
-  .sim-board .t { display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; text-align:center; }
-  .sim-board .t .hero-crest { width:64px; height:64px; box-shadow:3px 3px 0 var(--shade); }
-  .sim-board .t .hero-crest img { width:44px; height:44px; }
-  .sim-board .t b { max-width:100%; padding:2px 8px; border-radius:3px; background:var(--card); font:italic 900 extra-condensed 22px/1.1 var(--f); text-transform:uppercase; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .sim-board .mid { display:flex; flex-direction:column; align-items:center; gap:6px; }
-  .sim-board .sc { font:italic 900 64px/1 var(--f); letter-spacing:-.02em; }
-  .sim-board .sc.pop { animation:sim-pop .6s ease-out; }
-  @keyframes sim-pop { 40% { transform:scale(1.25); color:var(--accent); } }
-  .sim-board .clock { padding:4px 10px; border-radius:3px; background:var(--ink); color:var(--paper); font:italic 900 18px/1 var(--f); }
-  .sim-board .clock.on::before { content:""; display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; background:var(--accent); vertical-align:1px; }
-  .sim-stats { display:grid; gap:8px; margin:0 0 16px; padding:14px 16px; border:2px solid var(--ink); border-radius:6px; background:var(--card); }
-  .sim-stat { display:grid; grid-template-columns:3.4em 1fr 3.4em; align-items:center; gap:8px; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
-  .sim-stat span:last-child { text-align:right; }
-  .sim-stat div { position:relative; display:flex; height:22px; border-radius:3px; overflow:hidden; background:var(--soft); }
-  .sim-stat div i { display:block; height:100%; }
-  .sim-stat div i:first-child { background:var(--c1); }
-  .sim-stat div i + i { margin-left:auto; background:var(--c2); }
-  .sim-stat div em { position:absolute; inset:0; display:grid; place-items:center; font:800 11px/1 var(--f); font-style:normal; letter-spacing:.08em; text-transform:uppercase; color:var(--ink); text-shadow:0 0 3px var(--card), 0 0 3px var(--card); }
-  .sim-ticker { list-style:none; margin:0; padding:0; }
-  .sim-ticker li { display:grid; grid-template-columns:52px 26px 1fr; align-items:start; gap:6px; padding:8px 4px; border-bottom:1px solid var(--line); font-size:15px; }
-  .sim-ticker li .m { font:italic 900 17px/1.2 var(--f); color:var(--muted); }
-  .sim-ticker li.goal { background:var(--accent-soft); font-weight:800; }
-  .sim-ticker li.goal .m { color:var(--accent); }
-  .sim-ticker li.big { font-weight:800; }
-  .sim-results { display:grid; gap:6px; margin:14px 0 18px; }
-  .sim-res { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; padding:8px 12px; border:1.5px solid var(--line); border-radius:4px; background:var(--card); }
-  .sim-res span { display:flex; align-items:center; gap:7px; min-width:0; font-weight:700; }
-  .sim-res span:last-child { flex-direction:row-reverse; text-align:right; }
-  .sim-res span b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .sim-res .sc { font:italic 900 24px/1 var(--f); }
-  .sim-res.fav { border-color:var(--accent); }
-  .sim-table { width:100%; border-collapse:collapse; }
-  .sim-table th { padding:7px 6px; font:800 11px/1 var(--f); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); text-align:right; border-bottom:2px solid var(--ink); }
-  .sim-table td { padding:6px; border-bottom:1px solid var(--line); text-align:right; font-weight:700; }
-  .sim-table .team-cell { text-align:left; }
-  .sim-table .team-cell span { display:inline-flex; align-items:center; gap:7px; }
-  .sim-table td.pts { font:italic 900 20px/1 var(--f); }
-  .sim-table tr.fav td { background:var(--accent-soft); }
-  .sim-table tr.zone-end td { border-bottom:2px solid var(--ink); }
-  .sim-note { margin:6px 0 14px; padding:12px 14px; border-left:0; border:2px solid var(--ink); border-radius:5px; background:var(--soft); font-size:15px; }
-  .sim-note b { font-weight:800; }
+  .pk-setup { display:grid; gap:18px; }
+  .pk-levels { display:flex; border:2px solid var(--ink); border-radius:4px; overflow:hidden; }
+  .pk-levels button { flex:1; text-align:center; padding:11px 8px; background:var(--card); color:var(--ink); font:italic 900 17px/1 var(--f); text-transform:uppercase; }
+  .pk-levels button + button { border-left:2px solid var(--ink); }
+  .pk-levels button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
+  .pk-go { justify-self:start; padding:13px 26px; border-radius:4px; background:var(--accent); color:#fff; font:italic 900 26px/1 var(--f); text-transform:uppercase; box-shadow:4px 4px 0 var(--ink); }
+  .pk-go:hover { transform:translate(-1px, -1px); box-shadow:6px 6px 0 var(--ink); }
+  .pk-how { display:grid; gap:8px; margin:0; padding:14px 16px 14px 34px; border:2px solid var(--ink); border-radius:6px; background:var(--card); font-size:15px; line-height:1.4; }
+  .pk-stats { margin:0; padding:10px 14px; border-radius:6px; background:var(--soft); font-size:14px; }
+  .pk-score { display:grid; gap:6px; margin-bottom:12px; }
+  .pk-row { display:grid; grid-template-columns:minmax(0, 1fr) auto 34px; align-items:center; gap:10px; padding:8px 12px; border:2px solid var(--ink); border-radius:6px; background:var(--card); }
+  .pk-row.me { box-shadow:inset 4px 0 0 var(--accent); }
+  .pk-team { display:flex; align-items:center; gap:8px; min-width:0; }
+  .pk-team .crest { width:26px; height:26px; flex:none; }
+  .pk-team b { overflow:hidden; font-weight:800; white-space:nowrap; text-overflow:ellipsis; }
+  .pk-team small { padding:2px 6px; border-radius:3px; background:var(--accent); color:#fff; font-weight:800; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+  .pk-dots { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px; }
+  .pk-dots i { display:grid; place-items:center; width:18px; height:18px; border:2px solid var(--line); border-radius:50%; font:900 11px/1 var(--f); font-style:normal; color:#fff; }
+  .pk-dots i.in { border-color:var(--win); background:var(--win); }
+  .pk-dots i.out { border-color:var(--loss); background:var(--loss); }
+  .pk-n { font:italic 900 30px/1 var(--f); text-align:right; }
+  .pk-stage-wrap { position:relative; }
+  .pk-stage { overflow:hidden; border:2px solid var(--ink); border-radius:8px; background:#1c1f27; touch-action:manipulation; cursor:crosshair; user-select:none; -webkit-user-select:none; }
+  .pk-stage svg { display:block; width:100%; height:auto; }
+  .pk-board-txt { fill:#fff; font:italic 900 13px var(--f); letter-spacing:.12em; opacity:.85; }
+  .pk-no { font:italic 900 18px var(--f); }
+  #pk-zones rect { fill:#fff; fill-opacity:.06; stroke:#fff; stroke-opacity:.25; stroke-dasharray:5 5; }
+  #pk-zones rect.on { fill-opacity:.22; stroke-opacity:.8; }
+  #pk-net { transform-box:fill-box; transform-origin:center; }
+  #pk-net.hit { animation:pk-net .5s ease-out; }
+  @keyframes pk-net { 30% { transform:scale(1.03, 1.05); } }
+  .pk-call { position:absolute; left:50%; top:38%; padding:8px 18px; transform:translate(-50%, -50%) rotate(-4deg); border:3px solid var(--ink); border-radius:6px; background:var(--card); color:var(--ink); font:italic 900 extra-condensed clamp(30px, 8vw, 54px)/1 var(--f); text-transform:uppercase; white-space:nowrap; pointer-events:none; animation:pk-pop .35s cubic-bezier(.2, 1.6, .4, 1); box-shadow:5px 5px 0 var(--ink); }
+  .pk-call.good { background:var(--win); color:#fff; }
+  .pk-call.bad { background:var(--accent); color:#fff; }
+  .pk-call.info { font-size:clamp(22px, 5vw, 32px); }
+  @keyframes pk-pop { from { transform:translate(-50%, -50%) rotate(-4deg) scale(.4); opacity:0; } }
+  .pk-info { min-height:2.8em; margin:12px 0 10px; font-size:16px; line-height:1.4; }
+  .pk-tag { display:inline-block; margin-right:4px; padding:3px 8px; border-radius:3px; background:var(--accent); color:#fff; font:italic 900 13px/1 var(--f); text-transform:uppercase; vertical-align:2px; }
+  .pk-tag.keep { background:var(--ink); color:var(--paper); }
+  .pk-hint { margin:0; color:var(--muted); font-size:14px; }
+  .pk-power { position:relative; display:flex; height:30px; margin-bottom:12px; border:2px solid var(--ink); border-radius:5px; overflow:hidden; background:var(--soft); font:800 11px/26px var(--f); letter-spacing:.06em; text-transform:uppercase; }
+  .pk-power .weak { width:55%; padding-left:8px; color:var(--muted); }
+  .pk-power .zone { width:25%; background:color-mix(in oklch, var(--win) 75%, transparent); }
+  .pk-power .hard { width:20%; padding-right:6px; background:color-mix(in oklch, var(--loss) 30%, transparent); color:var(--muted); text-align:right; }
+  .pk-power i { position:absolute; top:-2px; bottom:-2px; left:0; width:5px; margin-left:-2px; border-radius:2px; background:var(--ink); box-shadow:0 0 0 2px var(--card); }
+  .pk-shoot { width:100%; text-align:center; padding:14px; border-radius:5px; background:var(--accent); color:#fff; font:italic 900 26px/1 var(--f); text-transform:uppercase; box-shadow:4px 4px 0 var(--ink); }
+  .pk-timer { height:8px; margin-bottom:12px; border-radius:4px; background:var(--soft); overflow:hidden; }
+  .pk-timer i { display:block; height:100%; background:var(--accent); transform-origin:left; }
+  .pk-dive { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .pk-dive button { text-align:center; white-space:nowrap; padding:14px 4px; border:2px solid var(--ink); border-radius:5px; background:var(--card); color:var(--ink); font:italic 900 18px/1 var(--f); text-transform:uppercase; }
+  .pk-dive button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
+  .pk-end { display:grid; gap:6px; margin:6px 0 18px; padding:22px; border:3px solid var(--ink); border-radius:8px; text-align:center; box-shadow:6px 6px 0 var(--ink); }
+  .pk-end b { font:italic 900 extra-condensed 56px/1 var(--f); text-transform:uppercase; }
+  .pk-end span { font-size:17px; }
+  .pk-end.won { background:var(--win); color:#fff; }
+  .pk-end.lost { background:var(--card); }
+  .pk-again { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
   @media (max-width:560px) {
-    .sim-open { flex-wrap:wrap; gap:4px 10px; box-shadow:4px 4px 0 var(--accent); }
-    .sim-open span { flex-basis:100%; order:3; font-size:14px; }
-    .sim-head { padding:12px 14px 8px; } .sim-head h2 { font-size:32px; }
-    .sim-tabs { padding:0 14px 8px; } .sim-tabs button { padding:8px 10px; font-size:15px; }
-    .sim-body { padding:14px 14px 40px; }
-    .sim-pick { grid-template-columns:1fr; } .sim-pick .vs { padding:0; text-align:center; }
-    .sim-board { padding:12px 8px; gap:6px; }
-    .sim-board .t .hero-crest { width:48px; height:48px; } .sim-board .t .hero-crest img { width:34px; height:34px; }
-    .sim-board .t b { font-size:16px; }
-    .sim-board .sc { font-size:46px; }
-    .sim-table .col-sp, .sim-table .col-goals { display:none; }
-    .sim-table td, .sim-table th { padding-inline:4px; }
+    .sim-head { padding:12px 14px 10px; }
+    .sim-head h2 { font-size:32px; }
+    .sim-body { padding:12px 12px 30px; }
+    .sim-pick { grid-template-columns:1fr; }
+    .sim-pick .vs { padding:0; text-align:center; }
+    .pk-info { font-size:15px; }
+    .pk-dive button { font-size:16px; }
+    .pk-end b { font-size:44px; }
   }
-  @media (prefers-reduced-motion: reduce) { .sim-board .sc.pop, .sim-pitch .flash, .sim-board .clock.on::before { animation:none; } .sim-pitch i { transition:none; } }
-
-  /* Simulator: Spielfeld, Trainer, Karriere */
-  .sim-board .t small { min-height:1em; font-size:12px; line-height:1.35; color:var(--ink); background:var(--card); padding:0 6px; border-radius:3px; }
-  .sim-board .t small:empty { background:none; }
-  .sim-field { position:relative; margin:14px 0; border:2px solid var(--ink); border-radius:6px; overflow:hidden; background:#3b8746; box-shadow:5px 5px 0 var(--shade); }
-  .sim-field canvas { display:block; width:100%; }
-  .sim-over { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; opacity:0; }
-  .sim-over.on { opacity:1; }
-  .sim-over::before { content:attr(data-text); padding:8px 22px; border-radius:5px; background:var(--accent); color:#fff; font:italic 900 extra-condensed 44px/1 var(--f); text-transform:uppercase; box-shadow:4px 4px 0 oklch(0 0 0 / .35); }
-  .sim-over { font-size:0; }
-  .sim-coach { display:grid; gap:10px; margin:0 0 14px; padding:14px 16px; border:2px solid var(--ink); border-radius:6px; background:var(--card); }
-  .sim-coach-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 14px; }
-  .sim-coach-head b { font:italic 900 20px/1.1 var(--f); text-transform:uppercase; }
-  .fit-label { display:flex; align-items:center; gap:8px; font-weight:800; font-size:14px; }
-  .fitbar { display:block; width:110px; height:10px; border-radius:5px; background:var(--soft); overflow:hidden; }
-  .fitbar i { display:block; height:100%; background:var(--accent); }
-  .sim-coach-row { display:grid; grid-template-columns:92px 1fr; align-items:center; gap:10px; }
-  .sim-coach-row > span { font:800 11px/1.2 var(--f); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
-  .sim-coach-row .seg { flex-wrap:wrap; justify-self:start; }
-  .sim-subst { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
-  .sim-subst small { color:var(--muted); font-size:13px; }
-  .sim-ghost:disabled { opacity:.45; cursor:default; }
-  .sim-kicker { margin:0 0 8px; font:800 12px/1.2 var(--f); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
-  .sim-duel { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; margin:0 0 6px; }
-  .sim-duel span { display:flex; align-items:center; gap:8px; min-width:0; font:italic 900 22px/1.1 var(--f); text-transform:uppercase; }
-  .sim-duel span:last-child { flex-direction:row-reverse; text-align:right; }
-  .sim-duel span b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .sim-duel .crest { width:34px; height:34px; }
-  .sim-duel i { font-style:normal; color:var(--muted); font-weight:700; }
-  .sim-intro h3, .sim-sub { margin:18px 0 8px; font:italic 900 24px/1 var(--f); text-transform:uppercase; }
-  .sim-intro h3 { margin-top:4px; }
-  .sim-intro p { max-width:60ch; }
-  .sim-intro select { width:100%; max-width:360px; padding:10px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--ink); font:700 16px var(--f); }
-  .sim-career-head { display:flex; align-items:center; gap:14px; margin:0 0 14px; padding:14px 16px; border:2px solid var(--ink); border-radius:6px; background:var(--ink); color:var(--paper); box-shadow:5px 5px 0 var(--accent); }
-  .sim-career-head .hero-crest { flex:none; width:58px; height:58px; }
-  .sim-career-head .hero-crest img { width:40px; height:40px; }
-  .sim-career-head b { display:block; font:italic 900 extra-condensed 28px/1.05 var(--f); text-transform:uppercase; }
-  .sim-career-head span { font-size:15px; }
-  .sim-career-head strong { font-size:19px; }
-  :root[data-theme="dark"] .sim-career-head { background:var(--card); color:var(--ink); }
-  .sim-next { padding:14px 16px; border:2px solid var(--ink); border-radius:6px; background:var(--card); }
-  .sim-next .sim-row { margin-bottom:0; }
-  .sim-verdict { margin:0 0 10px; font:italic 900 26px/1.15 var(--f); }
-  .linkish { padding:0; color:var(--accent); font-weight:800; text-decoration:underline; text-underline-offset:3px; }
-  @media (max-width:560px) {
-    .sim-coach { padding:12px; }
-    .sim-coach-row { grid-template-columns:1fr; gap:5px; }
-    .sim-coach-row .seg { display:flex; flex-wrap:wrap; gap:2px; width:100%; background:var(--ink); }
-    .sim-coach-row .seg button { flex:1 1 auto; padding:8px 9px; font-size:13px; background:var(--card); }
-    .sim-coach-row .seg button + button { border-left:0; }
-    .sim-coach-row .seg button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
-    .sim-over::before { font-size:30px; }
-    .sim-duel span { font-size:17px; }
-    .sim-duel .crest { width:26px; height:26px; }
-    .sim-career-head b { font-size:22px; }
-    .sim-board .t small { font-size:11px; }
-  }
+  @media (prefers-reduced-motion: reduce) { .pk-call, #pk-net.hit { animation:none; } }
   /* Torjäger */
   .scorers { padding:12px 2px 4px; }
   .seg.small button { padding:6px 12px; font-size:14px; }
@@ -866,8 +810,7 @@
   <p class="note">Abbestellen: dem Bot <b>/stop</b> schreiben, nachsehen: <b>/status</b>. Deine Auswahl liegt verschlüsselt im Projekt bei GitHub.</p>
 </dialog>
 <dialog id="sim" aria-labelledby="sim-title">
-  <div class="sim-head"><h2 id="sim-title">Fußball-<span>Simulator</span></h2><button class="round" data-sim-close aria-label="Schließen">×</button></div>
-  <div class="sim-tabs" id="sim-tabs" role="tablist"></div>
+  <div class="sim-head"><h2 id="sim-title">Elfmeter-<span>Duell</span></h2><button class="round" data-sim-close aria-label="Schließen">×</button></div>
   <div class="sim-body" id="sim-body"></div>
 </dialog>
 <div class="offline" id="offline" role="status" hidden>Offline · du siehst den zuletzt geladenen Stand</div>
@@ -875,7 +818,7 @@
 <main>
   <section class="live-band" id="live" aria-label="Spiele heute" hidden></section>
   <section class="mine" id="mine" aria-label="Mein Verein" hidden></section>
-  <button class="sim-open" data-sim-open><b>Simulator</b><span>Spiel auf dem Feld coachen, Karriere mit deinem Verein, Saison würfeln</span><span class="go">Los ›</span></button>
+  <button class="sim-open" data-sim-open><b>Elfmeter-Duell</b><span>Du schießt und hältst selbst, mit echten Vereinen und Schützen</span><span class="go">Los ›</span></button>
   <div class="seg panel-switch" role="group" aria-label="Bereich">
     <button data-panel="table">Tabelle</button>
     <button data-panel="games">Spiele</button>
@@ -2197,54 +2140,39 @@ function renderOutlook() {
   $('legend').innerHTML = `<span>Die ${o.left} offenen Spiele ${o.runs.toLocaleString('de-DE')}-mal durchgespielt, jeweils mit der eigenen Siegchance-Schätzung. Pl. ist der Platz heute. Keine Garantie.</span>`;
 }
 
-/* ---------- Simulator: Spielfeld mit 22 Spielern, Trainer-Steuerung und Karriere ---------- */
-// Wie oft getroffen wird, kommt aus derselben Schätzung wie die Siegchance (erwartete Tore je Team).
-// Taktik, Formation, Kraft, Wechsel und Platzverweise verschieben diese Werte während des Spiels.
-// Das Spielfeld zeigt den Verlauf: Pässe, Ballverluste, Schüsse, Paraden und Tore.
-const sim = { tab:'match', home:null, away:null, coach:0, form:'4-4-2', tac:2, speed:'normal', run:null, timer:0, raf:0, season:null, rosters:{}, careerMatch:null, careerClub:null };
-// Name, Millisekunden je Spielminute, Tempo der Bewegungen
-const SPEEDS = { fast:['Schnell', 260, 1.7], normal:['Normal', 650, 1.15], slow:['Gemütlich', 1200, 0.9], now:['Sofort', 0, 1] };
-// Name, eigene Tore ×, Gegentore ×, Ballbesitz +
-const TACTICS = [['Mauern', 0.65, 0.7, -0.06], ['Defensiv', 0.85, 0.85, -0.03], ['Normal', 1, 1, 0], ['Offensiv', 1.2, 1.2, 0.03], ['Brechstange', 1.45, 1.5, 0.05]];
-// Grundpositionen in Metern (eigenes Tor links), Rollen, Wirkung [Tore ×, Gegentore ×, Ballbesitz +]
-const FORMATIONS = {
-  '4-4-2': { pos:[[5,34],[20,10],[17,26],[17,42],[20,58],[38,12],[35,28],[35,40],[38,56],[52,27],[52,41]], role:'GDDDDMMMMFF', fx:[1, 1, 0] },
-  '4-3-3': { pos:[[5,34],[20,10],[17,26],[17,42],[20,58],[34,20],[31,34],[34,48],[50,13],[54,34],[50,55]], role:'GDDDDMMMFFF', fx:[1.07, 1.06, 0] },
-  '3-5-2': { pos:[[5,34],[18,18],[16,34],[18,50],[34,7],[33,24],[30,34],[33,44],[34,61],[52,27],[52,41]], role:'GDDDMMMMMFF', fx:[1.02, 1.03, 0.04] }
+/* ---------- Elfmeter-Duell ---------- */
+// Du schießt und hältst selbst. Echte Vereine mit echten Schützen (Kader von ESPN), fünf Schüsse je Team,
+// danach geht es Paar um Paar weiter, bis eine Entscheidung fällt.
+const pk = { home:null, away:null, level:'normal', game:null, rosters:{}, token:0, raf:0, timers:[] };
+const PK_LEVEL = {
+  easy:   { name:'Leicht', read:.18, err:.8,  period:1500, run:1900, tell:.8,  miss:.24 },
+  normal: { name:'Normal', read:.32, err:1,   period:1150, run:1550, tell:.62, miss:.14 },
+  hard:   { name:'Schwer', read:.46, err:1.2, period:850,  run:1250, tell:.5,  miss:.07 }
 };
-const W = 105, H = 68, POS_ORDER = { G:0, D:1, M:2, F:3 };
+const GOAL = { l:50, r:350, top:80, ground:215 }, SPOT = { x:200, y:276 };
 const rnd = n => Math.floor(Math.random() * n);
-const pickOne = list => list[rnd(list.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-function weighted(list, weight) {
-  const w = list.map(weight), sum = w.reduce((a, b) => a + b, 0);
-  if (!(sum > 0)) return pickOne(list);
-  let x = Math.random() * sum;
-  for (let i = 0; i < list.length; i++) if ((x -= w[i]) < 0) return list[i];
-  return list.at(-1);
-}
-function poissonSample(mean) {
-  const limit = Math.exp(-mean);
-  let k = 0, p = Math.random();
-  while (p > limit && k < 12) { k++; p *= Math.random(); }
-  return k;
-}
+const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 const clubOf = id => data.teams[id] ?? { teamName:'?', shortName:'?', teamIconUrl:'' };
-const teamName = (r, k) => short(clubOf(r.ids[k]));
+const pkLater = (ms, token) => new Promise(res => pk.timers.push(setTimeout(() => res(token === pk.token), ms)));
+function pkStop() { pk.token++; cancelAnimationFrame(pk.raf); pk.timers.forEach(clearTimeout); pk.timers = []; }
 
-// Trikots: Vereinsfarbe, der Gast spielt in Weiß, wenn sich die Farben zu ähnlich sind.
-function kits(h, a) {
-  const k1 = clubColor(clubOf(h)), k2 = clubColor(clubOf(a));
-  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-  const [x, y] = [rgb(k1.color), rgb(k2.color)];
-  return [k1, Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 110 ? { color:'#f2f2ee', text:'#1b1f2e' } : k2];
+// Bewegung über eine feste Zeit; läuft auch weiter, wenn der Browser keine Bilder zeichnet.
+function tween(ms, fn) {
+  return new Promise(res => {
+    const t0 = performance.now(); let done = false;
+    const end = () => { if (done) return; done = true; fn(1); res(); };
+    const step = now => { if (done) return; const k = Math.min(1, (now - t0) / ms); fn(k); k < 1 ? requestAnimationFrame(step) : end(); };
+    requestAnimationFrame(step);
+    setTimeout(end, ms + 150);
+  });
 }
+const ease = k => 1 - (1 - k) ** 3;
 
-// Kader von ESPN: Positionen und Rückennummern, die Startelf des letzten Spiels zuerst.
+// Kader von ESPN: Rückennummern und Positionen, die Startelf des letzten Spiels zuerst.
 async function loadRoster(id) {
   const key = `${data.league}:${id}`;
-  if (key in sim.rosters) return sim.rosters[key];
+  if (key in pk.rosters) return pk.rosters[key];
   let squad = null;
   try {
     const games = teamGames(id), m = games.filter(isDone).at(-1) ?? games[0];
@@ -2258,598 +2186,415 @@ async function loadRoster(id) {
       const starters = new Set((summary && rosterFor(summary, side)?.roster || []).filter(p => p.starter).map(p => String(p.athlete.id)));
       const list = (team?.athletes ?? []).map(a => ({ name:a.shortName ?? a.displayName, no:String(a.jersey ?? ''),
         pos:'GDMF'.includes(a.position?.abbreviation) ? a.position.abbreviation : 'M', start:starters.has(String(a.id)) }));
-      if (list.length >= 14 && list.some(p => p.pos === 'G')) squad = list.sort((a, b) => b.start - a.start);
+      if (list.length >= 12 && list.some(p => p.pos === 'G')) squad = list;
     }
   } catch {}
-  return sim.rosters[key] = squad;
+  return pk.rosters[key] = squad;
 }
-function squadFor(id, form) {
-  const generic = Array.from({ length:20 }, (_, i) => ({ name:`Nr. ${i + 1}`, no:String(i + 1), pos:'GDDDDMMMMFFGDDMMMFFM'[i] }));
-  const pool = [...(sim.rosters[`${data.league}:${id}`] ?? generic)].map(p => ({ ...p }));
-  const xi = [...FORMATIONS[form].role].map(role => {
-    let i = pool.findIndex(p => p.pos === role);
-    if (i < 0) i = pool.findIndex(p => p.pos !== 'G');
-    return pool.splice(Math.max(0, i), 1)[0];
+// Schützen: Startelf zuerst, Stürmer vor Mittelfeld vor Abwehr. Dazu der Torwart.
+function pkSquad(id) {
+  const list = pk.rosters[`${data.league}:${id}`];
+  if (!list) return { shooters:Array.from({ length:11 }, (_, i) => ({ name:`Schütze ${i + 1}`, no:String([9, 10, 7, 11, 8, 6, 5, 4, 3, 2, 1][i]) })), keeper:{ name:'Torwart', no:'1' } };
+  const order = { F:0, M:1, D:2 };
+  const shooters = list.filter(p => p.pos !== 'G').sort((a, b) => b.start - a.start || order[a.pos] - order[b.pos]).slice(0, 11);
+  const keeper = list.find(p => p.pos === 'G' && p.start) ?? list.find(p => p.pos === 'G');
+  return { shooters, keeper };
+}
+// Trikotfarben: Feldspieler in Vereinsfarbe. Der Torwart bekommt eine Farbe, die sich von beiden Teams abhebt.
+function pkKit(id, otherId) {
+  const c = clubColor(clubOf(id)), o = clubColor(clubOf(otherId));
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const far = (a, b) => { const [x, y] = [rgb(a), rgb(b)]; return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) > 140; };
+  const keeper = ['#f4c430', '#2fbf71', '#9b5de5', '#ff7a1a', '#3fa7ff'].find(k => far(k, c.color) && far(k, o.color)) ?? '#9b5de5';
+  return { shirt:c.color, text:c.text, keeper };
+}
+
+/* --- Bilanz auf diesem Gerät --- */
+const pkStats = () => { try { return { duels:0, wins:0, goals:0, shots:0, saves:0, faced:0, ...JSON.parse(store.get('elfer') ?? '{}') }; } catch { return { duels:0, wins:0, goals:0, shots:0, saves:0, faced:0 }; } };
+const pkSaveStats = s => store.set('elfer', JSON.stringify(s));
+
+/* --- Ablauf --- */
+function pkDefaults() {
+  const ids = data.table.map(t => t.teamInfoId);
+  if (!data.teams[pk.home]) pk.home = favId() && data.teams[favId()] ? favId() : ids[0];
+  if (!data.teams[pk.away] || pk.away === pk.home) {
+    const next = teamGames(pk.home).find(m => !isDone(m) && kickoff(m) > new Date());
+    pk.away = next ? (next.team1.teamId === pk.home ? next.team2.teamId : next.team1.teamId) : ids.find(id => id !== pk.home);
+  }
+}
+function openSim() {
+  pkStop();
+  pkDefaults();
+  pk.game = null;
+  $('sim').showModal();
+  pkRender();
+}
+async function pkStart() {
+  wakeAudio();
+  pkStop();
+  const token = pk.token;
+  $('sim-body').innerHTML = '<p class="wait">Die Schützen kommen aus der Kabine …</p>';
+  await Promise.race([Promise.all([loadRoster(pk.home), loadRoster(pk.away)]), new Promise(r => setTimeout(r, 5000))]);
+  if (token !== pk.token) return;
+  const lv = PK_LEVEL[pk.level];
+  pk.game = { ids:[pk.home, pk.away], sq:[pkSquad(pk.home), pkSquad(pk.away)], kit:[pkKit(pk.home, pk.away), pkKit(pk.away, pk.home)], lv,
+    starter:rnd(2), kicks:[], round:0, phase:'start', aim:null, cursor:{ x:200, y:150 }, dive:null, power:0, done:false };
+  pkRender();
+  pkCall(pk.game.starter === 0 ? 'Du beginnst' : `${short(clubOf(pk.away))} beginnt`, 'info');
+  whistle();
+  if (await pkLater(1300, token)) pkNext();
+}
+const pkGoals = (g, t) => g.kicks.filter(k => k.team === t && k.ok).length;
+const pkTaken = (g, t) => g.kicks.filter(k => k.team === t).length;
+// Steht der Sieger fest? Erst nach fünf Schüssen je Team gleiche Anzahl, vorher: nicht mehr einholbar.
+function pkWinner(g) {
+  const [g0, g1] = [pkGoals(g, 0), pkGoals(g, 1)], [n0, n1] = [pkTaken(g, 0), pkTaken(g, 1)];
+  if (n0 <= 5 && n1 <= 5) {
+    if (g0 + (5 - n0) < g1) return 1;
+    if (g1 + (5 - n1) < g0) return 0;
+  }
+  if (n0 === n1 && n0 >= 5 && g0 !== g1) return g0 > g1 ? 0 : 1;
+  return null;
+}
+function pkNext() {
+  const g = pk.game;
+  const win = pkWinner(g);
+  if (win != null) return pkFinish(win);
+  const team = (g.starter + g.kicks.length) % 2;
+  g.round = pkTaken(g, team);
+  g.dive = null; g.aim = null;
+  pkResetScene(team);
+  if (team === 0) { g.phase = 'aim'; pkInfo(); }
+  else pkKeep();
+}
+function pkShooter(g, team) { const list = g.sq[team].shooters; return list[(g.round ?? 0) % list.length]; }
+
+/* --- Selbst schießen --- */
+function pkSetAim(x, y) {
+  const g = pk.game;
+  g.aim = { x:clamp(x, 26, 374), y:clamp(y, 44, 224) };
+  const c = $('pk-aim');
+  c.setAttribute('transform', `translate(${g.aim.x} ${g.aim.y})`);
+  c.style.display = '';
+  g.phase = 'power';
+  pkInfo();
+  const t0 = performance.now(), needle = $('pk-needle');
+  const loop = now => {
+    if (g.phase !== 'power') return;
+    g.power = (1 - Math.cos(2 * Math.PI * (now - t0) / g.lv.period)) / 2;
+    if (needle) needle.style.left = `${g.power * 100}%`;
+    pk.raf = requestAnimationFrame(loop);
+  };
+  pk.raf = requestAnimationFrame(loop);
+}
+async function pkShoot() {
+  const g = pk.game, token = pk.token;
+  if (g.phase !== 'power') return;
+  cancelAnimationFrame(pk.raf);
+  g.phase = 'fly';
+  pkInfo();
+  const p = g.power, off = p - 0.675;
+  const err = (7 + Math.abs(off) * 95) * g.lv.err;
+  const x = g.aim.x + gauss() * err, y = g.aim.y + gauss() * err * 0.75 - off * 70;
+  // Torwart: liest den Schuss manchmal, sonst rät er.
+  const side = Math.abs(x - 200) < 45 ? 0 : Math.sign(x - 200);
+  const dive = Math.random() < g.lv.read ? side : [-1, -1, 0, 1, 1][rnd(5)];
+  const out = pkOutcome(x, y, dive, p < 0.42);
+  await pkKickScene(x, y, dive, out, token);
+  if (token !== pk.token) return;
+  pkRecord(0, out);
+}
+
+/* --- Selbst halten --- */
+async function pkKeep() {
+  const g = pk.game, token = pk.token, lv = g.lv;
+  g.phase = 'keep';
+  // Wohin der Schütze will: meist in eine Ecke, manchmal in die Mitte.
+  const s = [-1, -1, 0, 1, 1][rnd(5)];
+  const high = Math.random() < (pk.level === 'hard' ? .55 : .4);
+  let x = 200 + s * (55 + Math.random() * 85) + gauss() * 10, y = high ? 95 + Math.random() * 40 : 160 + Math.random() * 48;
+  if (Math.random() < lv.miss) { if (Math.random() < .5) y = GOAL.top - 10 - Math.random() * 25; else x = s >= 0 ? GOAL.r + 6 + Math.random() * 20 : GOAL.l - 6 - Math.random() * 20; }
+  g.ai = { x, y, s };
+  const look = Math.random() < lv.tell ? (s || (Math.random() < .5 ? -1 : 1)) : -(s || 1);
+  g.tell = look < 0 ? 'nach links' : 'nach rechts';
+  pkInfo();
+  $('pk-zones').style.display = '';
+  const bar = $('pk-timer');
+  if (bar) { bar.style.transition = 'none'; bar.style.transform = 'scaleX(1)'; bar.getBoundingClientRect(); bar.style.transition = `transform ${lv.run}ms linear`; bar.style.transform = 'scaleX(0)'; }
+  // Anlauf des Schützen
+  const shooter = $('pk-shooter');
+  tween(lv.run, k => shooter.setAttribute('transform', `translate(${96 + k * 70} ${300 - k * 6}) scale(0.95)`));
+  if (!await pkLater(lv.run, token)) return;
+  g.phase = 'fly';
+  $('pk-zones').style.display = 'none';
+  const dive = g.dive ?? 0;
+  const out = pkOutcome(x, y, dive, false);
+  await pkKickScene(x, y, dive, out, token, true);
+  if (token !== pk.token) return;
+  pkRecord(1, out);
+}
+function pkDive(d) {
+  const g = pk.game;
+  if (g?.phase !== 'keep') return;
+  g.dive = d;
+  document.querySelectorAll('#pk-zones rect').forEach((r, i) => r.classList.toggle('on', i - 1 === d));
+  $('pk-keeper').setAttribute('transform', `translate(${200 + d * 8} ${GOAL.ground}) rotate(${d * 6})`);
+  pkInfo(null, true);
+}
+
+/* --- Treffer oder nicht --- */
+function pkOutcome(x, y, dive, weak) {
+  const postHit = (Math.abs(x - GOAL.l) < 6 || Math.abs(x - GOAL.r) < 6) && y > GOAL.top - 4 && y < GOAL.ground;
+  const barHit = Math.abs(y - GOAL.top) < 6 && x > GOAL.l - 4 && x < GOAL.r + 4;
+  if (postHit) return { ok:false, kind:'post', x, y };
+  if (barHit) return { ok:false, kind:'bar', x, y };
+  if (x < GOAL.l || x > GOAL.r) return { ok:false, kind:'wide', x, y };
+  if (y < GOAL.top) return { ok:false, kind:'over', x, y };
+  // Reichweite des Torwarts als Ellipse um die Stelle, an die er springt. Die oberen Ecken erreicht er nie.
+  const [kx, ky, rx, ry] = dive === 0 ? [200, 165, 62, 58] : [200 + dive * 102, 152, 76, 50];
+  const f = weak ? 1.3 : 1;
+  const saved = ((x - kx) / (rx * f)) ** 2 + ((y - ky) / (ry * f)) ** 2 <= 1;
+  return { ok:!saved, kind:saved ? 'save' : 'goal', x, y };
+}
+const PK_WORDS = { goal:'TOR!', save:'GEHALTEN!', post:'PFOSTEN!', bar:'LATTE!', wide:'VORBEI!', over:'DRÜBER!' };
+
+/* --- Szene --- */
+function pkResetScene(team) {
+  const g = pk.game, kit = g.kit[team], keep = g.kit[1 - team];
+  const sh = pkShooter(g, team), kp = g.sq[1 - team].keeper;
+  $('pk-stage').innerHTML = pkSceneSvg(kit, keep, sh, kp);
+  $('pk-zones').style.display = 'none';
+  $('pk-aim').style.display = 'none';
+  $('pk-call').hidden = true;
+  pkBoard();
+}
+async function pkKickScene(x, y, dive, out, token, aiShot = false) {
+  const ball = $('pk-ball'), keeper = $('pk-keeper'), shooter = $('pk-shooter'), net = $('pk-net');
+  kickSound();
+  if (!aiShot) await tween(240, k => shooter.setAttribute('transform', `translate(${118 + k * 50} ${300 - k * 5}) scale(0.95)`));
+  if (token !== pk.token) return;
+  // Ball fliegt, Torwart springt gleichzeitig.
+  const [kx, ky, rot] = dive === 0 ? [200, GOAL.ground - 14, 0] : [200 + dive * 96, GOAL.ground - 40, dive * 72];
+  const flight = 430;
+  tween(flight * 0.9, k => { const e = ease(k); keeper.setAttribute('transform', `translate(${200 + (kx - 200) * e} ${GOAL.ground + (ky - GOAL.ground) * e - Math.sin(Math.PI * k) * 10}) rotate(${rot * e})`); });
+  await tween(flight, k => {
+    const e = ease(k);
+    ball.setAttribute('transform', `translate(${SPOT.x + (x - SPOT.x) * e} ${SPOT.y + (y - SPOT.y) * e - Math.sin(Math.PI * k) * 22}) scale(${1 - 0.5 * e})`);
   });
-  xi.forEach((p, i) => Object.assign(p, { slot:i, booked:false, seed:Math.random() * 6, x:0, y:0, tx:0, ty:0 }));
-  return { xi, bench:pool.filter(p => p.pos !== 'G').slice(0, 9) };
+  if (token !== pk.token) return;
+  if (out.kind === 'goal') { net.classList.add('hit'); cheer(true); }
+  else if (out.kind === 'save') {
+    const away = Math.sign(x - 200 || 1);
+    tween(380, k => ball.setAttribute('transform', `translate(${x + away * 60 * k} ${y + 70 * k}) scale(${0.5 + 0.15 * k})`));
+    cheer(false);
+  } else if (out.kind === 'post' || out.kind === 'bar') {
+    tween(380, k => ball.setAttribute('transform', `translate(${x + (x < 200 ? -1 : 1) * 30 * k} ${y + (out.kind === 'bar' ? -40 : 50) * k}) scale(${0.5})`));
+    clang();
+  } else tween(300, k => { ball.setAttribute('transform', `translate(${x + (x - 200) * 0.4 * k} ${y - 30 * k}) scale(${0.5 - 0.2 * k})`); ball.style.opacity = String(1 - k); });
 }
-const slotPos = (r, k, p) => FORMATIONS[r.form[k]].pos[p.slot] ?? [30, 34];
-const roleOf = (r, k, p) => FORMATIONS[r.form[k]].role[p.slot] ?? 'M';
-const toAbs = (k, x, y) => k ? [W - x, H - y] : [x, y];
-const keeperOf = (r, k) => r.teams[k].find(p => roleOf(r, k, p) === 'G') ?? r.teams[k][0];
-// Plätze neu verteilen (nach Wechsel, Platzverweis oder neuer Formation): Torwart, Abwehr, Mittelfeld, Sturm.
-function assignSlots(r, k) {
-  r.teams[k].sort((a, b) => POS_ORDER[a.pos] - POS_ORDER[b.pos] || a.slot - b.slot).forEach((p, i) => { p.slot = i; });
+function pkRecord(team, out) {
+  const g = pk.game, token = pk.token;
+  g.kicks.push({ team, ok:out.ok, kind:out.kind });
+  const s = pkStats();
+  if (team === 0) { s.shots++; if (out.ok) s.goals++; } else { s.faced++; if (out.kind === 'save') s.saves++; }
+  pkSaveStats(s);
+  const good = team === 0 ? out.ok : !out.ok;
+  pkCall(PK_WORDS[out.kind], good ? 'good' : 'bad');
+  g.phase = 'result';
+  pkBoard();
+  pkInfo(out);
+  pkLater(1700, token).then(ok => { if (ok) pkNext(); });
 }
-
-// ---- Ein Spiel ----
-function newRun(home, away, coach) {
-  const [l1, l2] = data.predict.rates(home, away);
-  const r = { ids:[home, away], lam:[l1, l2], coach, kits:kits(home, away), min:0, half:1, extra:[1 + rnd(3), 2 + rnd(5)],
-    s:[0, 0], shots:[0, 0], on:[0, 0], corners:[0, 0], yellow:[0, 0], red:[0, 0], poss:[0, 0], possNow:0,
-    tac:[0, 1].map(k => k === coach ? sim.tac : 2), form:[0, 1].map(k => k === coach ? sim.form : '4-4-2'),
-    fit:[1, 1], subs:[0, 0], boost:[1, 1], scorers:[[], []], ev:[], done:false, paused:false,
-    teams:[], bench:[], queue:[], ball:{ x:W / 2, y:H / 2, z:0, owner:null, flight:null }, hold:0, freeze:0, after:null, overlay:'', t:0 };
-  for (const k of [0, 1]) { const { xi, bench } = squadFor(r.ids[k], r.form[k]); r.teams[k] = xi; r.bench[k] = bench; }
-  kickOff(r, 0);
-  return r;
-}
-function kickOff(r, k) {
-  for (const t of [0, 1]) for (const p of r.teams[t]) {
-    const [bx, by] = slotPos(r, t, p);
-    [p.x, p.y] = toAbs(t, Math.min(bx * 0.92, 49), by);
-  }
-  const taker = r.teams[k].filter(p => roleOf(r, k, p) === 'F')[0] ?? r.teams[k].at(-1);
-  taker.x = k ? W / 2 + 1 : W / 2 - 1; taker.y = H / 2;
-  r.ball = { x:W / 2, y:H / 2, z:0, owner:{ k, p:taker }, flight:null };
-  r.hold = 0.8;
-}
-const minuteLabel = r => r.half === 1 ? (r.min > 45 ? `45+${r.min - 45}'` : `${r.min}'`) : (r.min > 90 ? `90+${r.min - 90}'` : `${r.min}'`);
-function addEvent(r, type, icon, text) { r.ev.unshift({ m:minuteLabel(r), type, icon, text }); }
-function strengthOf(r, k) {
-  const o = 1 - k, mine = FORMATIONS[r.form[k]].fx, theirs = FORMATIONS[r.form[o]].fx;
-  return r.lam[k] * TACTICS[r.tac[k]][1] * TACTICS[r.tac[o]][2] * mine[0] * theirs[1] * r.boost[k]
-    * (r.red[k] ? 0.7 : 1) * (r.red[o] ? 1.3 : 1) * (0.55 + 0.45 * r.fit[k]) * (1 + (1 - r.fit[o]) * 0.5);
-}
-function pickPlayer(r, k, kind) {
-  const weight = { goal:{ F:6, M:3, D:1, G:0 }, card:{ F:1, M:3, D:4, G:0.2 } }[kind];
-  return weighted(r.teams[k], p => weight[roleOf(r, k, p)] ?? 1);
-}
-function substitute(r, k, byCoach = false) {
-  const bench = r.bench[k], team = teamName(r, k);
-  if (r.subs[k] >= 5 || !bench.length || r.done) return false;
-  const want = r.tac[k] >= 3 ? 'F' : r.tac[k] <= 1 ? 'D' : null;
-  let i = want ? bench.findIndex(b => b.pos === want) : -1;
-  if (i < 0) i = 0;
-  const inP = bench.splice(i, 1)[0];
-  const field = r.teams[k].filter(p => roleOf(r, k, p) !== 'G' && !p.fresh);
-  const fits = want === 'F' ? field.filter(p => p.pos !== 'F') : want === 'D' ? field.filter(p => p.pos !== 'D') : field.filter(p => p.pos === inP.pos);
-  const pool = fits.length ? fits : field;
-  if (!pool.length) { bench.splice(i, 0, inP); return false; }
-  const out = pool.find(p => p.booked) ?? pickOne(pool), outName = out.name;
-  if (inP.pos === 'F' && out.pos !== 'F') r.boost[k] *= 1.06;
-  if (inP.pos === 'D' && out.pos !== 'D') r.boost[1 - k] *= 0.94;
-  Object.assign(out, { name:inP.name, no:inP.no, pos:inP.pos, booked:false, fresh:true });
-  r.subs[k]++; r.fit[k] = Math.min(1, r.fit[k] + 0.045);
-  assignSlots(r, k);
-  addEvent(r, '', '🔁', `${byCoach ? 'Dein Wechsel' : `Wechsel bei ${team}`}: ${inP.name} kommt für ${outName}.`);
-  return true;
-}
-// Der Computer-Trainer: macht hinten auf, wenn er zurückliegt, und mauert eine Führung über die Zeit.
-function aiCoach(r) {
-  for (const k of [0, 1]) {
-    if (k === r.coach) continue;
-    const diff = r.s[k] - r.s[1 - k];
-    let want = 2;
-    if (r.half === 2) want = diff < 0 && r.min >= 84 ? 4 : diff < 0 && r.min >= 65 ? 3 : diff > 0 && r.min >= 78 ? 1 : 2;
-    if (r.red[k] && want > 1 && diff >= 0) want = 1;
-    if (want !== r.tac[k]) { r.tac[k] = want; addEvent(r, '', '📋', `${teamName(r, k)} stellt auf ${TACTICS[want][0]} um.`); }
-    if (r.half === 2 && [58, 66, 74, 82].includes(r.min)) substitute(r, k);
-  }
-}
-function simMinute(r) {
-  const end1 = 45 + r.extra[0], end2 = 90 + r.extra[1];
-  if (r.half === 1 && r.min >= end1) {
-    addEvent(r, 'big', '⏸', `Halbzeit. ${r.s[0]}:${r.s[1]}`);
-    r.half = 2; r.min = 45; r.overlay = 'Halbzeit'; r.freeze = 2.2; r.after = () => kickOff(r, 1);
-    if (sim.speed === 'now') kickOff(r, 1);
-    return;
-  }
-  if (r.half === 2 && r.min >= end2) {
-    r.done = true; r.overlay = 'Abpfiff'; r.ball.owner = null; r.ball.flight = null;
-    const [a, b] = r.s;
-    addEvent(r, 'big', '🏁', `Abpfiff! ${a > b ? `${teamName(r, 0)} gewinnt` : a < b ? `${teamName(r, 1)} gewinnt` : 'Unentschieden'} ${a}:${b}.`);
-    return;
-  }
-  r.min++;
-  if (r.min === 1) addEvent(r, 'big', '📣', `Anpfiff! ${teamName(r, 0)} gegen ${teamName(r, 1)}.`);
-  if (r.min > 50) for (const k of [0, 1]) r.fit[k] = Math.max(0.6, r.fit[k] - 0.0032 - (r.tac[k] >= 3 ? 0.0012 : 0));
-  aiCoach(r);
-  const st = [0, 1].map(k => strengthOf(r, k));
-  const lean = TACTICS[r.tac[0]][3] - TACTICS[r.tac[1]][3] + FORMATIONS[r.form[0]].fx[2] - FORMATIONS[r.form[1]].fx[2];
-  const own = Math.random() < clamp(0.35 + st[0] / (st[0] + st[1]) * 0.3 + lean, 0.2, 0.8) ? 0 : 1;
-  r.poss[own]++; r.possNow = own;
-  for (const k of [0, 1]) {
-    const team = teamName(r, k), shotRate = 4 + st[k] * 6;
-    if (Math.random() < shotRate / 90) {
-      r.shots[k]++;
-      const x = Math.random(), kind = x < st[k] / shotRate ? 'goal' : x < 0.38 ? 'save' : 'miss';
-      if (kind !== 'miss') r.on[k]++;
-      const act = { k, kind, age:0 };
-      if (sim.speed === 'now') resolveShot(r, act, null);
-      else if (kind !== 'miss' || Math.random() < 0.5) r.queue.push(act);
-      else if (Math.random() < 0.3) addEvent(r, '', '😮', `Knapp vorbei! ${pickPlayer(r, k, 'goal').name} (${team}) verzieht.`);
-    }
-    if (Math.random() < (3.5 + st[k] * 2) / 90) r.corners[k]++;
-    if (Math.random() < 1.9 / 90) {
-      const p = pickPlayer(r, k, 'card');
-      if (p.booked && Math.random() < 0.5) sendOff(r, k, p, `Gelb-Rot für ${p.name} (${team})! ${team} nur noch zu zehnt.`);
-      else { r.yellow[k]++; p.booked = true; addEvent(r, '', '🟨', `Gelbe Karte für ${p.name} (${team}).`); }
-    } else if (Math.random() < 0.06 / 90) {
-      const p = pickPlayer(r, k, 'card');
-      sendOff(r, k, p, `Glatt Rot für ${p.name} (${team})!`);
-    }
-  }
-}
-function sendOff(r, k, p, text) {
-  if (r.teams[k].length <= 7) return;
-  r.red[k]++;
-  addEvent(r, 'big', '🟥', text);
-  r.teams[k] = r.teams[k].filter(q => q !== p);
-  assignSlots(r, k);
-  const b = r.ball;
-  if (b.owner?.p === p) b.owner = { k:1 - k, p:nearest(r, 1 - k, b) };
-  if (b.flight?.receiver === p) b.flight.receiver = nearest(r, k, b.flight);
-}
-function resolveShot(r, act, shooter) {
-  const k = act.k, team = teamName(r, k), name = (shooter ?? pickPlayer(r, k, 'goal')).name;
-  if (act.kind === 'goal') {
-    r.s[k]++;
-    r.scorers[k].push(`${name} ${minuteLabel(r)}`);
-    const how = pickOne(['trifft per Kopf', 'schiebt eiskalt ein', 'trifft aus 18 Metern', 'staubt nach einer Ecke ab', 'zieht ab und trifft ins Eck', 'vollendet einen schnellen Konter', 'trifft nach schöner Kombination']);
-    addEvent(r, 'goal', '⚽', `TOR für ${team}! ${name} ${how}. ${r.s[0]}:${r.s[1]}`);
-  } else if (act.kind === 'save') {
-    if (Math.random() < 0.6) addEvent(r, '', '🧤', `${pickOne(['Starke Parade', 'Glanztat', 'Sicher gehalten'])}: ${keeperOf(r, 1 - k).name} pariert gegen ${name}.`);
-  } else if (Math.random() < 0.45) {
-    addEvent(r, '', '😮', pickOne([`${name} trifft nur den Pfosten!`, `Knapp vorbei! ${name} verzieht.`, `${team} mit der Riesenchance, ${name} jagt den Ball drüber.`]));
-  }
+function pkFinish(win) {
+  const g = pk.game, s = pkStats();
+  g.done = true; g.phase = 'done'; g.win = win;
+  s.duels++; if (win === 0) s.wins++;
+  pkSaveStats(s);
+  if (win === 0) cheer(true);
+  whistle();
+  pkRender();
 }
 
-// ---- Bewegung auf dem Spielfeld ----
-const nearest = (r, k, pt, skipKeeper = true) => {
-  const list = r.teams[k].filter(p => !skipKeeper || roleOf(r, k, p) !== 'G');
-  return (list.length ? list : r.teams[k]).reduce((best, p) => dist(p, pt) < dist(best, pt) ? p : best);
-};
-function think(r, dt, f) {
-  const b = r.ball, own = b.owner?.k ?? b.flight?.k ?? r.possNow;
-  for (const k of [0, 1]) {
-    const att = own === k, bx = k ? W - b.x : b.x, by = k ? H - b.y : b.y;
-    for (const p of r.teams[k]) {
-      const [sx, sy] = slotPos(r, k, p), role = roleOf(r, k, p);
-      let tx, ty;
-      if (role === 'G') { tx = clamp(4 + (bx - 30) * 0.05, 2, 11); ty = 34 + (by - 34) * 0.22; }
-      else {
-        tx = clamp(sx + (bx - 45) * 0.55 + (att ? 9 : -3) + (r.tac[k] - 2) * 3, role === 'D' ? 6 : 10, att ? 99 : 92);
-        ty = clamp(sy + (by - 34) * 0.32, 3, 65);
-        tx += Math.sin(r.t * 0.7 + p.seed) * 1.3; ty += Math.cos(r.t * 0.6 + p.seed) * 1.3;
-      }
-      [p.tx, p.ty] = toAbs(k, tx, ty);
-    }
-    if (!att && !r.freeze) {
-      const pressers = r.teams[k].filter(p => roleOf(r, k, p) !== 'G').sort((a, c) => dist(a, b) - dist(c, b)).slice(0, r.tac[k] >= 3 ? 2 : 1);
-      for (const p of pressers) { p.tx = b.x + (k ? 1.4 : -1.4); p.ty = b.y; }
-    }
-  }
-  if (b.owner) { const { k, p } = b.owner; p.tx = p.x + (k ? -6 : 6); p.ty = p.y + (34 - p.y) * 0.15; }
-  if (b.flight?.receiver) { b.flight.receiver.tx = b.flight.tx; b.flight.receiver.ty = b.flight.ty; }
-  if (b.flight?.keeper) { b.flight.keeper.tx = b.flight.tx; b.flight.keeper.ty = b.flight.ty; }
-  const vmax = 8.5 * f * dt;
-  for (const k of [0, 1]) for (const p of r.teams[k]) {
-    const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy);
-    if (d < 0.01) continue;
-    const v = (b.owner?.p === p ? 0.55 : 1) * vmax * (d < 3 ? d / 3 : 1);
-    p.x += dx / d * Math.min(d, v); p.y += dy / d * Math.min(d, v);
-  }
+/* --- Darstellung --- */
+function pkSceneSvg(kit, keep, sh, kp) {
+  const crowd = Array.from({ length:150 }, (_, i) => {
+    const row = Math.floor(i / 30), col = i % 30, c = [pk.game.kit[0].shirt, pk.game.kit[1].shirt, '#c9ccd4', '#5d6270'][(i * 7 + row) % 4];
+    return `<circle cx="${col * 13.6 + 6 + (row % 2) * 6}" cy="${12 + row * 18}" r="5.2" fill="${c}"/>`;
+  }).join('');
+  const num = esc(sh.no || '');
+  return `<svg viewBox="0 0 400 300" id="pk-svg" role="img" aria-label="Elfmeter: Blick aufs Tor">
+    <defs>
+      <pattern id="pk-mesh" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0 10 10M10 0 0 10" stroke="#fff" stroke-opacity=".32" stroke-width="1"/></pattern>
+      <linearGradient id="pk-grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7d3b"/><stop offset="1" stop-color="#3f9a4b"/></linearGradient>
+    </defs>
+    <rect width="400" height="112" fill="#1c1f27"/>${crowd}
+    <rect y="104" width="400" height="26" fill="#11131a"/><text x="200" y="122" text-anchor="middle" class="pk-board-txt">ELFMETER-DUELL · ${esc(short(clubOf(pk.game.ids[0])).toUpperCase())} – ${esc(short(clubOf(pk.game.ids[1])).toUpperCase())}</text>
+    <rect y="130" width="400" height="170" fill="url(#pk-grass)"/>
+    ${[0, 1, 2, 3].map(i => `<rect y="${150 + i * 40}" width="400" height="20" fill="#fff" opacity=".045"/>`).join('')}
+    <g id="pk-net"><rect x="${GOAL.l}" y="${GOAL.top}" width="${GOAL.r - GOAL.l}" height="${GOAL.ground - GOAL.top}" fill="#0d2a14" fill-opacity=".35"/><rect x="${GOAL.l}" y="${GOAL.top}" width="${GOAL.r - GOAL.l}" height="${GOAL.ground - GOAL.top}" fill="url(#pk-mesh)"/></g>
+    <line x1="0" y1="${GOAL.ground}" x2="400" y2="${GOAL.ground}" stroke="#fff" stroke-width="3" opacity=".85"/>
+    <path d="M18 ${GOAL.ground} 0 236M382 ${GOAL.ground} 400 236" stroke="#fff" stroke-width="3" opacity=".7"/>
+    <g id="pk-zones" style="display:none">${[-1, 0, 1].map(d => `<rect x="${[GOAL.l, 150, 250][d + 1]}" y="${GOAL.top}" width="100" height="${GOAL.ground - GOAL.top}"/>`).join('')}</g>
+    <g id="pk-keeper" transform="translate(200 ${GOAL.ground})">
+      <rect x="-13" y="-38" width="10" height="38" rx="4" fill="#20232b"/><rect x="3" y="-38" width="10" height="38" rx="4" fill="#20232b"/>
+      <rect x="-34" y="-104" width="11" height="44" rx="5" fill="${keep.keeper}" transform="rotate(-28 -28 -84)"/><rect x="23" y="-104" width="11" height="44" rx="5" fill="${keep.keeper}" transform="rotate(28 28 -84)"/>
+      <circle cx="-38" cy="-104" r="7" fill="#f2f2f2"/><circle cx="38" cy="-104" r="7" fill="#f2f2f2"/>
+      <rect x="-18" y="-88" width="36" height="54" rx="7" fill="${keep.keeper}"/>
+      <text x="0" y="-55" text-anchor="middle" class="pk-no" fill="#1b1f2e">${esc(kp?.no || '1')}</text>
+      <circle cx="0" cy="-99" r="12" fill="#d9a77f"/>
+    </g>
+    <rect x="${GOAL.l - 5}" y="${GOAL.top - 5}" width="${GOAL.r - GOAL.l + 10}" height="6" rx="2" fill="#f7f7f7"/>
+    <rect x="${GOAL.l - 5}" y="${GOAL.top - 5}" width="6" height="${GOAL.ground - GOAL.top + 5}" rx="2" fill="#f7f7f7"/>
+    <rect x="${GOAL.r - 1}" y="${GOAL.top - 5}" width="6" height="${GOAL.ground - GOAL.top + 5}" rx="2" fill="#f7f7f7"/>
+    <ellipse cx="${SPOT.x}" cy="${SPOT.y + 10}" rx="9" ry="3" fill="#fff" opacity=".9"/>
+    <g id="pk-aim" style="display:none"><circle r="13" fill="none" stroke="#fff" stroke-width="3"/><circle r="3" fill="#fff"/><path d="M-20 0h-6M20 0h6M0-20v-6M0 20v6" stroke="#fff" stroke-width="3"/></g>
+    <g id="pk-ball" transform="translate(${SPOT.x} ${SPOT.y})"><ellipse cx="2" cy="11" rx="11" ry="3" fill="#000" opacity=".25"/><circle r="12" fill="#fff" stroke="#222" stroke-width="1.5"/><path d="M0-5 5-1 3 5h-6l-2-6z" fill="#222"/><path d="M-12 0h7M5-1l7-3M3 5l4 6M-3 5l-4 6M0-5v-7" stroke="#222" stroke-width="1.3"/></g>
+    <g id="pk-shooter" transform="translate(118 300) scale(0.95)">
+      <rect x="-14" y="-30" width="11" height="30" rx="4" fill="#20232b"/><rect x="3" y="-30" width="11" height="30" rx="4" fill="#20232b"/>
+      <rect x="-17" y="-44" width="34" height="18" rx="4" fill="#1b1f2e"/>
+      <rect x="-21" y="-88" width="42" height="48" rx="8" fill="${kit.shirt}" stroke="#000" stroke-opacity=".2"/>
+      <text x="0" y="-56" text-anchor="middle" class="pk-no" fill="${kit.text}">${num}</text>
+      <circle cx="0" cy="-99" r="12" fill="#3b2a20"/>
+    </g>
+  </svg>`;
 }
-function fly(r, kind, k, tx, ty, speed, extra = {}) {
-  const b = r.ball, d = Math.hypot(tx - b.x, ty - b.y);
-  b.flight = { kind, k, x0:b.x, y0:b.y, tx, ty, t:0, dur:Math.max(0.22, d / speed), lift:d > 28 ? 2.6 : 0.5, ...extra };
-  b.owner = null;
-}
-function pass(r, k, p, q, hold) {
-  const lead = k ? -1.5 : 1.5;
-  fly(r, 'pass', k, clamp(q.x + lead, 1, W - 1), q.y, 22, { receiver:q });
-  r.nextHold = hold;
-}
-function intercept(r, k) {
-  const q = nearest(r, k, r.ball);
-  fly(r, 'pass', k, q.x, q.y, 24, { receiver:q });
-  r.nextHold = 0.5;
-}
-function shoot(r, k, p, act) {
-  const goalX = k ? 0 : W, keeper = keeperOf(r, 1 - k);
-  if (act.kind === 'goal') fly(r, 'shot', k, goalX + (k ? -1.3 : 1.3), 34 + (Math.random() * 5.6 - 2.8), 30, { act, shooter:p });
-  else if (act.kind === 'save') fly(r, 'shot', k, keeper.x + (k ? 0.6 : -0.6), clamp(keeper.y + (Math.random() * 4 - 2), 31, 37), 30, { act, shooter:p, keeper });
-  else fly(r, 'shot', k, goalX + (k ? -2.5 : 2.5), 34 + (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 6), 30, { act, shooter:p });
-}
-function decide(r) {
-  const b = r.ball, { k, p } = b.owner, act = r.queue[0];
-  const goalX = k ? 0 : W, toGoal = Math.hypot(goalX - p.x, 34 - p.y);
-  const prog = q => k ? W - q.x : q.x;
-  const mates = r.teams[k].filter(q => q !== p);
-  if (!mates.length) return;
-  if (act && act.k !== k) return intercept(r, act.k);
-  if (act) {
-    if (toGoal < 24 || (toGoal < 30 && roleOf(r, k, p) !== 'D') || act.age > 6) return shoot(r, k, p, act);
-    const ahead = mates.filter(q => roleOf(r, k, q) !== 'G' && prog(q) > prog(p) + 4);
-    if (!ahead.length) { r.hold = 0.35; return; }
-    return pass(r, k, p, weighted(ahead, q => prog(q)), 0.22);
-  }
-  if (r.possNow !== k && Math.random() < 0.5) return intercept(r, 1 - k);
-  const free = q => Math.min(...r.teams[1 - k].map(o => dist(o, q)));
-  const options = mates.filter(q => !(roleOf(r, k, q) === 'G' && prog(p) > 40));
-  const to = weighted(options.length ? options : mates, q => Math.max(0.2, (prog(q) > 80 ? 0.4 : 1) * (1 + (prog(q) - prog(p)) / 25)) * Math.min(1.5, free(q) / 6 + 0.3) * (dist(p, q) > 40 ? 0.3 : 1));
-  pass(r, k, p, to, 0.55 + Math.random() * 0.55);
-}
-function land(r, fl) {
-  const b = r.ball;
-  if (fl.kind === 'pass') {
-    const q = r.teams[fl.k].includes(fl.receiver) ? fl.receiver : nearest(r, fl.k, b);
-    b.owner = { k:fl.k, p:q }; r.hold = r.nextHold ?? 0.6;
-    return;
-  }
-  const act = fl.act;
-  r.queue.shift();
-  resolveShot(r, act, fl.shooter);
-  if (act.kind === 'goal') {
-    r.overlay = 'Tor!'; r.freeze = 2.4; r.after = () => kickOff(r, 1 - act.k);
-    updateMatchUI(true);
-  } else if (act.kind === 'save') {
-    b.owner = { k:1 - act.k, p:fl.keeper ?? keeperOf(r, 1 - act.k) }; r.hold = 1.1;
-    updateMatchUI();
-  } else {
-    r.freeze = 0.9;
-    r.after = () => { const kp = keeperOf(r, 1 - act.k); b.x = kp.x; b.y = kp.y; b.owner = { k:1 - act.k, p:kp }; r.hold = 0.9; };
-    updateMatchUI();
-  }
-}
-function step(r, dt) {
-  const f = SPEEDS[sim.speed][2];
-  r.t += dt;
-  if (r.freeze > 0) {
-    r.freeze -= dt * f;
-    if (r.freeze <= 0) { r.freeze = 0; r.overlay = ''; const next = r.after; r.after = null; next?.(); }
-  }
-  if (r.queue[0]) r.queue[0].age += dt * f;
-  think(r, dt, f);
-  const b = r.ball;
-  if (b.flight) {
-    const fl = b.flight;
-    fl.t += dt * f;
-    const u = Math.min(1, fl.t / fl.dur);
-    b.x = fl.x0 + (fl.tx - fl.x0) * u; b.y = fl.y0 + (fl.ty - fl.y0) * u; b.z = Math.sin(u * Math.PI) * fl.lift;
-    if (u >= 1) { b.flight = null; b.z = 0; land(r, fl); }
-  } else if (b.owner) {
-    const { k, p } = b.owner;
-    b.x = p.x + (k ? -0.9 : 0.9); b.y = p.y + 0.3;
-    if (!r.freeze) { r.hold -= dt * f; if (r.hold <= 0) decide(r); }
-  }
-}
-function drawField(r, cv) {
-  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
-  if (!w) return;
-  const M = 3, s = w * dpr / (W + 2 * M);
-  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round((H + 2 * M) * s); }
-  const c = cv.getContext('2d');
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  for (let i = 0; i < 14; i++) { c.fillStyle = i % 2 ? '#3b8746' : '#43924e'; c.fillRect(i * cv.width / 14, 0, cv.width / 14 + 1, cv.height); }
-  c.setTransform(s, 0, 0, s, M * s, M * s);
-  c.strokeStyle = 'rgba(255,255,255,.78)'; c.lineWidth = Math.max(0.22, 1.4 / s);
-  c.strokeRect(0, 0, W, H);
-  c.beginPath(); c.moveTo(W / 2, 0); c.lineTo(W / 2, H); c.stroke();
-  c.beginPath(); c.arc(W / 2, H / 2, 9.15, 0, Math.PI * 2); c.stroke();
-  for (const side of [0, 1]) {
-    const x = side ? W : 0, d = side ? -1 : 1;
-    c.strokeRect(side ? W - 16.5 : 0, H / 2 - 20.16, 16.5, 40.32);
-    c.strokeRect(side ? W - 5.5 : 0, H / 2 - 9.16, 5.5, 18.32);
-    c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(side ? W : -2, H / 2 - 3.66, 2, 7.32);
-    c.strokeRect(side ? W : -2, H / 2 - 3.66, 2, 7.32);
-    c.beginPath(); c.arc(x + d * 11, H / 2, 9.15, side ? Math.PI - 0.93 : -0.93, side ? Math.PI + 0.93 : 0.93); c.stroke();
-    c.fillStyle = 'rgba(255,255,255,.78)'; c.beginPath(); c.arc(x + d * 11, H / 2, 0.35, 0, Math.PI * 2); c.fill();
-  }
-  const rad = Math.max(1.55, 7 / s), b = r.ball;
-  for (const k of [0, 1]) {
-    const kit = r.kits[k];
-    for (const p of r.teams[k]) {
-      const keeper = roleOf(r, k, p) === 'G';
-      c.beginPath(); c.arc(p.x, p.y, rad, 0, Math.PI * 2);
-      c.fillStyle = keeper ? (k ? '#5fcf9c' : '#f4c542') : kit.color; c.fill();
-      c.lineWidth = b.owner?.p === p ? Math.max(0.35, 2.2 / s) : Math.max(0.18, 1 / s);
-      c.strokeStyle = b.owner?.p === p ? '#fff' : 'rgba(0,0,0,.5)'; c.stroke();
-      if (rad * s >= 8 && p.no) {
-        c.fillStyle = keeper ? '#1b1f2e' : kit.text; c.font = `800 ${rad * 1.05}px system-ui, sans-serif`;
-        c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.no, p.x, p.y + rad * 0.06);
-      }
-    }
-  }
-  const br = Math.max(0.75, 3.6 / s);
-  c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(b.x + 0.3, b.y + 0.4, br, br * 0.7, 0, 0, Math.PI * 2); c.fill();
-  c.beginPath(); c.arc(b.x, b.y - b.z * 0.6, br, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill();
-  c.lineWidth = Math.max(0.15, 0.9 / s); c.strokeStyle = '#1b1f2e'; c.stroke();
-  const over = $('sim-over');
-  if (over && over.dataset.text !== r.overlay) { over.dataset.text = r.overlay; over.textContent = r.overlay; over.classList.toggle('on', !!r.overlay); }
-}
-function startAnim() {
-  cancelAnimationFrame(sim.raf);
-  let last = performance.now();
-  const frame = now => {
-    const r = sim.run, cv = $('sim-canvas');
-    if (!r || !cv || !$('sim').open) return;
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    r.lastFrame = now;
-    if (!r.paused && !r.done) step(r, dt);
-    drawField(r, cv);
-    if (!r.done || r.freeze > 0) sim.raf = requestAnimationFrame(frame);
+function pkBoard() {
+  const g = pk.game, box = $('pk-score');
+  if (!g || !box) return;
+  const row = t => {
+    const list = g.kicks.filter(k => k.team === t), slots = Math.max(5, list.length, pkTaken(g, 1 - t));
+    const dots = Array.from({ length:slots }, (_, i) => list[i] ? `<i class="${list[i].ok ? 'in' : 'out'}" title="${list[i].ok ? 'Tor' : 'verschossen'}">${list[i].ok ? '' : '✕'}</i>` : '<i></i>').join('');
+    return `<div class="pk-row ${t === 0 ? 'me' : ''}"><span class="pk-team">${crest(clubOf(g.ids[t]))}<b>${esc(short(clubOf(g.ids[t])))}</b>${t === 0 ? '<small>Du</small>' : ''}</span><span class="pk-dots">${dots}</span><b class="pk-n">${pkGoals(g, t)}</b></div>`;
   };
-  sim.raf = requestAnimationFrame(frame);
+  box.innerHTML = row(0) + row(1);
 }
-function stopSim() { clearTimeout(sim.timer); sim.timer = 0; cancelAnimationFrame(sim.raf); }
-function tickSim() {
-  const r = sim.run;
-  clearTimeout(sim.timer);
-  if (!r || r.done || r.paused) return;
-  if (sim.speed === 'now') {
-    for (const act of r.queue.splice(0)) resolveShot(r, act, null);
-    r.ball.flight = null;
-    while (!r.done) simMinute(r);
-    r.freeze = 0; r.after = null;
-    updateMatchUI(); startAnim();
-    return;
+function pkInfo(out, textOnly = false) {
+  const g = pk.game, el = $('pk-info'), ctl = $('pk-ctl');
+  if (!el) return;
+  const team = (g.starter + g.kicks.length) % 2;
+  const sh = g.phase === 'result' ? null : pkShooter(g, team);
+  const who = p => `${p.no ? `Nr. ${esc(p.no)} ` : ''}<b>${esc(p.name)}</b>`;
+  const powerBar = `<div class="pk-power" aria-hidden="true"><span class="weak">zu schwach</span><span class="zone"></span><span class="hard">zu fest</span><i id="pk-needle"></i></div>`;
+  if (g.phase === 'aim') { el.innerHTML = `<span class="pk-tag">Du schießt</span> ${who(sh)} legt sich den Ball hin. <b>Tippe ins Tor</b>, wohin du zielst.`; ctl.innerHTML = '<p class="pk-hint">Ecken sind schwer zu halten, aber riskant. Mit den Pfeiltasten zielen, Eingabe bestätigt.</p>'; }
+  else if (g.phase === 'power') { el.innerHTML = `<span class="pk-tag">Du schießt</span> Jetzt die Schusskraft: <b>Stoppe den Balken im grünen Bereich.</b>`; ctl.innerHTML = `${powerBar}<button class="pk-shoot" data-pk-shoot>Schießen!</button>`; }
+  else if (g.phase === 'keep') {
+    el.innerHTML = `<span class="pk-tag keep">Du hältst</span> ${who(sh)} läuft an … er schaut <b>${g.tell}</b>. ${g.dive == null ? '<b>Tippe, wohin du springst!</b>' : `Du springst <b>${['nach links', 'in die Mitte', 'nach rechts'][g.dive + 1]}</b>.`}`;
+    if (textOnly) ctl.querySelectorAll('[data-pk-dive]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.pkDive) === g.dive)));
+    else ctl.innerHTML = `<div class="pk-timer"><i id="pk-timer"></i></div><div class="pk-dive">${[['◀ Links', -1], ['● Mitte', 0], ['Rechts ▶', 1]].map(([t, d]) => `<button data-pk-dive="${d}" aria-pressed="${g.dive === d}">${t}</button>`).join('')}</div>`;
   }
-  // Ist die Seite verdeckt, pausiert der Browser die Animation. Dann rechnet die Uhr die Bewegung selbst weiter.
-  if (performance.now() - (r.lastFrame ?? 0) > 400) for (let i = 0; i < Math.max(4, SPEEDS[sim.speed][1] / 50); i++) step(r, 0.05);
-  if (!r.queue.length && !r.freeze) {
-    simMinute(r);
-    updateMatchUI();
-    if (r.done) { startAnim(); return; }
+  else if (g.phase === 'fly') { /* Text bleibt stehen */ }
+  else if (g.phase === 'result' && out) {
+    const lastTeam = g.kicks.at(-1).team;
+    el.innerHTML = lastTeam === 0 ? (out.ok ? 'Sicher verwandelt.' : out.kind === 'save' ? 'Der Torwart war in der richtigen Ecke.' : 'Das ging daneben.')
+      : (out.kind === 'save' ? 'Was für eine Parade!' : out.ok ? 'Keine Chance für dich.' : 'Glück gehabt, der war nicht drin.');
+    ctl.innerHTML = '';
   }
-  sim.timer = setTimeout(tickSim, SPEEDS[sim.speed][1]);
 }
-async function startSim() {
-  stopSim();
-  const [h, a] = [sim.home, sim.away];
-  $('sim-body').innerHTML = '<p class="wait">Die Mannschaften kommen aufs Feld …</p>';
-  await Promise.all([loadRoster(h), loadRoster(a)]);
-  if (sim.home !== h || sim.away !== a || sim.tab !== 'match') return;
-  sim.run = newRun(h, a, sim.coach);
-  renderSim();
-  tickSim();
+function pkCall(text, kind) {
+  const el = $('pk-call');
+  if (!el) return;
+  el.textContent = text;
+  el.className = `pk-call ${kind}`;
+  el.hidden = false;
+  el.style.animation = 'none'; el.getBoundingClientRect(); el.style.animation = '';
 }
-
-// ---- Spielansicht ----
-function segHtml(attr, items, current) {
-  return `<div class="seg small" role="group">${items.map(([value, label]) => `<button data-${attr}="${value}" aria-pressed="${String(value) === String(current)}">${label}</button>`).join('')}</div>`;
-}
-function renderMatch(body) {
-  body.innerHTML = `<div class="sim-board" id="sim-board"></div>
-    <div class="sim-field"><canvas id="sim-canvas" role="img" aria-label="Spielfeld mit beiden Mannschaften und dem Ball"></canvas><div class="sim-over" id="sim-over" aria-live="polite"></div></div>
-    <div id="sim-coach"></div><div class="sim-row" id="sim-ctrl"></div><div class="sim-stats" id="sim-stats"></div><ol class="sim-ticker" id="sim-ticker"></ol>`;
-  updateMatchUI();
-  startAnim();
-}
-function updateMatchUI(goalPop = false) {
-  const r = sim.run, board = $('sim-board');
-  if (!r || !board) return;
-  const [k1, k2] = r.kits, style = `--c1:${k1.color};--c2:${k2.color}`;
-  const team = k => `<div class="t"><span class="hero-crest">${crest(clubOf(r.ids[k]))}</span><b>${esc(teamName(r, k))}</b><small>${r.scorers[k].map(esc).join('<br>')}</small></div>`;
-  board.setAttribute('style', style);
-  board.innerHTML = `${team(0)}<div class="mid"><span class="sc ${goalPop ? 'pop' : ''}">${r.s[0]}:${r.s[1]}</span><span class="clock">${r.done ? 'Ende' : r.paused ? 'Pause' : r.min ? minuteLabel(r) : '0\''}</span></div>${team(1)}`;
-  const c = r.coach;
-  $('sim-coach').innerHTML = c >= 0 && !r.done ? `<div class="sim-coach">
-      <div class="sim-coach-head"><b>Du coachst ${esc(teamName(r, c))}</b><span class="fit-label">Kraft ${Math.round(r.fit[c] * 100)} %<i class="fitbar"><i style="width:${Math.round((r.fit[c] - 0.6) / 0.4 * 100)}%"></i></i></span></div>
-      <div class="sim-coach-row"><span>Taktik</span>${segHtml('sim-tac', TACTICS.map((t, i) => [i, t[0]]), r.tac[c])}</div>
-      <div class="sim-coach-row"><span>Formation</span>${segHtml('sim-form', Object.keys(FORMATIONS).map(f => [f, f]), r.form[c])}</div>
-      <div class="sim-coach-row"><span>Wechsel</span><div class="sim-subst"><button class="sim-ghost" data-sim-sub ${r.subs[c] >= 5 || !r.bench[c].length ? 'disabled' : ''}>🔁 Einwechseln (${5 - r.subs[c]} übrig)</button>
-        <small>${r.tac[c] >= 3 ? 'Bringt einen Stürmer.' : r.tac[c] <= 1 ? 'Bringt einen Verteidiger.' : 'Frische Beine auf gleicher Position.'} Ab der 2. Halbzeit lässt die Kraft nach.</small></div></div>
-    </div>` : '';
-  const speedSeg = segHtml('sim-speed', Object.entries(SPEEDS).map(([k, [t]]) => [k, t]), sim.speed);
-  $('sim-ctrl').innerHTML = r.done
-    ? (sim.careerMatch ? '<button class="sim-go" data-sim-career-take>Ergebnis übernehmen ›</button>' : '<button class="sim-go" data-sim-start>Nochmal</button><button class="sim-ghost" data-sim-return>Rückspiel</button><button class="sim-ghost" data-sim-new>Andere Teams</button>')
-    : `<button class="sim-ghost" data-sim-pause>${r.paused ? '▶ Weiter' : '⏸ Pause'}</button>${speedSeg}<button class="sim-ghost" data-sim-new>Abbrechen</button>`;
-  const total = Math.max(1, r.poss[0] + r.poss[1]);
-  const stat = (label, v1, v2, pct) => {
-    const sum = Math.max(1, v1 + v2), w1 = pct ? v1 : v1 / sum * 100, w2 = pct ? v2 : v2 / sum * 100;
-    return `<div class="sim-stat"><span>${pct ? `${Math.round(v1)} %` : v1}</span><div><i style="width:${w1}%"></i><i style="width:${w2}%"></i><em>${label}</em></div><span>${pct ? `${Math.round(v2)} %` : v2}</span></div>`;
-  };
-  const stats = $('sim-stats');
-  stats.setAttribute('style', style);
-  stats.innerHTML = stat('Ballbesitz', r.poss[0] / total * 100, r.poss[1] / total * 100, true) + stat('Schüsse', r.shots[0], r.shots[1]) + stat('Aufs Tor', r.on[0], r.on[1])
-    + stat('Ecken', r.corners[0], r.corners[1]) + stat('Gelb', r.yellow[0], r.yellow[1]) + (r.red[0] + r.red[1] ? stat('Rot', r.red[0], r.red[1]) : '')
-    + stat('Kraft', Math.round(r.fit[0] * 100), Math.round(r.fit[1] * 100), true);
-  $('sim-ticker').innerHTML = r.ev.map(e => `<li class="${e.type}"><span class="m">${e.m}</span><span>${e.icon}</span><span>${esc(e.text)}</span></li>`).join('');
-}
-function renderPrematch(body) {
-  const [h, a] = [sim.home, sim.away], career = sim.careerMatch;
-  const teams = Object.values(data.teams).sort((x, y) => short(x).localeCompare(short(y), 'de'));
-  const opts = sel => teams.map(t => `<option value="${t.teamId}" ${t.teamId === sel ? 'selected' : ''}>${esc(t.teamName)}</option>`).join('');
-  const [p1, x, p2] = percent(data.predict(h, a)), [l1, l2] = data.predict.rates(h, a);
-  const num = v => v.toFixed(1).replace('.', ',');
-  body.innerHTML = `${career ? `<p class="sim-kicker">Karriere · ${esc(career.day)}</p><div class="sim-duel"><span>${crest(clubOf(h))}<b>${esc(short(clubOf(h)))}</b></span><i>gegen</i><span>${crest(clubOf(a))}<b>${esc(short(clubOf(a)))}</b></span></div>`
-      : `<div class="sim-pick"><label>Heim<select data-sim-team="home">${opts(h)}</select></label><span class="vs">gegen</span><label>Gast<select data-sim-team="away">${opts(a)}</select></label></div>`}
-    <p class="sim-odds">Schätzung: <b>${p1} %</b> Heimsieg · <b>${x} %</b> Remis · <b>${p2} %</b> Auswärtssieg · erwartete Tore <b>${num(l1)} : ${num(l2)}</b></p>
-    <div class="sim-coach">
-      ${career ? '' : `<div class="sim-coach-row"><span>Du coachst</span>${segHtml('sim-coach', [[0, esc(short(clubOf(h)))], [1, esc(short(clubOf(a)))], [-1, 'Niemand']], sim.coach)}</div>`}
-      ${sim.coach >= 0 ? `<div class="sim-coach-row"><span>Formation</span>${segHtml('sim-form', Object.keys(FORMATIONS).map(f => [f, f]), sim.form)}</div>
-      <div class="sim-coach-row"><span>Taktik</span>${segHtml('sim-tac', TACTICS.map((t, i) => [i, t[0]]), sim.tac)}</div>` : ''}
-      <div class="sim-coach-row"><span>Tempo</span>${segHtml('sim-speed', Object.entries(SPEEDS).map(([k, [t]]) => [k, t]), sim.speed)}</div>
-    </div>
-    <div class="sim-row"><button class="sim-go" data-sim-start>Anpfiff</button>${career ? '<button class="sim-ghost" data-sim-tab="career">Zurück zur Karriere</button>' : '<button class="sim-ghost" data-sim-swap>Heim und Gast tauschen</button>'}</div>
-    <p class="note">Auf dem Spielfeld siehst du beide Teams in Vereinsfarben mit Rückennummern. Als Trainer stellst du während des Spiels Taktik und Formation um und wechselst ein: Offensiv bringt mehr Tore, aber auch mehr Gegentore. Die Startelf ist die aus dem letzten echten Spiel (ESPN).</p>`;
-}
-
-// ---- Spieltag, Saison und Karriere ----
-const sampleScore = (h, a) => data.predict.rates(h, a).map(poissonSample);
-function tableFrom(base, games) {
-  const rows = new Map(base.map(r => [r.id, { ...r }]));
-  for (const { h, a, g } of games) {
-    const x = rows.get(h), y = rows.get(a);
-    if (!x || !y || !g) continue;
-    x.n++; y.n++; x.gf += g[0]; x.ga += g[1]; y.gf += g[1]; y.ga += g[0];
-    if (g[0] > g[1]) x.pts += 3; else if (g[0] < g[1]) y.pts += 3; else { x.pts++; y.pts++; }
-  }
-  return [...rows.values()].sort((p, q) => q.pts - p.pts || (q.gf - q.ga) - (p.gf - p.ga) || q.gf - p.gf);
-}
-const realTable = () => data.table.map(t => ({ id:t.teamInfoId, n:t.matches, pts:t.points, gf:t.goals, ga:t.opponentGoals }));
-const openGames = () => data.matches.filter(m => !isDone(m) && !m.group.knockout).sort((a, b) => a.group.groupOrderID - b.group.groupOrderID || kickoff(a) - kickoff(b));
-function resultsHtml(games, mine) {
-  return `<div class="sim-results">${games.map(({ h, a, g }) => `<div class="sim-res ${[h, a].includes(mine) ? 'fav' : ''}">
-    <span>${crest(clubOf(h))}<b>${esc(short(clubOf(h)))}</b></span><span class="sc">${g[0]}:${g[1]}</span><span>${crest(clubOf(a))}<b>${esc(short(clubOf(a)))}</b></span></div>`).join('')}</div>`;
-}
-function tableHtml(rows, prev, mine) {
-  const zoneEnd = data.league === 'cl' ? [7, 23] : data.league === 'bl2' ? [1, 2, 14, 15] : [3, 5, 14, 15];
-  return `<table class="sim-table"><thead><tr><th>Pl.</th><th>+/−</th><th class="team-cell">Verein</th><th class="col-sp">Sp.</th><th class="col-goals">Tore</th><th>Diff.</th><th>Pkt.</th></tr></thead>
-    <tbody>${rows.map((r, i) => {
-      const t = clubOf(r.id), was = prev?.[r.id], move = was ? was - (i + 1) : 0;
-      return `<tr class="${r.id === mine ? 'fav' : ''} ${zoneEnd.includes(i) ? 'zone-end' : ''}"><td><span class="rank ${zoneOf(i)}">${i + 1}</span></td>
-        <td>${move > 0 ? `<span class="move up">${arrow('up')}${move}</span>` : move < 0 ? `<span class="move down">${arrow('down')}${-move}</span>` : '<span class="move">–</span>'}</td>
-        <td class="team-cell"><span>${crest(t)}<b>${esc(short(t))}</b></span></td><td class="col-sp">${r.n}</td><td class="col-goals">${r.gf}:${r.ga}</td>
-        <td>${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td class="pts">${r.pts}</td></tr>`;
-    }).join('')}</tbody></table>`;
-}
-const placesOf = rows => Object.fromEntries(rows.map((r, i) => [r.id, i + 1]));
-const careerKey = () => `karriere-${data.league}`;
-function careerLoad() {
-  try { const c = JSON.parse(store.get(careerKey()) ?? 'null'); return c?.games?.every(g => data.teams[g.h] && data.teams[g.a]) ? c : null; } catch { return null; }
-}
-const careerSave = c => store.set(careerKey(), c ? JSON.stringify(c) : '');
-const dayLabel = d => { const m = data.matches.find(x => x.group.groupOrderID === d); return m ? dayName(m) : `${d}. Spieltag`; };
-function careerNew(club) {
-  const games = openGames().map(m => ({ d:m.group.groupOrderID, h:m.team1.teamId, a:m.team2.teamId, g:null }));
-  const base = realTable();
-  return { club, base, games, days:[...new Set(games.map(g => g.d))], next:0, last:null, prev:placesOf(tableFrom(base, [])) };
-}
-function careerPlayDay(c, myScore) {
-  const d = c.days[c.next];
-  c.prev = placesOf(tableFrom(c.base, c.games));
-  for (const g of c.games) if (g.d === d) g.g = myScore && [g.h, g.a].includes(c.club) ? myScore : sampleScore(g.h, g.a);
-  c.last = d; c.next++;
-  careerSave(c);
-}
-function renderCareer(body) {
-  const c = careerLoad();
-  if (!c) {
-    const teams = Object.values(data.teams).sort((x, y) => short(x).localeCompare(short(y), 'de'));
-    const pick = sim.careerClub ?? favId() ?? teams[0].teamId;
-    const left = openGames().length;
-    body.innerHTML = `<div class="sim-intro"><h3>Deine Saison</h3><p>Übernimm einen Verein und spiel die restliche Saison zu Ende. Deine Spiele erlebst du auf dem Spielfeld und coachst sie selbst, alle anderen Spiele werden ausgewürfelt. Am Ende steht deine eigene Abschlusstabelle.</p>
-      ${left ? `<label class="sim-pick" style="display:block"><select data-sim-club>${teams.map(t => `<option value="${t.teamId}" ${t.teamId === pick ? 'selected' : ''}>${esc(t.teamName)}</option>`).join('')}</select></label>
-      <div class="sim-row"><button class="sim-go" data-sim-career-start>Karriere starten</button></div><p class="note">${left} Spiele sind noch offen. Dein Stand wird auf diesem Gerät gespeichert.</p>` : '<p class="wait">Es sind keine Spiele mehr offen.</p>'}</div>`;
-    return;
-  }
-  const rows = tableFrom(c.base, c.games), place = rows.findIndex(r => r.id === c.club) + 1, me = rows[place - 1], club = clubOf(c.club);
-  const done = c.next >= c.days.length;
-  let next = '';
-  if (!done) {
-    const d = c.days[c.next], mine = c.games.find(g => g.d === d && [g.h, g.a].includes(c.club));
-    next = mine ? `<div class="sim-next"><p class="sim-kicker">Als Nächstes · ${esc(dayLabel(d))} · ${c.next + 1} von ${c.days.length}</p>
-        <div class="sim-duel"><span>${crest(clubOf(mine.h))}<b>${esc(short(clubOf(mine.h)))}</b></span><i>gegen</i><span>${crest(clubOf(mine.a))}<b>${esc(short(clubOf(mine.a)))}</b></span></div>
-        <div class="sim-row"><button class="sim-go" data-sim-career-play>Spiel coachen</button><button class="sim-ghost" data-sim-career-quick>Schnell simulieren</button></div></div>`
-      : `<div class="sim-next"><p class="sim-kicker">${esc(dayLabel(d))}: ${esc(short(club))} hat spielfrei</p><div class="sim-row"><button class="sim-go" data-sim-career-quick>Spieltag simulieren</button></div></div>`;
-  } else {
-    const n = rows.length, z = data.league;
-    const verdict = place === 1 ? (z === 'bl2' ? '🏆 Zweitliga-Meister und Aufstieg!' : z === 'cl' ? '🏆 Erster der Ligaphase!' : '🏆 Deutscher Meister!')
-      : z === 'bl2' && place <= 2 ? '⬆ Direkter Aufstieg!' : z === 'bl2' && place === 3 ? 'Relegation um den Aufstieg.'
-      : z === 'cl' ? (place <= 8 ? 'Direkt im Achtelfinale.' : place <= 24 ? 'Weiter in die Play-offs.' : 'In der Ligaphase ausgeschieden.')
-      : place >= n - 1 ? '⬇ Abstieg.' : place === n - 2 ? 'Relegation gegen den Abstieg.' : z === 'bl1' && place <= 4 ? '⭐ Champions League erreicht!' : z === 'bl1' && place <= 6 ? 'Europapokal erreicht.' : 'Klassenerhalt geschafft.';
-    next = `<div class="sim-next"><p class="sim-kicker">Saison beendet</p><p class="sim-verdict">${verdict}</p><div class="sim-row"><button class="sim-go" data-sim-career-end>Neue Karriere</button></div></div>`;
-  }
-  const lastGames = c.last != null ? c.games.filter(g => g.d === c.last) : [];
-  body.innerHTML = `<div class="sim-career-head"><span class="hero-crest">${crest(club)}</span><div><b>${esc(club.teamName)}</b><span>Platz <strong>${place}</strong> · ${me.pts} Punkte · ${me.gf}:${me.ga} Tore · ${me.n} Spiele</span></div></div>
-    ${next}
-    ${lastGames.length ? `<h3 class="sim-sub">${esc(dayLabel(c.last))}</h3>${resultsHtml(lastGames, c.club)}` : ''}
-    <h3 class="sim-sub">Deine Tabelle</h3>${tableHtml(rows, c.prev, c.club)}
-    <p class="note">Pfeile: Veränderung zum vorigen Spieltag. ${done ? '' : '<button class="linkish" data-sim-career-end>Karriere beenden</button>'}</p>`;
-}
-
-// ---- Fenster und Reiter ----
-function openSim(tab = 'match') {
-  sim.tab = tab;
-  if (!sim.home || !data.teams[sim.home] || !data.teams[sim.away]) {
-    const next = data.matches.filter(m => !isDone(m) && kickoff(m) > new Date()).sort((a, b) => kickoff(a) - kickoff(b));
-    const fav = favId(), favNext = fav && next.find(m => [m.team1.teamId, m.team2.teamId].includes(fav));
-    const pick = favNext ?? next[0] ?? data.matches[0];
-    sim.home = pick.team1.teamId; sim.away = pick.team2.teamId; sim.run = null; sim.careerMatch = null;
-    sim.coach = fav === sim.away ? 1 : 0;
-  }
-  if (!$('sim').open) $('sim').showModal();
-  renderSim();
-}
-function renderSim() {
-  $('sim-tabs').innerHTML = [['match', 'Spiel'], ['career', 'Karriere'], ['season', 'Saison würfeln']]
-    .map(([k, t]) => `<button role="tab" data-sim-tab="${k}" aria-selected="${sim.tab === k}">${t}</button>`).join('');
+function pkRender() {
   const body = $('sim-body');
-  if (sim.tab === 'match') {
-    const r = sim.run;
-    if (r && r.ids[0] === sim.home && r.ids[1] === sim.away) renderMatch(body); else renderPrematch(body);
+  const g = pk.game;
+  if (!g) {
+    const teams = data.table.map(t => clubOf(t.teamInfoId));
+    const opts = sel => teams.map(t => `<option value="${t.teamId}" ${t.teamId === sel ? 'selected' : ''}>${esc(t.teamName)}</option>`).join('');
+    const s = pkStats();
+    body.innerHTML = `<div class="pk-setup">
+      <div class="sim-pick"><label>Dein Verein<select data-pk-team="home">${opts(pk.home)}</select></label><span class="vs">gegen</span><label>Gegner<select data-pk-team="away">${opts(pk.away)}</select></label></div>
+      <div class="pk-levels" role="group" aria-label="Schwierigkeit">${Object.entries(PK_LEVEL).map(([k, v]) => `<button data-pk-level="${k}" aria-pressed="${pk.level === k}">${v.name}</button>`).join('')}</div>
+      <button class="pk-go" data-pk-start>Zum Punkt ›</button>
+      <ol class="pk-how">
+        <li><b>Schießen:</b> Tippe ins Tor, wohin du zielst. Dann stoppst du den Kraftbalken im grünen Bereich. Zu fest geht er drüber, zu schwach hält der Torwart leichter.</li>
+        <li><b>Halten:</b> Der Schütze läuft an. Tippe links, Mitte oder rechts, bevor er schießt. Sein Blick verrät manchmal die Ecke, aber nicht immer.</li>
+        <li>Fünf Schüsse je Team, danach geht es Paar um Paar weiter.</li>
+      </ol>
+      ${s.duels || s.shots ? `<p class="pk-stats">Deine Bilanz: <b>${s.duels}</b> ${s.duels === 1 ? 'Duell' : 'Duelle'}, <b>${s.wins}</b> gewonnen · Trefferquote <b>${s.shots ? Math.round(100 * s.goals / s.shots) : 0} %</b> · <b>${s.saves}</b> von ${s.faced} gehalten</p>` : ''}
+    </div>`;
     return;
   }
-  if (sim.tab === 'career') { renderCareer(body); return; }
-  const res = sim.season, rest = openGames();
-  if (!res) {
-    body.innerHTML = `<div class="sim-row"><button class="sim-go" data-sim-season>Saison zu Ende spielen</button></div>
-      <p class="note">${rest.length ? `Die ${rest.length} offenen Spiele werden auf einen Schlag ausgespielt. Wer wird Meister, wer steigt ab? Jeder Durchgang ist anders. Die Chancen über viele Durchgänge stehen unter „Prognose“ in der Tabelle.` : 'Es sind keine Spiele mehr offen.'}</p>`;
+  if (g.done) {
+    const [a, b] = [pkGoals(g, 0), pkGoals(g, 1)], me = short(clubOf(g.ids[0])), them = short(clubOf(g.ids[1]));
+    body.innerHTML = `<div class="pk-score" id="pk-score"></div>
+      <div class="pk-end ${g.win === 0 ? 'won' : 'lost'}"><b>${g.win === 0 ? 'Gewonnen!' : 'Verloren.'}</b>
+        <span>${esc(g.win === 0 ? me : them)} gewinnt ${Math.max(a, b)}:${Math.min(a, b)} im Elfmeterschießen.</span></div>
+      <div class="pk-again"><button class="pk-go" data-pk-start>Revanche ›</button><button class="round" data-pk-setup>Andere Teams</button></div>`;
+    pkBoard();
     return;
   }
-  const rows = tableFrom(realTable(), res), first = clubOf(rows[0].id);
-  const down = data.league === 'cl' ? [] : rows.slice(-2).map(r => short(clubOf(r.id)));
-  const fav = favId(), favPlace = fav ? rows.findIndex(r => r.id === fav) + 1 : 0;
-  const best = res.reduce((b, g) => (g.g[0] + g.g[1] > (b ? b.g[0] + b.g[1] : -1) ? g : b), null);
-  body.innerHTML = `<div class="sim-row"><button class="sim-go" data-sim-season>Nochmal</button></div>
-    <p class="sim-note">${data.league === 'cl' ? `🏆 <b>${esc(short(first))}</b> gewinnt die Ligaphase mit ${rows[0].pts} Punkten.` : `🏆 <b>${esc(first.teamName)}</b> wird ${data.league === 'bl2' ? 'Zweitliga-Meister' : 'Deutscher Meister'} mit ${rows[0].pts} Punkten.`}
-      ${down.length ? `<br>⬇ Absteiger: <b>${down.map(esc).join('</b> und <b>')}</b>.` : ''}
-      ${favPlace ? `<br>⭐ ${esc(short(clubOf(fav)))} landet auf Platz <b>${favPlace}</b>.` : ''}
-      ${best ? `<br>🔥 Torreichstes Spiel: ${esc(short(clubOf(best.h)))} ${best.g[0]}:${best.g[1]} ${esc(short(clubOf(best.a)))}.` : ''}</p>
-    ${tableHtml(rows, data.positions, fav)}<p class="note">Pfeile: Veränderung zur echten Tabelle von heute.</p>`;
+  body.innerHTML = `<div class="pk-score" id="pk-score"></div>
+    <div class="pk-stage-wrap"><div class="pk-stage" id="pk-stage"></div><div class="pk-call" id="pk-call" hidden></div></div>
+    <p class="pk-info" id="pk-info" role="status" aria-live="polite"></p>
+    <div class="pk-ctl" id="pk-ctl"></div>`;
+  pkResetScene((g.starter + g.kicks.length) % 2);
+}
+// Tipp ins Bild: zielen oder springen.
+function pkStageClick(e) {
+  const g = pk.game, svg = $('pk-svg');
+  if (!g || !svg) return;
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  if (g.phase === 'aim') pkSetAim(p.x, p.y);
+  else if (g.phase === 'power') pkShoot();
+  else if (g.phase === 'keep') pkDive(p.x < 150 ? -1 : p.x > 250 ? 1 : 0);
+}
+function pkKey(e) {
+  const g = pk.game;
+  if (!g || !$('sim').open) return;
+  if (g.phase === 'aim') {
+    const step = { ArrowLeft:[-14, 0], ArrowRight:[14, 0], ArrowUp:[0, -12], ArrowDown:[0, 12] }[e.key];
+    if (step) {
+      e.preventDefault();
+      g.cursor = { x:clamp(g.cursor.x + step[0], 26, 374), y:clamp(g.cursor.y + step[1], 44, 224) };
+      const c = $('pk-aim'); c.style.display = ''; c.setAttribute('transform', `translate(${g.cursor.x} ${g.cursor.y})`);
+    } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pkSetAim(g.cursor.x, g.cursor.y); }
+  } else if (g.phase === 'power' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); pkShoot(); }
+  else if (g.phase === 'keep') {
+    const d = { ArrowLeft:-1, ArrowDown:0, ArrowUp:0, ArrowRight:1 }[e.key];
+    if (d !== undefined) { e.preventDefault(); pkDive(d); }
+  }
+}
+// Kleine Geräusche: Schuss, Pfosten, Jubel oder Raunen.
+function kickSound() {
+  if (!audio) return;
+  try { const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(50, t + .12);
+    g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .15);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .16); } catch {}
+}
+function clang() {
+  if (!audio) return;
+  try { const t = audio.currentTime;
+    for (const f of [880, 1320]) { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = f;
+      g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .6); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .62); } } catch {}
+}
+function cheer(loud) {
+  if (!audio) return;
+  try {
+    const t = audio.currentTime, len = loud ? 1.6 : 0.9, buf = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+    src.buffer = buf; f.type = 'bandpass'; f.frequency.value = loud ? 900 : 500; f.Q.value = .6;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(loud ? .35 : .15, t + .15); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    src.connect(f).connect(g).connect(audio.destination); src.start(t);
+  } catch {}
 }
 function simClick(d) {
-  const r = sim.run, live = r && !r.done && r.coach >= 0 && sim.tab === 'match' && r.ids[0] === sim.home && r.ids[1] === sim.away;
-  if (d.simTab) { stopSim(); if (r && !r.done) r.paused = true; sim.tab = d.simTab; renderSim(); }
-  else if ('simStart' in d) startSim();
-  else if (d.simSpeed) {
-    sim.speed = d.simSpeed;
-    if (r && !r.done && !r.paused && $('sim-board')) { tickSim(); updateMatchUI(); } else renderSim();
-  }
-  else if ('simPause' in d) { r.paused = !r.paused; updateMatchUI(); if (!r.paused) { tickSim(); startAnim(); } }
-  else if ('simSwap' in d) { [sim.home, sim.away] = [sim.away, sim.home]; if (sim.coach >= 0) sim.coach = 1 - sim.coach; renderSim(); }
-  else if ('simReturn' in d) { [sim.home, sim.away] = [sim.away, sim.home]; if (sim.coach >= 0) sim.coach = 1 - sim.coach; sim.run = null; startSim(); }
-  else if ('simNew' in d) { stopSim(); sim.run = null; sim.careerMatch = null; renderSim(); }
-  else if (d.simCoach) { sim.coach = Number(d.simCoach); renderSim(); }
-  else if (d.simTac) {
-    const t = Number(d.simTac);
-    if (live) { if (r.tac[r.coach] !== t) { r.tac[r.coach] = t; addEvent(r, '', '📋', `Du stellst auf ${TACTICS[t][0]} um.`); } updateMatchUI(); }
-    else { sim.tac = t; renderSim(); }
-  }
-  else if (d.simForm) {
-    if (live) { if (r.form[r.coach] !== d.simForm) { r.form[r.coach] = d.simForm; assignSlots(r, r.coach); addEvent(r, '', '📋', `Du stellst auf ${d.simForm} um.`); } updateMatchUI(); }
-    else { sim.form = d.simForm; renderSim(); }
-  }
-  else if ('simSub' in d) { if (live) { substitute(r, r.coach, true); updateMatchUI(); } }
-  else if ('simSeason' in d) { sim.season = openGames().map(m => ({ h:m.team1.teamId, a:m.team2.teamId, g:sampleScore(m.team1.teamId, m.team2.teamId) })); renderSim(); }
-  else if ('simCareerStart' in d) { const club = Number(document.querySelector('[data-sim-club]')?.value) || favId(); careerSave(careerNew(club)); renderSim(); }
-  else if ('simCareerPlay' in d) {
-    const c = careerLoad(), day = c.days[c.next], g = c.games.find(x => x.d === day && [x.h, x.a].includes(c.club));
-    stopSim();
-    Object.assign(sim, { home:g.h, away:g.a, coach:g.h === c.club ? 0 : 1, run:null, careerMatch:{ day:dayLabel(day) }, tab:'match' });
-    renderSim();
-  }
-  else if ('simCareerQuick' in d) { careerPlayDay(careerLoad(), null); renderSim(); }
-  else if ('simCareerTake' in d) { const c = careerLoad(); if (c && r) careerPlayDay(c, [...r.s]); sim.careerMatch = null; sim.run = null; sim.tab = 'career'; renderSim(); }
-  else if ('simCareerEnd' in d) { if (confirm('Karriere wirklich beenden? Der Spielstand wird gelöscht.')) { careerSave(null); renderSim(); } }
+  if ('pkStart' in d) pkStart();
+  else if ('pkSetup' in d) { pkStop(); pk.game = null; pkRender(); }
+  else if (d.pkLevel) { pk.level = d.pkLevel; pkRender(); }
+  else if ('pkShoot' in d) pkShoot();
+  else if (d.pkDive) pkDive(Number(d.pkDive));
   else return false;
   return true;
 }
+document.addEventListener('pointerdown', e => { if (e.target.closest('#pk-stage')) pkStageClick(e); });
+document.addEventListener('keydown', pkKey);
 
 let scorerKind = 'goals';
 async function renderScorers() {
@@ -2923,8 +2668,8 @@ document.addEventListener('click', e => {
   if (!button) return;
   const d = button.dataset;
   if ('simOpen' in d) { if (data) openSim(); }
-  else if ('simClose' in d) { stopSim(); if (sim.run && !sim.run.done) sim.run.paused = true; $('sim').close(); }
-  else if (Object.keys(d).some(k => k.startsWith('sim')) && simClick(d)) {}
+  else if ('simClose' in d) $('sim').close();
+  else if (Object.keys(d).some(k => k.startsWith('pk')) && simClick(d)) {}
   else if ('notify' in d) { $('notify').showModal(); renderNotify(); }
   else if ('notifyClose' in d) $('notify').close();
   else if (d.tipp) changeTipp(Number(d.tipp), Number(d.i), Number(d.d));
@@ -2951,8 +2696,11 @@ document.addEventListener('click', e => {
   else if ('close' in d) $('sheet').close();
 });
 document.addEventListener('change', e => {
-  if (e.target.matches('[data-sim-team]')) { sim[e.target.dataset.simTeam] = Number(e.target.value); sim.run = null; renderSim(); return; }
-  if (e.target.matches('[data-sim-club]')) { sim.careerClub = Number(e.target.value); return; }
+  if (e.target.matches('[data-pk-team]')) {
+    const k = e.target.dataset.pkTeam, o = k === 'home' ? 'away' : 'home', v = Number(e.target.value);
+    if (pk[o] === v) pk[o] = pk[k];
+    pk[k] = v; pkRender(); return;
+  }
   if (e.target.matches('[data-nt]')) { ntChoice[e.target.dataset.nt] = e.target.checked; store.set('ntChoice', JSON.stringify(ntChoice)); ntLink(); return; }
   if (e.target.matches('[data-compare]')) { current().other = Number(e.target.value); renderSheet(false); }
 });
@@ -2972,7 +2720,7 @@ $('matches').addEventListener('focusout', () => mark(null));
 if (matchMedia('(max-width:1099px)').matches) document.body.dataset.panel = store.get('panel') ?? 'table';
 themeButton();
 $('notify').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
-$('sim').addEventListener('close', () => { stopSim(); if (sim.run && !sim.run.done) sim.run.paused = true; });
+$('sim').addEventListener('close', () => { pkStop(); pk.game = null; });
 $('toast').addEventListener('click', e => { e.currentTarget.hidden = true; });
 setInterval(load, 60000);
 setInterval(() => { if (!document.hidden && needsLive()) liveSync(); }, 30000);
