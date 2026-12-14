@@ -548,6 +548,66 @@
   dialog#notify::backdrop { background:oklch(0.1 0.01 260 / .55); }
   dialog#features { width:min(860px, 96vw); max-height:92dvh; padding:20px 22px 22px; border:2px solid var(--ink); border-radius:6px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
   dialog#features::backdrop { background:oklch(0.1 0.01 260 / .55); }
+  /* Quiz */
+  dialog#quiz { width:min(640px, 96vw); max-height:92dvh; padding:20px 22px 22px; border:2px solid var(--ink); border-radius:8px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
+  dialog#quiz::backdrop { background:oklch(0.1 0.01 260 / .55); }
+  #quiz-title span { color:var(--accent); }
+  #quiz .pk-go { padding:12px 22px; font-size:22px; white-space:nowrap; }
+  .qz-lead { margin:12px 0; font-size:16px; line-height:1.45; }
+  .qz-best { margin:0 0 16px; color:var(--muted); }
+  .qz-best b { color:var(--ink); }
+  .qz-top { display:flex; justify-content:space-between; margin-top:14px; font-size:14px; color:var(--muted); }
+  .qz-top b { color:var(--ink); }
+  .qz-bar { height:6px; margin:6px 0 16px; border-radius:3px; background:var(--soft); overflow:hidden; }
+  .qz-bar i { display:block; height:100%; background:var(--accent); transition:width .35s cubic-bezier(.2, .8, .2, 1); }
+  .qz-q { margin:0 0 14px; font:italic 900 extra-condensed 30px/1.05 var(--f); text-transform:uppercase; }
+  .qz-opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .qz-opts button { display:flex; align-items:center; gap:10px; min-height:54px; padding:10px 12px; border:2px solid var(--ink); border-radius:6px; background:var(--card); font-weight:700; font-size:16px; text-align:left; transition:background-color .15s, border-color .15s, opacity .2s; }
+  .qz-opts button:hover:not(:disabled) { background:var(--soft); }
+  .qz-opts button:disabled { opacity:1; cursor:default; }
+  .qz-opts kbd { display:grid; place-items:center; flex:none; width:24px; height:24px; border-radius:4px; background:var(--soft); color:var(--muted); font:800 12px/1 var(--f); }
+  .qz-opts .crest { width:26px; height:26px; }
+  .qz-opts .right { border-color:var(--win); background:color-mix(in oklch, var(--win) 16%, var(--card)); }
+  .qz-opts .wrong { border-color:var(--loss); background:color-mix(in oklch, var(--loss) 14%, var(--card)); }
+  .qz-opts button.dim { opacity:.5; }
+  .qz-why { min-height:1.5em; margin:14px 0; font-size:15px; }
+  .qz-why .ok { color:var(--win); }
+  .qz-why .no { color:var(--loss); }
+  .qz-end { display:grid; gap:6px; margin:16px 0; padding:22px; border:3px solid var(--ink); border-radius:8px; background:var(--card); text-align:center; }
+  .qz-end.top { background:var(--ink); color:var(--paper); }
+  .qz-end b { font:italic 900 extra-condensed 56px/1 var(--f); text-transform:uppercase; }
+  .qz-recap { display:grid; gap:8px; margin:0 0 18px; padding:0; list-style:none; font-size:14px; }
+  .qz-recap li { display:flex; gap:10px; align-items:baseline; }
+  .qz-recap small { display:block; color:var(--muted); }
+  .qz-dot { flex:none; width:10px; height:10px; border-radius:50%; background:var(--loss); }
+  .qz-recap .ok .qz-dot { background:var(--win); }
+  @media (max-width:560px) {
+    dialog#quiz { padding:16px 14px 18px; }
+    .qz-opts { grid-template-columns:1fr; }
+    .qz-q { font-size:26px; }
+    .qz-opts kbd { display:none; }
+  }
+  /* Saison in Zahlen, Rückblick */
+  .season { margin-top:18px; padding-top:14px; border-top:2px solid var(--ink); }
+  .season h3 { margin:0 0 6px; font:italic 900 extra-condensed 28px/1 var(--f); text-transform:uppercase; }
+  .stats { margin:0; padding:0; list-style:none; }
+  .stats li { display:grid; grid-template-columns:minmax(0, 10em) minmax(0, 1fr) auto; align-items:center; gap:2px 12px; padding:7px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .stats li:last-child { border-bottom:0; }
+  .st-l { color:var(--muted); font-size:13px; }
+  .st-who { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; min-width:0; }
+  .st-club, .st-game { display:inline-flex; align-items:center; gap:6px; font-weight:700; text-align:left; }
+  .st-club .crest { width:22px; height:22px; }
+  .st-club:hover span, .st-game:hover { text-decoration:underline; text-underline-offset:3px; }
+  .st-game b { padding:0 2px; font:italic 900 16px/1 var(--f); }
+  .st-and, .st-many { color:var(--muted); font-size:13px; }
+  .st-v { font:italic 900 18px/1 var(--f); white-space:nowrap; text-align:right; }
+  .recap { margin:12px 0 6px; padding:10px 14px 8px; border:1.5px solid var(--line); border-radius:6px; background:var(--soft); }
+  .recap h4 { margin:0 0 2px; font:italic 900 extra-condensed 22px/1 var(--f); text-transform:uppercase; }
+  .recap .stats li { border-color:color-mix(in oklch, var(--ink) 12%, transparent); }
+  @media (max-width:560px) {
+    .stats li { grid-template-columns:minmax(0, 1fr) auto; }
+    .st-l { grid-column:1 / -1; }
+  }
   #feat-title span { color:var(--accent); }
   .feat-lead { margin:10px 0 16px; font-size:16px; line-height:1.45; }
   .feat-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:12px; }
@@ -558,7 +618,7 @@
   .feat button { align-self:flex-start; margin-top:auto; padding:8px 12px; border:2px solid var(--ink); border-radius:4px; background:var(--ink); color:var(--paper); font-weight:800; font-size:14px; }
   .feat button + button { margin-top:0; background:var(--card); color:var(--ink); }
   .feat button:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
-  .promos { display:grid; grid-template-columns:minmax(0, 1.75fr) minmax(0, 1fr); gap:16px; margin:0 0 30px; }
+  .promos { display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); gap:12px 16px; margin:0 0 30px; }
   .feat-open { display:grid; grid-template-columns:auto minmax(0, 1fr) auto; grid-template-areas:"i t go" "i s go"; align-items:center; column-gap:14px; row-gap:4px; width:100%; padding:14px 18px; border:2px solid var(--ink); border-radius:8px; background:var(--card); color:var(--ink); text-align:left; transition:background-color .15s; }
   .feat-open:hover { background:var(--soft); }
   .feat-open .ico { grid-area:i; width:30px; height:30px; color:var(--ink); }
@@ -637,10 +697,12 @@
   /* Elfmeter-Duell */
   .sim-open { display:grid; grid-template-columns:minmax(0, 1fr) auto; grid-template-areas:"t go" "s go"; align-items:center; column-gap:16px; row-gap:6px; width:100%; padding:16px 20px; border:2px solid var(--ink); border-radius:8px; background:var(--ink); color:var(--paper); text-align:left; box-shadow:5px 5px 0 var(--accent); transition:transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s cubic-bezier(.2, .8, .2, 1); }
   .sim-open:hover { transform:translate(-2px, -2px); box-shadow:7px 7px 0 var(--accent); }
-  .sim-open b { grid-area:t; font:italic 900 extra-condensed 36px/.95 var(--f); text-transform:uppercase; }
+  .sim-open b { grid-area:t; font:italic 900 extra-condensed 46px/.95 var(--f); text-transform:uppercase; }
+  .promos .sim-open { grid-row:span 2; }
   .sim-open span:not(.go) { grid-area:s; font-size:15px; opacity:.85; }
   .sim-open .go { grid-area:go; padding:8px 16px; border-radius:4px; background:var(--accent); color:#fff; font:italic 900 22px/1 var(--f); white-space:nowrap; }
   @media (max-width:560px) {
+    .promos .sim-open { grid-row:auto; }
     .sim-open { grid-template-areas:"t go" "s s"; column-gap:10px; padding:14px 16px; }
     .sim-open b { font-size:28px; }
     .sim-open span:not(.go) { font-size:14px; }
@@ -864,6 +926,7 @@
   <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10.6 18.3h2.8"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
   <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3.8h9v5.4a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.8H4.3v1.4a3.2 3.2 0 0 0 3.4 3.2M16.5 5.8h3.2v1.4a3.2 3.2 0 0 1-3.4 3.2M12 13.7v3.4M8.3 20.5h7.4M9.6 17.1h4.8v3.4H9.6z"/></symbol>
+  <symbol id="i-quiz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.6A2.6 2.6 0 0 1 6.6 3h10.8A2.6 2.6 0 0 1 20 5.6v7.8a2.6 2.6 0 0 1-2.6 2.6H11l-4.5 4v-4h0A2.6 2.6 0 0 1 4 13.4z"/><path d="M9.7 7.7a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.2"/><path d="M12 13.6h.01" stroke-width="2.6"/></symbol>
   <symbol id="cross" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 <div class="board">
@@ -909,10 +972,11 @@
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-table"/></svg></i>Tabelle</h3><ul>
       <li>Gesamt, nur Heim- oder nur Auswärtsspiele, Form der letzten fünf Spiele</li>
       <li>Pfeile zeigen, wer seit dem letzten Spieltag gestiegen oder gefallen ist</li>
+      <li><b>Saison in Zahlen</b> unter der Tabelle: meiste Tore, beste Abwehr, höchster Sieg</li>
       <li><b>Torjäger</b>-Liste und <b>Prognose</b>: die Saison tausendfach durchgespielt, Chancen auf Meister, Europa und Abstieg</li></ul>
       <button data-feat-go="table">Zur Tabelle ›</button> <button data-feat-go="outlook">Prognose ansehen ›</button></section>
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-ball"/></svg></i>Spiele</h3><ul>
-      <li>Alle Spieltage zum Durchblättern, Siegchance für jedes offene Spiel</li>
+      <li>Alle Spieltage zum Durchblättern, Siegchance für jedes offene Spiel, <b>Rückblick</b> auf jeden fertigen Spieltag</li>
       <li>Spiel antippen: Aufstellungen auf dem Feld, Wechsel, Tore, Karten, live</li>
       <li>Vor dem Anpfiff ein <b>Vorbericht</b>: Platz, Form, Tore, erwartete Tore, direkter Vergleich</li></ul>
       <button data-feat-go="games">Zu den Spielen ›</button></section>
@@ -931,6 +995,11 @@
       <li>Echte Vereine, echte Schützen aus dem Kader, drei Schwierigkeitsstufen</li>
       <li><b>Pokal</b> über drei Runden, deine Bilanz bleibt auf dem Gerät</li></ul>
       <button data-feat-go="elfer">Elfmeter starten ›</button></section>
+    <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-quiz"/></svg></i>Fußball-Quiz</h3><ul>
+      <li>10 Fragen aus der laufenden Saison: Tabelle, Ergebnisse, Torjäger</li>
+      <li>Jede Runde andere Fragen, für 1. Liga, 2. Liga und Champions League</li>
+      <li>Dein Bestwert bleibt auf dem Gerät</li></ul>
+      <button data-feat-go="quiz">Quiz starten ›</button></section>
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-bell"/></svg></i>Mitteilungen per Telegram</h3><ul>
       <li>Freitag: wer am Wochenende spielt · Montag: Ergebnisse · Dienstag: Champions League</li>
       <li>Tore deines Vereins sofort aufs Handy, auch wenn die Seite zu ist</li>
@@ -944,6 +1013,10 @@
       <button data-feat-go="install">Als App installieren ›</button> <button data-feat-go="theme">Design wechseln ›</button></section>
   </div>
 </dialog>
+<dialog id="quiz" aria-labelledby="quiz-title">
+  <div class="nt-head"><h2 id="quiz-title">Fußball-<span>Quiz</span></h2><button class="round" data-quiz-close aria-label="Schließen">×</button></div>
+  <div id="quiz-body"></div>
+</dialog>
 <button class="to-top" id="to-top" data-to-top hidden aria-label="Nach oben">↑</button>
 <div class="offline" id="offline" role="status" hidden>Offline · du siehst den zuletzt geladenen Stand</div>
 <div class="toast" id="toast" role="status" aria-live="assertive" hidden></div>
@@ -952,6 +1025,7 @@
   <section class="mine" id="mine" aria-label="Mein Verein" hidden></section>
   <div class="promos">
   <button class="sim-open" data-sim-open><b>Elfmeter-Duell</b><span>Du schießt und hältst selbst, mit echten Vereinen und Schützen</span><span class="go">Los ›</span></button>
+  <button class="feat-open" data-quiz-open><svg class="ico" aria-hidden="true"><use href="#i-quiz"/></svg><b>Fußball-Quiz</b><span>10 Fragen aus der echten Saison</span><span class="go" aria-hidden="true">›</span></button>
   <button class="feat-open" data-feat-open><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><b>Was die Seite alles kann</b><span>Alle Funktionen auf einen Blick</span><span class="go" aria-hidden="true">›</span></button>
   </div>
   <div class="seg panel-switch" role="group" aria-label="Bereich">
@@ -973,6 +1047,7 @@
       <p class="hint">Scrollt für sich. Verein antippen für Bilanz, Spiele, Vergleich und Aufstellung.</p>
       <div id="table"></div>
       <div class="legend" id="legend"></div>
+      <section class="season" id="season" aria-labelledby="season-title" hidden></section>
     </section>
     <section class="panel" id="spiele" aria-labelledby="games-title">
       <div class="panel-head"><h2 id="games-title">Spiele</h2></div>
@@ -1216,6 +1291,7 @@ function renderMatches() {
     </nav>
     <div class="day-title"><div><h3>${dayName(games[0])}</h3><p>${range} · ${state}${dayPts.length ? ` · deine Tipps: <b>${dayPts.reduce((a, b) => a + b, 0)} Punkte</b>` : ''}</p></div>
       ${day !== now ? `<button class="to-now" data-day="${now}">Zum aktuellen Spieltag</button>` : ''}</div>
+    ${recap(day, games)}
     ${[...byDate].map(([date, list]) => `<h4 class="date-head">${date}</h4>` + list.map(gameCard).join('')).join('')}
     ${games.some(m => !m.matchIsFinished) ? '<p class="note">Die Prozente sind eine eigene Schätzung aus den Toren dieser und der letzten Saison, keine Wettquoten.</p>' : ''}`;
   centerStrip();
@@ -1276,6 +1352,7 @@ function showTippTable() {
   $('tabelle').scrollIntoView({ behavior:'smooth', block:'start' });
 }
 function renderTable() {
+  $('season').hidden = true;
   if (tableMode === 'scorers') { renderScorers(); return; }
   if (tableMode === 'outlook') { renderOutlook(); return; }
   const legend = data.league === 'cl'
@@ -1315,6 +1392,227 @@ function renderTable() {
   $('legend').innerHTML = all
     ? legend.map(([c, text]) => `<span><i class="rank ${c}"></i>${text}</span>`).join('') + `<span>${wish ? 'Pfeile: Unterschied zur echten Tabelle' : `Pfeile: seit dem ${last - 1}. Spieltag`}</span>`
     : `<span>Nur ${tableMode === 'home' ? 'Heimspiele' : 'Auswärtsspiele'}, aus den Ergebnissen berechnet.</span>`;
+  if (tableMode === 'all') renderSeason();
+}
+
+/* ---------- Saison in Zahlen und Rückblick auf den Spieltag ---------- */
+const sumOf = m => { const r = endResult(m); return r.pointsTeam1 + r.pointsTeam2; };
+const diffOf = m => { const r = endResult(m); return Math.abs(r.pointsTeam1 - r.pointsTeam2); };
+// Bestwert und alle, die ihn teilen.
+function topOf(rows, key, best = Math.max) { const value = best(...rows.map(r => r[key])); return { value, list:rows.filter(r => r[key] === value) }; }
+const statRow = (label, who, value) => `<li><span class="st-l">${label}</span><span class="st-who">${who}</span><b class="st-v">${value}</b></li>`;
+const clubLink = id => { const t = data.teams[id]; return t ? `<button class="st-club" data-club="${id}">${crest(t)}<span>${esc(short(t))}</span></button>` : ''; };
+const gameLink = m => { const r = endResult(m); return `<button class="st-game" data-match="${m.matchID}">${esc(short(m.team1))} <b>${r.pointsTeam1}:${r.pointsTeam2}</b> ${esc(short(m.team2))}</button>`; };
+const whoList = list => list.length === 1 ? clubLink(list[0].id) : list.length === 2 ? `${clubLink(list[0].id)}<span class="st-and">und</span>${clubLink(list[1].id)}` : `<span class="st-many">${list.length} Vereine gleichauf</span>`;
+const num = (v, d = 1) => v.toFixed(d).replace('.', ',');
+function renderSeason() {
+  const box = $('season'), done = data.matches.filter(isDone);
+  if (done.length < 9 || !data.table.length) return;
+  const rows = data.table.map(t => ({ id:t.teamInfoId, gf:t.goals, ga:t.opponentGoals, s:t.won }));
+  const goals = topOf(rows, 'gf'), defence = topOf(rows, 'ga', Math.min), wins = topOf(rows, 's');
+  const home = topOf(splitTable('home'), 'pts'), away = topOf(splitTable('away'), 'pts');
+  const big = [...done].sort((a, b) => diffOf(b) - diffOf(a) || sumOf(b) - sumOf(a) || kickoff(a) - kickoff(b))[0];
+  const wild = [...done].sort((a, b) => sumOf(b) - sumOf(a) || kickoff(a) - kickoff(b))[0];
+  // Laufende Serie ohne Niederlage
+  const runs = data.table.map(t => { const f = formOf(t.teamInfoId, Infinity); let n = 0; for (let i = f.length - 1; i >= 0 && f[i].letter !== 'N'; i--) n++; return { id:t.teamInfoId, n }; });
+  const run = topOf(runs, 'n'), total = done.reduce((a, m) => a + sumOf(m), 0);
+  box.innerHTML = `<h3 id="season-title">Saison in Zahlen</h3><ul class="stats">
+    ${statRow('Meiste Tore', whoList(goals.list), `${goals.value} Tore`)}
+    ${statRow('Beste Abwehr', whoList(defence.list), `${defence.value} Gegentore`)}
+    ${statRow('Meiste Siege', whoList(wins.list), `${wins.value} Siege`)}
+    ${statRow('Bestes Heimteam', whoList(home.list), `${home.value} Punkte`)}
+    ${statRow('Bestes Auswärtsteam', whoList(away.list), `${away.value} Punkte`)}
+    ${run.value >= 3 ? statRow('Ungeschlagen in Folge', whoList(run.list), `${run.value} Spiele`) : ''}
+    ${statRow('Höchster Sieg', gameLink(big), esc(dayName(big)))}
+    ${statRow('Torreichstes Spiel', gameLink(wild), `${sumOf(wild)} Tore`)}
+    ${statRow('Tore pro Spiel', `<span class="st-many">${total} Tore in ${done.length} Spielen</span>`, num(total / done.length, 2))}
+  </ul>`;
+  box.hidden = false;
+}
+// Kurzer Rückblick, sobald alle Spiele eines Spieltags vorbei sind.
+function recap(n, games) {
+  if (games.length < 2 || !games.every(isDone)) return '';
+  const goals = games.reduce((a, m) => a + sumOf(m), 0);
+  const top = [...games].sort((a, b) => sumOf(b) - sumOf(a) || diffOf(a) - diffOf(b))[0];
+  const big = [...games].sort((a, b) => diffOf(b) - diffOf(a) || sumOf(b) - sumOf(a))[0];
+  let move = '';
+  if (!games[0].group.knockout && n > 1) {
+    const now = standings(data.matches, data.teams, n), before = standings(data.matches, data.teams, n - 1);
+    const delta = [...now].map(([id, p]) => ({ id, d:(before.get(id) ?? p) - p }));
+    const up = topOf(delta, 'd'), down = topOf(delta, 'd', Math.min);
+    if (up.value > 0) move += statRow('Gewinner', whoList(up.list), `+${up.value} ${up.value === 1 ? 'Platz' : 'Plätze'}`);
+    if (down.value < 0) move += statRow('Verlierer', whoList(down.list), `−${-down.value} ${down.value === -1 ? 'Platz' : 'Plätze'}`);
+  }
+  return `<section class="recap" aria-label="Rückblick auf den Spieltag"><h4>Rückblick</h4><ul class="stats">
+    ${statRow('Tore', `<span class="st-many">${num(goals / games.length)} pro Spiel</span>`, goals)}
+    ${statRow('Torreichstes Spiel', gameLink(top), `${sumOf(top)} Tore`)}
+    ${big !== top && diffOf(big) >= 2 ? statRow('Höchster Sieg', gameLink(big), `${diffOf(big)} Tore Abstand`) : ''}
+    ${move}</ul></section>`;
+}
+
+/* ---------- Fußball-Quiz ---------- */
+// Zehn Fragen aus den echten Daten des gewählten Wettbewerbs. Bestwert pro Wettbewerb auf dem Gerät.
+const quiz = { qs:[], i:0, score:0, picked:null, answers:[], scorers:null, league:null, best:false };
+const qRnd = n => Math.floor(Math.random() * n);
+const qPick = a => a[qRnd(a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = qRnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const tOpt = id => ({ t:short(data.teams[id]), team:data.teams[id] });
+const nOpts = n => [-3, -2, -1, 1, 2, 3, 4].map(d => n + d).filter(v => v >= 0).map(v => ({ t:String(v) }));
+function qMake(type, q, right, wrong, why, keep = false) {
+  const seen = new Set([right.t]), opts = [right];
+  for (const w of keep ? wrong : shuffle([...wrong])) { if (opts.length === 4) break; if (w && !seen.has(w.t)) { seen.add(w.t); opts.push(w); } }
+  if (opts.length < 3) return null;
+  if (!keep) shuffle(opts);
+  return { type, q, opts, a:opts.indexOf(right), why };
+}
+const quizStats = () => { try { return JSON.parse(store.get('quiz') ?? '{}'); } catch { return {}; } };
+const QUIZ = {
+  place() {
+    const T = data.table, i = qRnd(T.length), t = T[i];
+    return qMake('place', `Wer steht gerade auf Platz ${i + 1}?`, tOpt(t.teamInfoId), T.filter((_, k) => k !== i && Math.abs(k - i) <= 4).map(r => tOpt(r.teamInfoId)), `${t.teamName} hat ${t.points} Punkte aus ${t.matches} Spielen.`);
+  },
+  points() {
+    const t = qPick(data.table);
+    return qMake('points', `Wie viele Punkte hat ${t.teamName}?`, { t:String(t.points) }, nOpts(t.points), `${short(t)} steht damit auf Platz ${data.positions[t.teamInfoId]}.`);
+  },
+  goals() {
+    const rows = data.table.map(t => ({ id:t.teamInfoId, v:t.goals })), top = topOf(rows, 'v');
+    if (top.list.length > 1) return null;
+    const rest = [...rows].sort((a, b) => b.v - a.v).slice(1, 8);
+    return qMake('goals', 'Welcher Verein hat bisher die meisten Tore geschossen?', tOpt(top.list[0].id), rest.map(r => tOpt(r.id)), `${short(data.teams[top.list[0].id])} hat ${top.value} Tore erzielt.`);
+  },
+  defence() {
+    const rows = data.table.map(t => ({ id:t.teamInfoId, v:t.opponentGoals })), top = topOf(rows, 'v', Math.min);
+    if (top.list.length > 1) return null;
+    const rest = [...rows].sort((a, b) => a.v - b.v).slice(1, 8);
+    return qMake('defence', 'Welcher Verein hat die wenigsten Gegentore?', tOpt(top.list[0].id), rest.map(r => tOpt(r.id)), `Nur ${top.value} Gegentore für ${short(data.teams[top.list[0].id])}.`);
+  },
+  last() {
+    const T = data.table, t = T.at(-1);
+    return qMake('last', `Wer ist gerade Letzter der ${LEAGUE_NAME[data.league]}?`, tOpt(t.teamInfoId), T.slice(-7, -1).map(r => tOpt(r.teamInfoId)), `${t.teamName} hat ${t.points} Punkte.`);
+  },
+  wins() {
+    const t = qPick(data.table);
+    return qMake('wins', `Wie viele Spiele hat ${t.teamName} gewonnen?`, { t:String(t.won) }, nOpts(t.won), `Bilanz von ${short(t)}: ${t.won} Siege, ${t.draw} Remis, ${t.lost} Niederlagen.`);
+  },
+  result() {
+    const done = data.matches.filter(isDone), lastDay = Math.max(...done.map(m => m.group.groupOrderID));
+    const m = qPick(done.filter(m => m.group.groupOrderID >= lastDay - 4));
+    if (!m) return null;
+    const r = endResult(m), a = r.pointsTeam1, b = r.pointsTeam2, sc = (x, y) => ({ t:`${x}:${y}` });
+    return qMake('result', `Wie endete ${m.team1.teamName} gegen ${m.team2.teamName} (${dayName(m)})?`, sc(a, b),
+      [sc(b, a), sc(a + 1, b), sc(a, b + 1), a > 0 ? sc(a - 1, b) : null, b > 0 ? sc(a, b - 1) : null, sc(a + 1, b + 1)], `${short(m.team1)} ${a}:${b} ${short(m.team2)}.`);
+  },
+  winner() {
+    const done = data.matches.filter(isDone), lastDay = Math.max(...done.map(m => m.group.groupOrderID));
+    const m = qPick(done.filter(m => m.group.groupOrderID >= lastDay - 2));
+    if (!m) return null;
+    const r = endResult(m), h = tOpt(m.team1.teamId), x = { t:'Unentschieden' }, a = tOpt(m.team2.teamId);
+    const right = r.pointsTeam1 > r.pointsTeam2 ? h : r.pointsTeam1 < r.pointsTeam2 ? a : x;
+    const q = qMake('winner', `${dayName(m)}: Wer hat ${short(m.team1)} gegen ${short(m.team2)} gewonnen?`, right, [h, x, a].filter(o => o !== right), `Es endete ${r.pointsTeam1}:${r.pointsTeam2}.`, true);
+    if (q) { q.opts = [h, x, a]; q.a = q.opts.indexOf(right); }
+    return q;
+  },
+  next() {
+    const t = qPick(data.table), m = teamGames(t.teamInfoId).find(g => !isDone(g) && kickoff(g) > new Date());
+    if (!m) return null;
+    const opp = m.team1.teamId === t.teamInfoId ? m.team2 : m.team1;
+    const others = data.table.map(r => r.teamInfoId).filter(id => id !== t.teamInfoId && id !== opp.teamId);
+    return qMake('next', `Gegen wen spielt ${t.teamName} als Nächstes?`, tOpt(opp.teamId), shuffle(others).slice(0, 6).map(tOpt), `${dateShort(kickoff(m))}: ${short(m.team1)} gegen ${short(m.team2)}.`);
+  },
+  scorer() {
+    const L = quiz.scorers;
+    if (!L || L.length < 4 || L[0].value === L[1].value) return null;
+    const opt = l => ({ t:l.athlete.displayName });
+    return qMake('scorer', `Wer führt die Torjägerliste der ${LEAGUE_NAME[data.league]} an?`, opt(L[0]), L.slice(1, 7).map(opt), `${L[0].athlete.displayName} hat ${L[0].value} Tore.`);
+  },
+  home() {
+    const list = splitTable('home'), top = topOf(list, 'pts');
+    if (top.list.length > 1) return null;
+    return qMake('home', 'Welcher Verein hat zu Hause die meisten Punkte geholt?', tOpt(top.list[0].id), list.slice(1, 8).map(r => tOpt(r.id)), `${top.value} Punkte aus ${top.list[0].n} Heimspielen.`);
+  },
+  daygoals() {
+    const done = data.matches.filter(isDone), lastDay = Math.max(...done.map(m => m.group.groupOrderID));
+    const games = data.matches.filter(m => m.group.groupOrderID === lastDay);
+    if (!games.every(isDone)) return null;
+    const total = games.reduce((a, m) => a + sumOf(m), 0);
+    return qMake('daygoals', `Wie viele Tore fielen am ${dayName(games[0])} insgesamt?`, { t:String(total) }, nOpts(total).concat([{ t:String(total + 5) }, { t:String(Math.max(0, total - 5)) }]), `${total} Tore in ${games.length} Spielen.`);
+  }
+};
+function quizBuild() {
+  const out = [], seen = new Set(), count = {};
+  const kinds = Object.keys(QUIZ);
+  for (let tries = 0; tries < 300 && out.length < 10; tries++) {
+    const k = qPick(kinds);
+    if ((count[k] ?? 0) >= (['place', 'points', 'wins', 'result', 'next', 'winner'].includes(k) ? 2 : 1)) continue;
+    let q = null;
+    try { q = QUIZ[k](); } catch { q = null; }
+    if (!q || seen.has(q.q)) continue;
+    seen.add(q.q); count[k] = (count[k] ?? 0) + 1; out.push(q);
+  }
+  return out;
+}
+function openQuiz() {
+  if (!data) return;
+  quiz.qs = []; quiz.picked = null;
+  $('quiz').showModal();
+  quizRender();
+}
+async function quizStart() {
+  $('quiz-body').innerHTML = '<p class="wait">Die Fragen werden gestellt …</p>';
+  const league = data.league;
+  quiz.scorers = await Promise.race([
+    espn(`${ESPN_LEAGUE[league]}/statistics`, 600e3).then(s => s.stats?.find(x => x.name === 'goalsLeaders')?.leaders ?? null).catch(() => null),
+    new Promise(r => setTimeout(() => r(null), 3000))]);
+  if (!$('quiz').open || data.league !== league) return;
+  Object.assign(quiz, { qs:quizBuild(), i:0, score:0, picked:null, answers:[], league, best:false });
+  if (quiz.qs.length < 5) { quiz.qs = []; $('quiz-body').innerHTML = '<p class="wait">Für ein Quiz ist die Saison noch zu jung. Nach ein paar Spieltagen geht es los.</p>'; return; }
+  quizRender();
+}
+function quizPick(k) {
+  const q = quiz.qs[quiz.i];
+  if (!q || quiz.picked != null) return;
+  quiz.picked = k;
+  const ok = k === q.a;
+  quiz.score += ok; quiz.answers.push(ok);
+  quizRender();
+}
+function quizNext() {
+  if (quiz.picked == null) return;
+  quiz.i++; quiz.picked = null;
+  if (quiz.i >= quiz.qs.length) {
+    const s = quizStats(), cur = s[quiz.league] ?? { best:0, played:0 };
+    quiz.best = quiz.score > cur.best;
+    s[quiz.league] = { best:Math.max(cur.best, quiz.score), played:cur.played + 1 };
+    store.set('quiz', JSON.stringify(s));
+  }
+  quizRender();
+}
+function quizRender() {
+  const body = $('quiz-body'), mine = quizStats()[data.league];
+  if (!quiz.qs.length) {
+    body.innerHTML = `<p class="qz-lead">Zehn Fragen zur laufenden Saison der <b>${LEAGUE_NAME[data.league]}</b>, alle aus den echten Daten: Tabelle, Ergebnisse und Torjäger. Jede Runde stellt andere Fragen.</p>
+      ${mine ? `<p class="qz-best">Dein Bestwert: <b>${mine.best} von 10</b> · ${mine.played} ${mine.played === 1 ? 'Runde' : 'Runden'} gespielt</p>` : ''}
+      <div class="pk-again"><button class="pk-go" data-quiz-start>Los geht’s ›</button></div>`;
+    return;
+  }
+  if (quiz.i >= quiz.qs.length) {
+    const n = quiz.score, total = quiz.qs.length;
+    const verdict = n === total ? 'Fußball-Experte!' : n >= total * 0.8 ? 'Stark!' : n >= total * 0.5 ? 'Solide.' : 'Da geht noch was.';
+    body.innerHTML = `<div class="qz-end ${n >= total * 0.8 ? 'top' : ''}"><b>${n} von ${total}</b><span>${verdict}${quiz.best ? ' Neuer Bestwert!' : ''}</span></div>
+      <ol class="qz-recap">${quiz.qs.map((q, k) => `<li class="${quiz.answers[k] ? 'ok' : 'no'}"><i class="qz-dot" aria-hidden="true"></i><span>${esc(q.q)} <small>${quiz.answers[k] ? 'richtig' : `richtig wäre: ${esc(q.opts[q.a].t)}`}</small></span></li>`).join('')}</ol>
+      <div class="pk-again"><button class="pk-go" data-quiz-start>Neue Runde ›</button></div>`;
+    body.querySelector('[data-quiz-start]').focus();
+    return;
+  }
+  const q = quiz.qs[quiz.i], done = quiz.picked != null;
+  body.innerHTML = `<div class="qz-top"><span>Frage <b>${quiz.i + 1}</b> von ${quiz.qs.length}</span><span><b>${quiz.score}</b> richtig</span></div>
+    <div class="qz-bar" aria-hidden="true"><i style="width:${(quiz.i + (done ? 1 : 0)) / quiz.qs.length * 100}%"></i></div>
+    <h3 class="qz-q" id="qz-q">${esc(q.q)}</h3>
+    <div class="qz-opts" role="group" aria-labelledby="qz-q">${q.opts.map((o, k) => `<button data-quiz-pick="${k}" class="${done ? (k === q.a ? 'right' : k === quiz.picked ? 'wrong' : 'dim') : ''}" ${done ? 'disabled' : ''}><kbd aria-hidden="true">${k + 1}</kbd>${o.team ? crest(o.team) : ''}<span>${esc(o.t)}</span></button>`).join('')}</div>
+    <p class="qz-why" role="status">${done ? `${quiz.picked === q.a ? '<b class="ok">Richtig!</b>' : '<b class="no">Leider falsch.</b>'} ${esc(q.why)}` : ''}</p>
+    ${done ? `<div class="pk-again"><button class="pk-go" data-quiz-next>${quiz.i + 1 < quiz.qs.length ? 'Nächste Frage ›' : 'Zum Ergebnis ›'}</button></div>` : ''}`;
+  (done ? body.querySelector('[data-quiz-next]') : body.querySelector('[data-quiz-pick]'))?.focus();
 }
 
 </script>
@@ -2877,6 +3175,11 @@ document.addEventListener('click', e => {
   else if (Object.keys(d).some(k => k.startsWith('pk')) && simClick(d)) {}
   else if ('notify' in d) { $('notify').showModal(); renderNotify(); }
   else if ('featOpen' in d) $('features').showModal();
+  else if ('quizOpen' in d) openQuiz();
+  else if ('quizClose' in d) $('quiz').close();
+  else if ('quizStart' in d) quizStart();
+  else if ('quizPick' in d) quizPick(Number(d.quizPick));
+  else if ('quizNext' in d) quizNext();
   else if ('featClose' in d) $('features').close();
   else if (d.featGo) featGo(d.featGo);
   else if ('notifyClose' in d) $('notify').close();
@@ -2946,6 +3249,7 @@ function featGo(k) {
   else if (k === 'tipps') show('games', '.tipp-sum');
   else if (k === 'club') openSheet({ type:'club', id:favId() && data.teams[favId()] ? favId() : data.table[0].teamInfoId });
   else if (k === 'elfer') openSim();
+  else if (k === 'quiz') openQuiz();
   else if (k === 'notify') { $('notify').showModal(); renderNotify(); }
   else if (k === 'theme') toggleTheme();
   else if (k === 'install') {
@@ -2955,6 +3259,9 @@ function featGo(k) {
 }
 // „Nach oben“ erst zeigen, wenn man weit gescrollt hat.
 addEventListener('scroll', () => { const off = scrollY < 1400; if ($('to-top').hidden !== off) $('to-top').hidden = off; }, { passive:true });
+$('quiz').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
+// Antworten auch mit den Tasten 1 bis 4.
+$('quiz').addEventListener('keydown', e => { if (/^[1-4]$/.test(e.key) && quiz.qs.length && quiz.picked == null && quiz.i < quiz.qs.length) { const k = Number(e.key) - 1; if (k < quiz.qs[quiz.i].opts.length) { e.preventDefault(); quizPick(k); } } });
 $('features').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('notify').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('sim').addEventListener('close', () => { pkStop(); pk.game = null; });
