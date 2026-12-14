@@ -161,6 +161,16 @@
   .bar i:nth-child(1) { background:var(--ink); }
   .bar i:nth-child(2) { background:var(--line); }
   .bar i:nth-child(3) { background:var(--accent); }
+  .pre-table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+  .pre-table thead th { padding:0 0 8px; font:italic 900 15px/1.1 var(--f); text-transform:uppercase; }
+  .pre-table thead th:first-child, .pre-table td:first-child { text-align:left; }
+  .pre-table thead th:last-child, .pre-table td:last-child { text-align:right; }
+  .pre-table tbody th { padding:8px 6px; color:var(--muted); font-weight:600; font-size:13px; text-align:center; }
+  .pre-table tbody th small { display:block; font-size:11px; font-weight:500; opacity:.8; }
+  .pre-table td { padding:8px 0; font-weight:800; white-space:nowrap; }
+  .pre-table tbody tr + tr > * { border-top:1px solid var(--line); }
+  .pre-table td b { font:italic 900 20px/1 var(--f); }
+  .pre-table .form i { width:18px; height:18px; font-size:11px; }
   .chance p { display:flex; justify-content:space-between; gap:8px; margin:6px 0 0; font-size:13px; color:var(--muted); }
   .chance p b { font:italic 900 17px/1 var(--f); color:var(--ink); }
   .chance p span { display:flex; flex-direction:column; gap:3px; }
@@ -487,7 +497,8 @@
   .tipp-label { font:800 11px/1 var(--f); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
   .tipp-pick { display:inline-flex; align-items:center; border:2px solid var(--ink); border-radius:4px; overflow:hidden; background:var(--card); }
   .tipp-pick b { min-width:30px; text-align:center; font:italic 900 20px/1 var(--f); }
-  .tipp-step { width:34px; height:32px; background:var(--soft); color:var(--ink); font:900 18px/1 var(--f); }
+  .tipp-pick b.empty { color:var(--muted); font-weight:700; }
+  .tipp-step { display:grid; place-items:center; width:34px; height:32px; background:var(--soft); color:var(--ink); font:900 18px/1 var(--f); }
   .tipp-step:hover { background:var(--ink); color:var(--paper); }
   .tipp-colon { font:italic 900 20px/1 var(--f); }
   .tipp-clear { margin-left:auto; width:30px; height:30px; border-radius:50%; color:var(--muted); font-size:18px; }
@@ -609,12 +620,12 @@
   .sim-board .clock { padding:4px 10px; border-radius:3px; background:var(--ink); color:var(--paper); font:italic 900 18px/1 var(--f); }
   .sim-board .clock.on::before { content:""; display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; background:var(--accent); vertical-align:1px; }
   .sim-stats { display:grid; gap:8px; margin:0 0 16px; padding:14px 16px; border:2px solid var(--ink); border-radius:6px; background:var(--card); }
-  .sim-stat { display:grid; grid-template-columns:36px 1fr 36px; align-items:center; gap:8px; font-weight:800; }
+  .sim-stat { display:grid; grid-template-columns:3.4em 1fr 3.4em; align-items:center; gap:8px; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .sim-stat span:last-child { text-align:right; }
   .sim-stat div { position:relative; display:flex; height:22px; border-radius:3px; overflow:hidden; background:var(--soft); }
   .sim-stat div i { display:block; height:100%; }
   .sim-stat div i:first-child { background:var(--c1); }
-  .sim-stat div i:last-child { margin-left:auto; background:var(--c2); }
+  .sim-stat div i + i { margin-left:auto; background:var(--c2); }
   .sim-stat div em { position:absolute; inset:0; display:grid; place-items:center; font:800 11px/1 var(--f); font-style:normal; letter-spacing:.08em; text-transform:uppercase; color:var(--ink); text-shadow:0 0 3px var(--card), 0 0 3px var(--card); }
   .sim-ticker { list-style:none; margin:0; padding:0; }
   .sim-ticker li { display:grid; grid-template-columns:52px 26px 1fr; align-items:start; gap:6px; padding:8px 4px; border-bottom:1px solid var(--line); font-size:15px; }
@@ -772,6 +783,10 @@
     h2 { font-size:36px; }
     .standings td, .standings th { padding-left:3px; padding-right:3px; }
     .standings td:first-child { padding-left:9px; }
+    #table { max-height:none; overscroll-behavior:auto; }   /* am Handy keine Scroll-Falle in der Seite */
+    .tipp { gap:6px 8px; padding:8px 10px 10px; }
+    .tipp-label { flex-basis:100%; }
+    .tipp-step { width:40px; height:36px; }
     .team-btn { gap:7px; padding:3px 2px; }
     .team-btn b { font-size:15px; }
     .crest { width:24px; height:24px; }
@@ -1539,6 +1554,28 @@ function clubCompare(page) {
       ${now.length + before.length ? `<ul class="duels">${[...now.map(m => duel(m, true)), ...before.map(m => duel(m, false))].join('')}</ul>` : '<p class="note" style="margin:0">In dieser und der letzten Saison gab es kein Duell in diesem Wettbewerb.</p>'}
     </div>`;
 }
+// Vorbericht vor dem Anpfiff: beide Vereine Zeile für Zeile nebeneinander.
+function preview(m) {
+  const id1 = m.team1.teamId, id2 = m.team2.teamId;
+  if (!data.teams[id1] || !data.teams[id2]) return '';
+  const place = standings(data.matches, data.teams), r1 = record(id1), r2 = record(id2);
+  const h1 = record(id1, 'home'), a2 = record(id2, 'away');
+  const [l1, l2] = data.predict.rates(id1, id2);
+  const num = v => v.toFixed(1).replace('.', ',');
+  const per = (v, n) => n ? num(v / n) : '–';
+  const bilanz = r => r.n ? `${r.s}-${r.u}-${r.nl}` : '–';
+  const row = (label, a, b) => `<tr><td>${a}</td><th scope="row">${label}</th><td>${b}</td></tr>`;
+  return `<div class="box pre"><h3>Vorbericht</h3><table class="pre-table">
+    <thead><tr><th scope="col">${esc(short(m.team1))}</th><td></td><th scope="col">${esc(short(m.team2))}</th></tr></thead><tbody>
+    ${row('Platz', `${place.get(id1)}.`, `${place.get(id2)}.`)}
+    ${row('Punkte', r1.pts, r2.pts)}
+    ${row('Form', formHtml(formOf(id1)), formHtml(formOf(id2)))}
+    ${row('Tore pro Spiel', per(r1.gf, r1.n), per(r2.gf, r2.n))}
+    ${row('Gegentore pro Spiel', per(r1.ga, r1.n), per(r2.ga, r2.n))}
+    ${row('Bilanz heim / auswärts<small>Siege-Remis-Niederl.</small>', bilanz(h1), bilanz(a2))}
+    ${row('Erwartete Tore', `<b>${num(l1)}</b>`, `<b>${num(l2)}</b>`)}
+  </tbody></table></div>`;
+}
 const cmpLink = m => `<button class="cmp-link" data-cmp-a="${m.team1.teamId}" data-cmp-b="${m.team2.teamId}">Direkter Vergleich: ${esc(short(m.team1))} gegen ${esc(short(m.team2))} <span>›</span></button>`;
 
 function clubGames(id) {
@@ -1608,7 +1645,7 @@ async function renderGame(page, refresh, token) {
     const [p1, x, p2] = percent(data.predict(m.team1.teamId, m.team2.teamId));
     setMain(`${!m.matchIsFinished ? `<div class="box"><h3>Siegchance</h3><div class="chance" style="padding:0"><div class="bar" aria-hidden="true"><i style="flex:${p1}"></i><i style="flex:${x}"></i><i style="flex:${p2}"></i></div>
       <p><span><b>${p1} %</b> ${esc(short(m.team1))}</span><span><b>${x} %</b> Remis</span><span>${esc(short(m.team2))} <b>${p2} %</b></span></p></div></div>` : ''}
-      ${cmpLink(m)}<p class="wait">${summary ? 'Die Aufstellungen erscheinen meist etwa eine Stunde vor Anpfiff.' : 'Zu diesem Spiel wurden noch keine Daten gefunden.'}</p>`, refresh);
+      ${!m.matchIsFinished ? preview(m) : ''}${cmpLink(m)}<p class="wait">${summary ? 'Die Aufstellungen erscheinen meist etwa eine Stunde vor Anpfiff.' : 'Zu diesem Spiel wurden noch keine Daten gefunden.'}</p>`, refresh);
     return;
   }
   const home = teamLineup(homeRoster), away = teamLineup(awayRoster), { marks, timeline } = eventMarks(summary);
@@ -1765,7 +1802,7 @@ function tippRow(m, ns) {
   const t = tippOf(m);
   if (ns.st === 'pre' && kickoff(m) > new Date()) {
     const step = (i, d) => `<button class="tipp-step" data-tipp="${m.matchID}" data-i="${i}" data-d="${d}" aria-label="Tore ${esc(short(i ? m.team2 : m.team1))} ${d > 0 ? 'mehr' : 'weniger'}">${d > 0 ? '+' : '−'}</button>`;
-    const pick = i => `<span class="tipp-pick">${step(i, -1)}<b>${t ? t[i] : '–'}</b>${step(i, 1)}</span>`;
+    const pick = i => `<span class="tipp-pick">${step(i, -1)}<b class="${t ? '' : 'empty'}">${t ? t[i] : '?'}</b>${step(i, 1)}</span>`;
     return `<div class="tipp"><span class="tipp-label">Dein Tipp</span>${pick(0)}<span class="tipp-colon">:</span>${pick(1)}
       ${t ? `<button class="tipp-clear" data-tipp-clear="${m.matchID}" aria-label="Tipp löschen">×</button>` : ''}</div>`;
   }
@@ -1999,7 +2036,8 @@ function renderLive(now = new Date()) {
     const next = data.matches.filter(m => !isDone(m) && kickoff(m) > now).sort((a, b) => kickoff(a) - kickoff(b));
     if (!next.length) { box.hidden = true; box.innerHTML = ''; return; }
     ahead = kickoff(next[0]);
-    list = next.filter(m => berlinDay(kickoff(m)) === berlinDay(ahead)).slice(0, 9).map(m => ({ m, ns:nowState(m, now) }));
+    const day = next[0].group.groupOrderID;
+    list = next.filter(m => m.group.groupOrderID === day && kickoff(m) - ahead < 5 * 864e5).slice(0, 10).map(m => ({ m, ns:nowState(m, now) }));
   }
   const running = list.filter(x => x.ns.st === 'live').length;
   const others = liveOthers.map(o => {
@@ -2009,15 +2047,17 @@ function renderLive(now = new Date()) {
   const card = ({ m, ns }) => {
     const shown = ns.st !== 'pre', last = shown && ns.info?.goals.at(-1), flash = ns.st === 'live' && goalFlash(ns);
     const row = (t, own, other) => `<span class="lc-row ${ns.st === 'done' && own < other ? 'lost' : ''}">${crest(t)}<b>${esc(short(t))}</b><span class="n">${shown ? own : ''}</span></span>`;
-    const label = ns.st === 'live' ? ns.label : ns.st === 'done' ? 'Ende' : ns.label;
+    const label = ns.st === 'live' ? ns.label : ns.st === 'done' ? 'Ende'
+      : ahead ? `${kickoff(m).toLocaleDateString('de-DE', kickoff(m) - now > 6 * 864e5 ? { weekday:'short', day:'2-digit', month:'2-digit' } : { weekday:'short' })} ${clock(kickoff(m))}` : ns.label;
+    const soon = ns.st === 'pre' && (!ahead || kickoff(m) - now < 864e5);
     return `<button class="lc ${ns.st} ${flash ? 'goal' : ''}" data-match="${m.matchID}" aria-label="${esc(m.team1.teamName)} gegen ${esc(m.team2.teamName)}: ${shown ? `${ns.s1}:${ns.s2}, ${label}` : `Anpfiff ${label}`}">
-      <span class="lc-top"><span class="st">${esc(label)}</span>${flash ? '<span class="tor">Tor!</span>' : ns.st === 'pre' ? `<span class="cd">${untilText(kickoff(m) - now)}</span>` : ''}</span>
+      <span class="lc-top"><span class="st">${esc(label)}</span>${flash ? '<span class="tor">Tor!</span>' : soon ? `<span class="cd">${untilText(kickoff(m) - now)}</span>` : ''}</span>
       ${row(m.team1, ns.s1, ns.s2)}${row(m.team2, ns.s2, ns.s1)}
       ${last ? `<span class="lc-goal">⚽ ${goalText(last, m)}</span>` : ns.st === 'pre' ? oddsHtml(m) : ''}</button>`;
   };
   box.hidden = false;
   box.innerHTML = `<div class="live-head"><h2 class="live-title">${running ? '<span class="dot"></span>Live' : ahead ? 'Als Nächstes' : 'Heute'}</h2>
-      <span class="live-sub">${ahead ? `${esc(dateShort(ahead))} · ${list.length} ${list.length === 1 ? 'Spiel' : 'Spiele'} · erster Anpfiff ${untilText(ahead - now)}` : list.length ? `${list.length} ${list.length === 1 ? 'Spiel' : 'Spiele'}${running ? ` · ${running} ${running === 1 ? 'läuft' : 'laufen'}` : ''}` : 'Heute keine Spiele in diesem Wettbewerb'}${liveTime ? ` · aktualisiert ${clock(liveTime)} Uhr` : ''}</span>
+      <span class="live-sub">${ahead ? `${esc(dayName(list[0].m))} · ${list.length} ${list.length === 1 ? 'Spiel' : 'Spiele'} · Anpfiff ${esc(dateShort(ahead))} ${clock(ahead)} Uhr, ${untilText(ahead - now)}` : list.length ? `${list.length} ${list.length === 1 ? 'Spiel' : 'Spiele'}${running ? ` · ${running} ${running === 1 ? 'läuft' : 'laufen'}` : ''}` : 'Heute keine Spiele in diesem Wettbewerb'}${liveTime ? ` · aktualisiert ${clock(liveTime)} Uhr` : ''}</span>
       ${others ? `<div class="live-others">${others}</div>` : ''}</div>
     ${list.length ? `<div class="live-strip">${list.map(card).join('')}</div>` : ''}`;
 }
