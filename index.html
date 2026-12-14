@@ -531,6 +531,30 @@
   /* Mitteilungen */
   dialog#notify { width:min(580px, 94vw); max-height:92dvh; padding:20px 22px 18px; border:2px solid var(--ink); border-radius:6px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
   dialog#notify::backdrop { background:oklch(0.1 0.01 260 / .55); }
+  dialog#features { width:min(860px, 96vw); max-height:92dvh; padding:20px 22px 22px; border:2px solid var(--ink); border-radius:6px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
+  dialog#features::backdrop { background:oklch(0.1 0.01 260 / .55); }
+  #feat-title span { color:var(--accent); }
+  .feat-lead { margin:10px 0 16px; font-size:16px; line-height:1.45; }
+  .feat-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:12px; }
+  .feat { display:flex; flex-direction:column; gap:10px; padding:14px 16px 16px; border:2px solid var(--ink); border-radius:6px; background:var(--card); }
+  .feat h3 { display:flex; align-items:center; gap:10px; margin:0; font:italic 900 22px/1.05 var(--f); text-transform:uppercase; }
+  .feat h3 i { font-style:normal; font-size:22px; }
+  .feat ul { display:grid; gap:6px; margin:0; padding-left:18px; font-size:14.5px; line-height:1.4; }
+  .feat button { align-self:flex-start; margin-top:auto; padding:8px 12px; border:2px solid var(--ink); border-radius:4px; background:var(--ink); color:var(--paper); font-weight:800; font-size:14px; }
+  .feat button + button { margin-top:0; background:var(--card); color:var(--ink); }
+  .feat button:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .feat-open { display:flex; align-items:center; gap:12px; width:100%; margin:-12px 0 26px; padding:11px 16px; border:2px solid var(--ink); border-radius:6px; background:var(--card); color:var(--ink); text-align:left; }
+  .feat-open:hover { background:var(--soft); }
+  .feat-open i { display:grid; place-items:center; flex:none; width:26px; height:26px; border-radius:50%; background:var(--ink); color:var(--paper); font:italic 900 16px/1 Georgia, serif; }
+  .feat-open b { font:italic 900 20px/1 var(--f); text-transform:uppercase; }
+  .feat-open span { color:var(--muted); font-size:14px; }
+  .feat-open .go { margin-left:auto; color:var(--ink); font:900 22px/1 var(--f); }
+  @media (max-width:560px) {
+    dialog#features { padding:16px 14px 18px; }
+    .feat-grid { grid-template-columns:1fr; }
+    .feat-open { flex-wrap:wrap; gap:4px 10px; }
+    .feat-open span:not(.go) { flex-basis:100%; order:3; }
+  }
   .nt-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .nt-head h2 { margin:0; font:italic 900 extra-condensed 38px/1 var(--f); text-transform:uppercase; }
   .nt-lead { margin:10px 0 12px; font-size:16px; }
@@ -828,12 +852,59 @@
   <div class="sim-head"><h2 id="sim-title">Elfmeter-<span>Duell</span></h2><button class="round" data-sim-close aria-label="Schließen">×</button></div>
   <div class="sim-body" id="sim-body"></div>
 </dialog>
+<dialog id="features" aria-labelledby="feat-title">
+  <div class="nt-head"><h2 id="feat-title">Was die Seite <span>kann</span></h2><button class="round" data-feat-close aria-label="Schließen">×</button></div>
+  <p class="feat-lead">Alles für die <b>1. und 2. Bundesliga</b> und die <b>Champions League</b>: oben den Wettbewerb wählen, der Rest passt sich an. Daten von OpenLigaDB und ESPN, live etwa jede Minute neu.</p>
+  <div class="feat-grid">
+    <section class="feat"><h3><i aria-hidden="true">🔴</i>Live und heute</h3><ul>
+      <li>Live-Stand aller Spiele des Tages, Tore mit Torschütze und Minute</li>
+      <li>Ohne Spiele heute: der ganze nächste Spieltag mit Countdown und Siegchance</li>
+      <li>Hinweis, wenn in einem anderen Wettbewerb gerade gespielt wird</li></ul>
+      <button data-feat-go="live">Zur Heute-Leiste ›</button></section>
+    <section class="feat"><h3><i aria-hidden="true">📊</i>Tabelle</h3><ul>
+      <li>Gesamt, nur Heim- oder nur Auswärtsspiele, Form der letzten fünf Spiele</li>
+      <li>Pfeile zeigen, wer seit dem letzten Spieltag gestiegen oder gefallen ist</li>
+      <li><b>Torjäger</b>-Liste und <b>Prognose</b>: die Saison tausendfach durchgespielt, Chancen auf Meister, Europa und Abstieg</li></ul>
+      <button data-feat-go="table">Zur Tabelle ›</button> <button data-feat-go="outlook">Prognose ansehen ›</button></section>
+    <section class="feat"><h3><i aria-hidden="true">📅</i>Spiele</h3><ul>
+      <li>Alle Spieltage zum Durchblättern, Siegchance für jedes offene Spiel</li>
+      <li>Spiel antippen: Aufstellungen auf dem Feld, Wechsel, Tore, Karten, live</li>
+      <li>Vor dem Anpfiff ein <b>Vorbericht</b>: Platz, Form, Tore, erwartete Tore, direkter Vergleich</li></ul>
+      <button data-feat-go="games">Zu den Spielen ›</button></section>
+    <section class="feat"><h3><i aria-hidden="true">⭐</i>Vereine und „Mein Verein“</h3><ul>
+      <li>Verein antippen: Bilanz, Platzierungskurve, Heim und Auswärts, alle Spiele, Vergleich mit einem anderen Verein, Aufstellung</li>
+      <li>☆ <b>Als meinen Verein merken</b>: steht oben mit Countdown zum nächsten Spiel, ist überall markiert</li>
+      <li><b>Tor-Alarm</b> mit Pfiff und Pop-up, solange die Seite offen ist</li></ul>
+      <button data-feat-go="club">Vereinsseite öffnen ›</button></section>
+    <section class="feat"><h3><i aria-hidden="true">🎯</i>Tippspiel</h3><ul>
+      <li>Ergebnisse tippen mit + und −, Punkte: Volltreffer 3, Tordifferenz 2, Tendenz 1</li>
+      <li><b>Mit Prognose füllen</b>: wahrscheinlichste Ergebnisse auf einen Tipp</li>
+      <li><b>Tabelle mit deinen Tipps</b>: so stünde es, wenn alles eintrifft</li></ul>
+      <button data-feat-go="tipps">Zum Tippspiel ›</button></section>
+    <section class="feat"><h3><i aria-hidden="true">🥅</i>Elfmeter-Duell</h3><ul>
+      <li>Selbst schießen (zielen, Kraft stoppen) und selbst halten (Ecke wählen)</li>
+      <li>Echte Vereine, echte Schützen aus dem Kader, drei Schwierigkeitsstufen</li>
+      <li><b>Pokal</b> über drei Runden, deine Bilanz bleibt auf dem Gerät</li></ul>
+      <button data-feat-go="elfer">Elfmeter starten ›</button></section>
+    <section class="feat"><h3><i aria-hidden="true">🔔</i>Mitteilungen per Telegram</h3><ul>
+      <li>Freitag: wer am Wochenende spielt · Montag: Ergebnisse · Dienstag: Champions League</li>
+      <li>Tore deines Vereins sofort aufs Handy, auch wenn die Seite zu ist</li>
+      <li>Den Bot fragen: <b>/heute</b>, <b>/naechstes</b>, <b>/tabelle</b>, <b>/test</b></li></ul>
+      <button data-feat-go="notify">Mitteilungen einrichten ›</button></section>
+    <section class="feat"><h3><i aria-hidden="true">📱</i>Extras</h3><ul>
+      <li><b>Als App</b> auf den Startbildschirm, zeigt ohne Internet den letzten Stand</li>
+      <li><b>Teilen</b>: jeder Verein und jedes Spiel hat einen eigenen Link</li>
+      <li>Helles und dunkles Design</li></ul>
+      <button data-feat-go="install">Als App installieren ›</button> <button data-feat-go="theme">Design wechseln ›</button></section>
+  </div>
+</dialog>
 <div class="offline" id="offline" role="status" hidden>Offline · du siehst den zuletzt geladenen Stand</div>
 <div class="toast" id="toast" role="status" aria-live="assertive" hidden></div>
 <main>
   <section class="live-band" id="live" aria-label="Spiele heute" hidden></section>
   <section class="mine" id="mine" aria-label="Mein Verein" hidden></section>
   <button class="sim-open" data-sim-open><b>Elfmeter-Duell</b><span>Du schießt und hältst selbst, mit echten Vereinen und Schützen</span><span class="go">Los ›</span></button>
+  <button class="feat-open" data-feat-open><i aria-hidden="true">i</i><b>Was die Seite alles kann</b><span>Alle Funktionen auf einen Blick</span><span class="go">›</span></button>
   <div class="seg panel-switch" role="group" aria-label="Bereich">
     <button data-panel="table">Tabelle</button>
     <button data-panel="games">Spiele</button>
@@ -2220,11 +2291,11 @@ async function loadRoster(id) {
 // Schützen: Startelf zuerst, Stürmer vor Mittelfeld vor Abwehr. Dazu der Torwart.
 function pkSquad(id) {
   const list = pk.rosters[`${data.league}:${id}`];
-  if (!list) return { shooters:Array.from({ length:11 }, (_, i) => ({ name:`Schütze ${i + 1}`, no:String([9, 10, 7, 11, 8, 6, 5, 4, 3, 2, 1][i]) })), keeper:{ name:'Torwart', no:'1' } };
+  if (!list?.some(p => p.pos !== 'G')) return { shooters:Array.from({ length:11 }, (_, i) => ({ name:`Schütze ${i + 1}`, no:String([9, 10, 7, 11, 8, 6, 5, 4, 3, 2, 1][i]) })), keeper:{ name:'Torwart', no:'1' } };
   const order = { F:0, M:1, D:2 };
   const shooters = list.filter(p => p.pos !== 'G').sort((a, b) => b.start - a.start || order[a.pos] - order[b.pos]).slice(0, 11);
   const keeper = list.find(p => p.pos === 'G' && p.start) ?? list.find(p => p.pos === 'G');
-  return { shooters, keeper };
+  return { shooters, keeper:keeper ?? { name:'Torwart', no:'1' } };
 }
 // Trikotfarben: Feldspieler in Vereinsfarbe. Der Torwart bekommt eine Farbe, die sich von beiden Teams abhebt.
 function pkKit(id, otherId) {
@@ -2710,6 +2781,9 @@ document.addEventListener('click', e => {
   else if ('simClose' in d) $('sim').close();
   else if (Object.keys(d).some(k => k.startsWith('pk')) && simClick(d)) {}
   else if ('notify' in d) { $('notify').showModal(); renderNotify(); }
+  else if ('featOpen' in d) $('features').showModal();
+  else if ('featClose' in d) $('features').close();
+  else if (d.featGo) featGo(d.featGo);
   else if ('notifyClose' in d) $('notify').close();
   else if (d.tipp) changeTipp(Number(d.tipp), Number(d.i), Number(d.d));
   else if (d.tippClear) clearTipp(Number(d.tippClear));
@@ -2758,6 +2832,29 @@ $('matches').addEventListener('focusout', () => mark(null));
 
 if (matchMedia('(max-width:1099px)').matches) document.body.dataset.panel = store.get('panel') ?? 'table';
 themeButton();
+// Aus der Funktionsliste direkt zur passenden Stelle.
+function featGo(k) {
+  $('features').close();
+  const show = (panel, el) => {
+    if (panel) { document.body.dataset.panel = panel; store.set('panel', panel); }
+    pressed();
+    requestAnimationFrame(() => (typeof el === 'string' ? document.querySelector(el) : el)?.scrollIntoView({ behavior:'smooth', block:'start' }));
+  };
+  if (!data && !['notify', 'theme', 'install'].includes(k)) return;
+  if (k === 'live') show(null, $('live').hidden ? '.top' : '#live');
+  else if (k === 'table' || k === 'outlook') { tableMode = k === 'table' ? 'all' : 'outlook'; renderTable(); show('table', '#tabelle'); }
+  else if (k === 'games') show('games', '#spiele');
+  else if (k === 'tipps') show('games', '.tipp-sum');
+  else if (k === 'club') openSheet({ type:'club', id:favId() && data.teams[favId()] ? favId() : data.table[0].teamInfoId });
+  else if (k === 'elfer') openSim();
+  else if (k === 'notify') { $('notify').showModal(); renderNotify(); }
+  else if (k === 'theme') toggleTheme();
+  else if (k === 'install') {
+    if (installPrompt) $('install-btn').click();
+    else showNote('Als App installieren', /iPhone|iPad/.test(navigator.userAgent) ? 'In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.' : 'Im Browser-Menü (⋮) „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.');
+  }
+}
+$('features').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('notify').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('sim').addEventListener('close', () => { pkStop(); pk.game = null; });
 $('toast').addEventListener('click', e => { e.currentTarget.hidden = true; });
