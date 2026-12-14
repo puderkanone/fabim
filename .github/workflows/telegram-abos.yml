@@ -1,12 +1,12 @@
 name: Telegram-Abos
 
 # Der Bot wartet in einem langen Lauf (5 Stunden) auf Nachrichten (Abo setzen, /test, /status, /stop)
-# und antwortet nach wenigen Sekunden. Am Ende startet der Lauf sofort den nächsten, damit der Bot
-# ohne Lücke erreichbar bleibt. Der Zeitplan ist nur die Reserve, falls die Kette einmal abreißt.
+# und antwortet nach wenigen Sekunden. Nebenbei schickt er den Tor-Alarm und die Wochen-Nachrichten. Am Ende startet der Lauf sofort den nächsten, damit der Bot
+# ohne Lücke erreichbar bleibt. Der stündliche Zeitplan ist nur die Reserve, falls die Kette einmal abreißt.
 # Geänderte Abos schreibt das Skript selbst verschlüsselt ins Projekt.
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 concurrency:

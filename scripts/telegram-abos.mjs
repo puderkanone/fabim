@@ -6,10 +6,12 @@
 //   /status            zeigt das Abo
 //   /stop              beendet alle Mitteilungen
 // Ein Lauf wartet bis zu MINUTES Minuten auf neue Nachrichten, damit Antworten nach Sekunden kommen.
+// Nebenbei schickt er den Tor-Alarm (tore-watch.mjs) und pünktlich die Wochen-Nachrichten (mitteilungen.mjs).
 // Geänderte Abos werden sofort ins Projekt geschrieben (in GitHub Actions per git push).
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import { TOKEN, PAGE, loadAbos, saveAbos, tg, html } from './telegram.mjs';
+import { goalWatch } from './tore-watch.mjs';
 
 if (!TOKEN) { console.log('Telegram ist noch nicht eingerichtet (Geheimnis TELEGRAM_TOKEN fehlt).'); process.exit(0); }
 
@@ -52,10 +54,32 @@ function persist(abos) {
   }
 }
 
+// Wochen-Nachrichten zur festen deutschen Uhrzeit (bis zu 6 Stunden später wird nachgeholt).
+const WEEKLY = [{ kind:'wochenende', day:'Fri', hour:16 }, { kind:'ergebnisse', day:'Mon', hour:9 }, { kind:'cl', day:'Tue', hour:11 }];
+function berlinNow(d = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone:'Europe/Berlin', weekday:'short', hour:'numeric', hourCycle:'h23' }).formatToParts(d);
+  return { day:parts.find(p => p.type === 'weekday').value, hour:Number(parts.find(p => p.type === 'hour').value), date:d.toLocaleDateString('sv-SE', { timeZone:'Europe/Berlin' }) };
+}
+function weekly(abos) {
+  const t = berlinNow();
+  if (!abos.sent) { abos.sent = Object.fromEntries(WEEKLY.map(w => [w.kind, t.date])); persist(abos); }   // erster Start: heute nichts nachholen
+  for (const w of WEEKLY) {
+    if (t.day !== w.day || t.hour < w.hour || t.hour >= w.hour + 6 || abos.sent[w.kind] === t.date) continue;
+    abos.sent[w.kind] = t.date;
+    persist(abos);   // vorher merken, damit nach einem Neustart nichts doppelt kommt
+    try { execSync(`node scripts/mitteilungen.mjs ${w.kind}`, { stdio:'inherit' }); }
+    catch (e) { console.log(`Mitteilung ${w.kind} fehlgeschlagen: ${e.message}`); }
+  }
+}
+
 const abos = loadAbos();
+const watch = goalWatch({ getAbos:() => abos });
 let saved = 0;
 do {
-  const wait = Math.max(0, Math.min(50, Math.floor((until - Date.now()) / 1000) - 5));
+  try { weekly(abos); await watch.tick(); }
+  catch (e) { console.log(`Fehler bei Tor-Alarm oder Wochen-Nachricht: ${e.message}`); }
+  // Während der Spiele kürzer warten, damit der Tor-Alarm alle 30 Sekunden nachsehen kann.
+  const wait = Math.max(0, Math.min(watch.active ? 25 : 50, Math.floor((until - Date.now()) / 1000) - 5));
   const updates = await tg('getUpdates', { offset:abos.offset + 1, timeout:wait, allowed_updates:['message'] });
   if (!updates.ok) { await new Promise(r => setTimeout(r, 5000)); continue; }
   if (!updates.result.length) continue;

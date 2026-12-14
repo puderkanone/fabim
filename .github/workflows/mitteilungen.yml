@@ -1,11 +1,8 @@
 name: Mitteilungen
 
-# Zeiten in UTC (Winter: +1 Stunde, Sommer: +2 Stunden für deutsche Zeit).
+# Die Wochen-Nachrichten schickt der Bot (telegram-abos.yml) pünktlich selbst.
+# Hier lässt sich eine Nachricht nur von Hand verschicken, zum Beispiel zum Testen.
 on:
-  schedule:
-    - cron: '0 15 * * 5'   # Freitag 16 Uhr: Wochenend-Vorschau
-    - cron: '0 8 * * 1'    # Montag 9 Uhr: Ergebnisse und Tabellenspitze
-    - cron: '0 10 * * 2'   # Dienstag 11 Uhr: Champions League der Woche
   workflow_dispatch:
     inputs:
       art:
@@ -27,14 +24,3 @@ jobs:
       - run: node scripts/mitteilungen.mjs ${{ inputs.art }}
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-      # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderungen ab. Ein kleiner Eintrag hält ihn wach.
-      - name: Zeitplan wach halten
-        if: github.event_name == 'schedule'
-        run: |
-          date -u +"%Y-%m-%dT%H:%MZ" > scripts/letzter-lauf.txt
-          git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add scripts/letzter-lauf.txt
-          git commit -m "Mitteilungen: letzter Lauf" || true
-          git pull --rebase || true
-          git push || true

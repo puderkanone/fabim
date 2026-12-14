@@ -31,13 +31,21 @@ export function saveAbos(state) {
   fs.writeFileSync(FILE, Buffer.concat([iv, cipher.getAuthTag(), data]).toString('base64') + '\n');
 }
 
+// Ruft die Telegram-Schnittstelle auf. Fehler (auch eine abgerissene Verbindung) werfen nichts,
+// sondern kommen als { ok:false } zurück, damit der Bot weiterläuft.
 export async function tg(method, body) {
-  const res = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, {
-    method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body)
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!json.ok) console.log(`Telegram ${method}: ${json.description ?? res.status}`);
-  return json;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, {
+      method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body),
+      signal:AbortSignal.timeout(((body?.timeout ?? 0) + 30) * 1000)
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!json.ok) console.log(`Telegram ${method}: ${json.description ?? res.status}`);
+    return json;
+  } catch (e) {
+    console.log(`Telegram ${method}: keine Verbindung (${e.message})`);
+    return { ok:false };
+  }
 }
 export const html = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
