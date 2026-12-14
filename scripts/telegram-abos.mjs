@@ -5,6 +5,7 @@
 //   /start test, /test schickt eine Testnachricht (Knopf „Test“ auf der Seite)
 //   /status            zeigt das Abo
 //   /stop              beendet alle Mitteilungen
+//   /heute, /naechstes, /tabelle, /hilfe   Fragen zum Fußball (befehle.mjs)
 // Ein Lauf wartet bis zu MINUTES Minuten auf neue Nachrichten, damit Antworten nach Sekunden kommen.
 // Nebenbei schickt er den Tor-Alarm (tore-watch.mjs) und pünktlich die Wochen-Nachrichten (mitteilungen.mjs).
 // Geänderte Abos werden sofort ins Projekt geschrieben (in GitHub Actions per git push).
@@ -12,6 +13,7 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import { TOKEN, PAGE, loadAbos, saveAbos, tg, html } from './telegram.mjs';
 import { goalWatch } from './tore-watch.mjs';
+import { answer, HELP } from './befehle.mjs';
 
 if (!TOKEN) { console.log('Telegram ist noch nicht eingerichtet (Geheimnis TELEGRAM_TOKEN fehlt).'); process.exit(0); }
 
@@ -72,6 +74,16 @@ function weekly(abos) {
   }
 }
 
+// Befehlsmenü, das Telegram beim Tippen von „/“ anzeigt.
+await tg('setMyCommands', { commands:[
+  { command:'heute', description:'Spiele von heute mit Live-Stand' },
+  { command:'naechstes', description:'Nächstes Spiel deines Vereins' },
+  { command:'tabelle', description:'Tabelle 1. Liga (/tabelle 2 für die 2. Liga)' },
+  { command:'test', description:'Testnachricht schicken' },
+  { command:'status', description:'Dein Abo anzeigen' },
+  { command:'stop', description:'Alle Mitteilungen aus' },
+  { command:'hilfe', description:'Was der Bot kann' }] });
+
 const abos = loadAbos();
 const watch = goalWatch({ getAbos:() => abos });
 let saved = 0;
@@ -103,7 +115,9 @@ do {
       const abo = abos.chats[chat];
       await tg('sendMessage', { chat_id:chat, parse_mode:'HTML', text:abo ? `Dein Abo:\n${describe(abo)}` : `Noch kein Abo. Einrichten über die Glocke auf ${PAGE}` });
     } else {
-      await tg('sendMessage', { chat_id:chat, text:`Hallo! Einrichten geht über die Glocke 🔔 auf ${PAGE}\nBefehle: /test, /status, /stop` });
+      const reply = await answer(cmd, text.slice(cmd.length).trim(), abos.chats[chat]);
+      await tg('sendMessage', { chat_id:chat, parse_mode:'HTML', disable_web_page_preview:true,
+        text:reply ?? `👋 Hallo! Ich bin der Fußball-Bot.\n\n${HELP}` });
     }
   }
   persist(abos);
