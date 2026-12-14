@@ -190,6 +190,7 @@
   .hero.split { background:linear-gradient(105deg, var(--club) 0 50%, var(--club2) 50% 100%); }
   .hero-bar { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
   .hero-actions { display:flex; gap:8px; margin-left:auto; }
+  @media (max-width:560px) { .hero-actions .lbl { display:none; } .hero-actions [data-ics] { padding:0 11px; font-size:18px; } }
   .round { display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 14px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--ink); font-weight:800; }
   .round:hover { background:var(--ink); color:var(--paper); }
   .round.icon { width:40px; padding:0; justify-content:center; margin-left:auto; }
@@ -552,13 +553,21 @@
   @media (max-width:560px) {
     dialog#features { padding:16px 14px 18px; }
     .feat-grid { grid-template-columns:1fr; }
-    .feat-open { flex-wrap:wrap; gap:4px 10px; }
-    .feat-open span:not(.go) { flex-basis:100%; order:3; }
+    .feat-open { flex-wrap:wrap; gap:4px 10px; padding:11px 14px; }
+    .feat-open b { flex:1 1 0; min-width:0; font-size:18px; }
+    .feat-open span:not(.go) { flex-basis:100%; order:3; padding-left:36px; }
+    .sim-open { flex-wrap:wrap; gap:6px 12px; padding:14px 16px; }
+    .sim-open b { flex:1 1 0; min-width:0; font-size:30px; }
+    .sim-open span:not(.go) { flex-basis:100%; order:3; font-size:14px; }
+    .sim-open .go { padding:7px 12px; font-size:20px; white-space:nowrap; }
   }
   .nt-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .nt-head h2 { margin:0; font:italic 900 extra-condensed 38px/1 var(--f); text-transform:uppercase; }
   .nt-lead { margin:10px 0 12px; font-size:16px; }
-  .theme-btn[hidden], .offline[hidden], .nt-bot[hidden] { display:none; }
+  .theme-btn[hidden], .offline[hidden], .nt-bot[hidden], .to-top[hidden] { display:none; }
+  .to-top { position:fixed; right:16px; bottom:calc(18px + env(safe-area-inset-bottom)); z-index:40; display:grid; place-items:center; width:48px; height:48px; border:2px solid var(--ink); border-radius:50%; background:var(--card); color:var(--ink); font:900 24px/1 var(--f); box-shadow:3px 3px 0 var(--shade); }
+  .to-top:hover { background:var(--ink); color:var(--paper); }
+  dialog[open] ~ .to-top { display:none; }
   .nt-bot { display:flex; align-items:center; gap:9px; margin:0 0 12px; padding:9px 12px; border:2px solid var(--line); border-radius:5px; font-size:14px; font-weight:600; }
   .nt-bot i { flex:none; width:11px; height:11px; border-radius:50%; background:var(--muted); }
   .nt-bot.on i { background:var(--win); }
@@ -894,10 +903,12 @@
     <section class="feat"><h3><i aria-hidden="true">📱</i>Extras</h3><ul>
       <li><b>Als App</b> auf den Startbildschirm, zeigt ohne Internet den letzten Stand</li>
       <li><b>Teilen</b>: jeder Verein und jedes Spiel hat einen eigenen Link</li>
+      <li><b>📅 Kalender</b>: ein Spiel oder alle Spiele deines Vereins in den Handy-Kalender</li>
       <li>Helles und dunkles Design</li></ul>
       <button data-feat-go="install">Als App installieren ›</button> <button data-feat-go="theme">Design wechseln ›</button></section>
   </div>
 </dialog>
+<button class="to-top" id="to-top" data-to-top hidden aria-label="Nach oben">↑</button>
 <div class="offline" id="offline" role="status" hidden>Offline · du siehst den zuletzt geladenen Stand</div>
 <div class="toast" id="toast" role="status" aria-live="assertive" hidden></div>
 <main>
@@ -1439,6 +1450,32 @@ async function sharePage() {
     showNote('Link kopiert', 'Du kannst ihn jetzt einfügen und verschicken.');
   } catch (e) { if (e?.name !== 'AbortError') showNote('Teilen ging nicht', url); }
 }
+// Kalenderdatei (.ics): ein Spiel oder alle kommenden Spiele eines Vereins. Handys öffnen sie direkt im Kalender.
+const icsGames = page => !page || !data ? [] : (page.type === 'club' ? teamGames(page.id) : data.matches.filter(m => m.matchID === page.id)).filter(m => !isDone(m) && kickoff(m) > new Date());
+function downloadIcs() {
+  const page = current(), list = icsGames(page);
+  if (!list.length) return;
+  const stamp = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const txt = s => String(s).replace(/[\\;,]/g, c => '\\' + c).replace(/\n/g, '\\n');
+  const fold = l => l.match(/.{1,70}/gu).join('\r\n ');
+  const base = location.origin + location.pathname, now = stamp(new Date());
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//fabim//Fussball//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  for (const m of list) {
+    const start = kickoff(m), link = `${base}#${data.league}/spiel/${m.matchID}`;
+    lines.push('BEGIN:VEVENT', `UID:${data.league}-${m.matchID}@fabim-fussball`, `DTSTAMP:${now}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(new Date(+start + 115 * 60e3))}`,
+      `SUMMARY:${txt(`⚽ ${m.team1.teamName} – ${m.team2.teamName}`)}`,
+      `DESCRIPTION:${txt(`${LEAGUE_NAME[data.league]}, ${dayName(m)}. Die Anstoßzeit kann sich noch ändern.\n${link}`)}`,
+      `URL:${link}`, 'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  const name = page.type === 'club' ? `${short(data.teams[page.id])} Spiele` : `${short(list[0].team1)} gegen ${short(list[0].team2)}`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.map(fold).join('\r\n') + '\r\n'], { type:'text/calendar;charset=utf-8' }));
+  a.download = `${name.replace(/[^\p{L}\d .-]/gu, '').trim()}.ics`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  showNote('Kalenderdatei erstellt', list.length > 1 ? `${list.length} Spiele. Datei öffnen, dann trägt dein Kalender sie ein.` : 'Datei öffnen, dann trägt dein Kalender das Spiel ein.');
+}
 // Kurzer Hinweis unten, ohne Pfiff und Vibration.
 function showNote(title, line) {
   const box = $('toast');
@@ -1466,7 +1503,7 @@ function renderSheet(refresh) {
 }
 const setMain = (html, refresh) => { $('sheet-main').innerHTML = html; $('sheet-main').classList.toggle('calm', refresh); };
 const heroBar = () => `<div class="hero-bar">${stack.length > 1 ? `<button class="round" data-back>${arrow('up').replace('M5 1 9.5 8h-9z', 'M1 5 8 .5v9z')} Zurück</button>` : ''}
-  <span class="hero-actions"><button class="round" data-share aria-label="Link zu dieser Seite teilen">Teilen</button><button class="round icon" data-close aria-label="Schließen"><svg><use href="#cross"/></svg></button></span></div>`;
+  <span class="hero-actions">${icsGames(current()).length ? `<button class="round" data-ics aria-label="${current().type === 'club' ? 'Alle kommenden Spiele in den Kalender eintragen' : 'Spiel in den Kalender eintragen'}" title="In den Kalender"><span aria-hidden="true">📅</span><span class="lbl">Kalender</span></button>` : ''}<button class="round" data-share aria-label="Link zu dieser Seite teilen">Teilen</button><button class="round icon" data-close aria-label="Schließen"><svg><use href="#cross"/></svg></button></span></div>`;
 function tabs(page, list) {
   $('sheet-tabs').hidden = false;
   $('sheet-tabs').innerHTML = list.map(([id, label]) => `<button role="tab" data-tab="${id}" aria-selected="${page.tab === id}">${label}</button>`).join('');
@@ -2241,11 +2278,16 @@ function pkCupStart() {
   pk.away = pk.cup.opps[0];
   pkStart();
 }
+// Abgestimmt mit einer Simulation (normale Reaktionszeit): Duelle gewonnen etwa 95 % leicht, 80 % normal, 40 % schwer.
+// read: wie oft der Torwart deinen Schuss liest · ai: seine Reichweite · zone: halbe Breite des grünen Bereichs
+// period: Dauer eines Hin und Her des Kraftbalkens · run: Anlauf, so lange hast du zum Springen
+// tell: wie oft der Blick des Schützen die Ecke verrät · reach: deine Reichweite als Torwart
 const PK_LEVEL = {
-  easy:   { name:'Leicht', read:.18, err:.8,  period:1500, run:1900, tell:.8,  miss:.24 },
-  normal: { name:'Normal', read:.28, err:1,   period:1150, run:1550, tell:.62, miss:.14 },
-  hard:   { name:'Schwer', read:.46, err:1.2, period:850,  run:1250, tell:.5,  miss:.07 }
+  easy:   { name:'Leicht', read:.06, ai:.78, base:5, zone:.16, period:2300, run:2700, tell:.9,  miss:.2,  high:.3, reach:1.3 },
+  normal: { name:'Normal', read:.14, ai:.86, base:7, zone:.12, period:1800, run:2200, tell:.78, miss:.12, high:.4, reach:1.18 },
+  hard:   { name:'Schwer', read:.26, ai:.95, base:9, zone:.08, period:1300, run:1700, tell:.62, miss:.07, high:.5, reach:1.06 }
 };
+const PK_SWEET = 0.66;
 const GOAL = { l:50, r:350, top:80, ground:215 }, SPOT = { x:200, y:276 };
 const rnd = n => Math.floor(Math.random() * n);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -2378,7 +2420,8 @@ function pkSetAim(x, y) {
   const t0 = performance.now(), needle = $('pk-needle');
   const loop = now => {
     if (g.phase !== 'power') return;
-    g.power = (1 - Math.cos(2 * Math.PI * (now - t0) / g.lv.period)) / 2;
+    const t = ((now - t0) / g.lv.period) % 1;
+    g.power = t < .5 ? t * 2 : 2 - t * 2;
     if (needle) needle.style.left = `${g.power * 100}%`;
     pk.raf = requestAnimationFrame(loop);
   };
@@ -2390,13 +2433,14 @@ async function pkShoot() {
   cancelAnimationFrame(pk.raf);
   g.phase = 'fly';
   pkInfo();
-  const p = g.power, off = p - 0.675;
-  const err = (7 + Math.abs(off) * 95) * g.lv.err;
-  const x = g.aim.x + gauss() * err, y = g.aim.y + gauss() * err * 0.75 - off * 70;
+  // Im grünen Bereich fliegt der Ball fast genau dorthin, wo du gezielt hast. Daneben streut er, zu fest geht er nach oben.
+  const p = g.power, off = p - PK_SWEET, over = Math.max(0, Math.abs(off) - g.lv.zone) * Math.sign(off);
+  const err = g.lv.base + Math.abs(over) * 120;
+  const x = g.aim.x + gauss() * err, y = g.aim.y + gauss() * err * 0.75 - over * 90;
   // Torwart: liest den Schuss manchmal, sonst rät er.
   const side = Math.abs(x - 200) < 45 ? 0 : Math.sign(x - 200);
   const dive = Math.random() < g.lv.read ? side : [-1, -1, 0, 1, 1][rnd(5)];
-  const out = pkOutcome(x, y, dive, p < 0.42);
+  const out = pkOutcome(x, y, dive, p < PK_SWEET - g.lv.zone - 0.1, false, g.lv.ai);
   await pkKickScene(x, y, dive, out, token);
   if (token !== pk.token) return;
   pkRecord(0, out);
@@ -2408,7 +2452,7 @@ async function pkKeep() {
   g.phase = 'keep';
   // Wohin der Schütze will: meist in eine Ecke, manchmal in die Mitte.
   const s = [-1, -1, 0, 1, 1][rnd(5)];
-  const high = Math.random() < (pk.level === 'hard' ? .55 : .4);
+  const high = Math.random() < lv.high;
   let x = 200 + s * (55 + Math.random() * 85) + gauss() * 10, y = high ? 95 + Math.random() * 40 : 160 + Math.random() * 48;
   if (Math.random() < lv.miss) { if (Math.random() < .5) y = GOAL.top - 10 - Math.random() * 25; else x = s >= 0 ? GOAL.r + 6 + Math.random() * 20 : GOAL.l - 6 - Math.random() * 20; }
   g.ai = { x, y, s };
@@ -2425,7 +2469,7 @@ async function pkKeep() {
   g.phase = 'fly';
   $('pk-zones').style.display = 'none';
   const dive = g.dive ?? 0;
-  const out = pkOutcome(x, y, dive, false);
+  const out = pkOutcome(x, y, dive, false, true, lv.reach);
   await pkKickScene(x, y, dive, out, token, true);
   if (token !== pk.token) return;
   pkRecord(1, out);
@@ -2440,7 +2484,7 @@ function pkDive(d) {
 }
 
 /* --- Treffer oder nicht --- */
-function pkOutcome(x, y, dive, weak) {
+function pkOutcome(x, y, dive, weak, you = false, reach = 1) {
   const postHit = (Math.abs(x - GOAL.l) < 6 || Math.abs(x - GOAL.r) < 6) && y > GOAL.top - 4 && y < GOAL.ground;
   const barHit = Math.abs(y - GOAL.top) < 6 && x > GOAL.l - 4 && x < GOAL.r + 4;
   if (postHit) return { ok:false, kind:'post', x, y };
@@ -2448,8 +2492,9 @@ function pkOutcome(x, y, dive, weak) {
   if (x < GOAL.l || x > GOAL.r) return { ok:false, kind:'wide', x, y };
   if (y < GOAL.top) return { ok:false, kind:'over', x, y };
   // Reichweite des Torwarts als Ellipse um die Stelle, an die er springt. Die oberen Ecken erreicht er nie.
-  const [kx, ky, rx, ry] = dive === 0 ? [200, 165, 60, 56] : [200 + dive * 100, 142, 68, 46];
-  const f = weak ? 1.3 : 1;
+  // Als Torwart kommst du auch an flache Ecken heran.
+  const [kx, ky, rx, ry] = dive === 0 ? [200, 165, 60, 56] : [200 + dive * 100, you ? 158 : 142, 68, 46];
+  const f = (weak ? 1.3 : 1) * reach;
   const saved = ((x - kx) / (rx * f)) ** 2 + ((y - ky) / (ry * f)) ** 2 <= 1;
   return { ok:!saved, kind:saved ? 'save' : 'goal', x, y };
 }
@@ -2575,7 +2620,8 @@ function pkInfo(out, textOnly = false) {
   const team = (g.starter + g.kicks.length) % 2;
   const sh = g.phase === 'result' ? null : pkShooter(g, team);
   const who = p => `${p.no ? `Nr. ${esc(p.no)} ` : ''}<b>${esc(p.name)}</b>`;
-  const powerBar = `<div class="pk-power" aria-hidden="true"><span class="weak">zu schwach</span><span class="zone"></span><span class="hard">zu fest</span><i id="pk-needle"></i></div>`;
+  const z = g.lv.zone, pct = v => `${Math.round(v * 1000) / 10}%`;
+  const powerBar = `<div class="pk-power" aria-hidden="true"><span class="weak" style="width:${pct(PK_SWEET - z)}">zu schwach</span><span class="zone" style="width:${pct(2 * z)}"></span><span class="hard" style="width:${pct(1 - PK_SWEET - z)}">zu fest</span><i id="pk-needle"></i></div>`;
   if (g.phase === 'aim') { el.innerHTML = `<span class="pk-tag">Du schießt</span> ${who(sh)} legt sich den Ball hin. <b>Tippe ins Tor</b>, wohin du zielst.`; ctl.innerHTML = '<p class="pk-hint">Ecken sind schwer zu halten, aber riskant. Mit den Pfeiltasten zielen, Eingabe bestätigt.</p>'; }
   else if (g.phase === 'power') { el.innerHTML = `<span class="pk-tag">Du schießt</span> Jetzt die Schusskraft: <b>Stoppe den Balken im grünen Bereich.</b>`; ctl.innerHTML = `${powerBar}<button class="pk-shoot" data-pk-shoot>Schießen!</button>`; }
   else if (g.phase === 'keep') {
@@ -2801,6 +2847,8 @@ document.addEventListener('click', e => {
   else if (d.panel) { document.body.dataset.panel = d.panel; store.set('panel', d.panel); pressed(); centerStrip(); }
   else if (button.classList.contains('more')) { shownDays += STEP; renderMatches(); }
   else if ('share' in d) sharePage();
+  else if ('ics' in d) downloadIcs();
+  else if ('toTop' in d) scrollTo({ top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   else if (d.club) openSheet({ type:'club', id:Number(d.club) }, 'push' in d);
   else if (d.match) openSheet({ type:'match', id:Number(d.match) }, $('sheet').open);
   else if (d.tab) { current().tab = d.tab; renderSheet(false); }
@@ -2854,6 +2902,8 @@ function featGo(k) {
     else showNote('Als App installieren', /iPhone|iPad/.test(navigator.userAgent) ? 'In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.' : 'Im Browser-Menü (⋮) „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.');
   }
 }
+// „Nach oben“ erst zeigen, wenn man weit gescrollt hat.
+addEventListener('scroll', () => { const off = scrollY < 1400; if ($('to-top').hidden !== off) $('to-top').hidden = off; }, { passive:true });
 $('features').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('notify').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('sim').addEventListener('close', () => { pkStop(); pk.game = null; });
