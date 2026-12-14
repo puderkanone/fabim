@@ -42,6 +42,10 @@
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; background:var(--paper); color:var(--ink); font:500 16px/1.45 var(--f); font-variant-numeric:tabular-nums; }
   ::selection { background:var(--accent); color:#fff; }
+  :root { scrollbar-color:color-mix(in oklch, var(--ink) 28%, transparent) transparent; accent-color:var(--accent); caret-color:var(--accent); }
+  h1, h2, h3 { text-wrap:balance; }
+  p, li { text-wrap:pretty; }
+  a { text-underline-offset:3px; }
   :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
   button, select { font:inherit; color:inherit; }
   button { background:none; border:0; padding:0; cursor:pointer; text-align:inherit; }
@@ -72,7 +76,7 @@
   .panel-switch { display:none; width:100%; margin-bottom:16px; }
   .panel-switch button { flex:1; text-align:center; }
   .layout { display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); gap:28px; align-items:start; }
-  .panel { min-width:0; padding:18px 18px 20px; background:var(--card); border:2px solid var(--ink); border-radius:6px; box-shadow:7px 7px  0 var(--shade); }
+  .panel { min-width:0; padding:20px 20px 22px; background:var(--card); border:2px solid var(--ink); border-radius:8px; box-shadow:5px 5px 0 var(--shade); }
   .panel-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px; }
   h2 { position:relative; font:italic 900 extra-condensed 44px/.9 var(--f); text-transform:uppercase; padding-bottom:8px; }
   h2::after { content:""; position:absolute; left:0; bottom:0; width:52px; height:5px; background:var(--accent); transform:skewX(-16deg); }
@@ -108,6 +112,9 @@
   .team-btn b { font-weight:700; font-size:16px; line-height:1.15; }
   .team-btn:hover b { text-decoration:underline 2px var(--accent); text-underline-offset:4px; }
   .crest { width:30px; height:30px; flex:none; object-fit:contain; }
+  .crest-x { display:inline-grid; place-items:center; border-radius:50%; background:var(--soft); color:var(--muted); font:800 10px/1 var(--f); letter-spacing:.02em; }
+  .hero-crest .crest-x { width:64px; height:64px; font-size:18px; }
+  .ico { width:22px; height:22px; flex:none; display:block; }
   td.pts { font:italic 900 24px/1 var(--f); }
   .goals { color:var(--muted); }
   .form { display:inline-flex; gap:2px; }
@@ -228,7 +235,8 @@
   .next-game p { margin:0; }
   .next-game b { font-weight:800; }
   .next-game .pct { margin-left:auto; text-align:right; font-size:13px; color:var(--muted); }
-  .next-game .pct b { display:block; font:italic 900 34px/1 var(--f); color:var(--accent); }
+  .next-game .pct { flex:none; }
+  .next-game .pct b { display:block; font:italic 900 34px/1 var(--f); color:var(--accent); white-space:nowrap; }
   .mini { width:100%; border-collapse:collapse; }
   .mini th, .mini td { padding:8px 6px; text-align:right; border-bottom:1px solid var(--line); }
   .mini th { font:800 12px/1 var(--f); text-transform:uppercase; letter-spacing:.08em; color:var(--muted); border-bottom:2px solid var(--ink); }
@@ -391,12 +399,17 @@
 
   .source { margin:20px 0 0; font-size:13px; color:var(--muted); }
   .wait, .fail { padding:28px 8px; text-align:center; color:var(--muted); }
-  .fail button { margin-top:12px; padding:10px 18px; border:2px solid var(--ink); border-radius:4px; background:var(--ink); color:var(--paper); font-weight:800; }
+  .fail p { margin:0; }
+  .fail b { color:var(--ink); font-size:17px; }
+  .fail .why { margin:6px auto 14px; max-width:42ch; font-size:14px; }
+  .fail button { padding:10px 18px; border:2px solid var(--ink); border-radius:6px; background:var(--ink); color:var(--paper); font-weight:800; }
+  .fail button:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
 
   /* Mein Verein */
-  .mine { display:grid; grid-template-columns:minmax(240px, 1.15fr) repeat(3, minmax(0, 1fr)); margin:0 0 26px; background:var(--card); border:2px solid var(--ink); border-radius:6px; box-shadow:7px 7px  0 var(--shade); overflow:hidden; }
+  .mine { display:grid; grid-template-columns:minmax(240px, 1.15fr) repeat(3, minmax(0, 1fr)); margin:0 0 26px; background:var(--card); border:2px solid var(--ink); border-radius:8px; box-shadow:5px 5px 0 var(--shade); overflow:hidden; }
   .mine[hidden] { display:none; }
-  .mine.empty { display:block; padding:12px 16px; box-shadow:none; border:2px dashed var(--line); color:var(--muted); font-size:15px; background:none; }
+  .mine.empty { display:flex; align-items:center; gap:14px; padding:12px 16px; box-shadow:none; border:1.5px solid var(--line); color:var(--muted); font-size:15px; background:var(--card); }
+  .mine.empty .ico { width:36px; height:36px; padding:8px; border-radius:50%; background:var(--accent-soft); color:var(--accent); }
   .mine.empty p { margin:0; }
   .mine.empty b { color:var(--ink); }
   .mine-club { position:relative; display:flex; align-items:center; gap:14px; padding:14px 16px; background:var(--club); color:var(--on-club); overflow:hidden; text-align:left; }
@@ -487,11 +500,12 @@
   }
   :root[data-theme="dark"] .live-band { --ink: oklch(0.11 0.01 260); --paper: oklch(0.95 0.004 250); border:1px solid var(--line); }
   .top-tools { display:flex; align-items:center; gap:10px; }
-  .theme-btn { display:grid; place-items:center; width:46px; height:46px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--ink); font-size:21px; line-height:1; }
-  .theme-btn:hover { background:var(--soft); }
+  .theme-btn { display:grid; place-items:center; width:46px; height:46px; border:2px solid var(--ink); border-radius:6px; background:var(--card); color:var(--ink); font-size:21px; line-height:1; transition:background-color .15s, color .15s; }
+  .theme-btn:hover { background:var(--ink); color:var(--paper); }
+  .round .ico { width:19px; height:19px; }
 
   /* Tippspiel */
-  .tipp-sum { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:0 0 14px; padding:10px 12px; border:2px solid var(--ink); border-radius:4px; background:var(--soft); font-size:14px; }
+  .tipp-sum { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:0 0 16px; padding:12px 14px; border:1.5px solid var(--line); border-radius:6px; background:var(--soft); font-size:14px; }
   .tipp-sum b { font-weight:800; }
   .tipp-sum .big { font:italic 900 22px/1 var(--f); color:var(--accent); }
   .tipp-sum .rule { margin-left:auto; color:var(--muted); font-size:12px; }
@@ -539,27 +553,25 @@
   .feat-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:12px; }
   .feat { display:flex; flex-direction:column; gap:10px; padding:14px 16px 16px; border:2px solid var(--ink); border-radius:6px; background:var(--card); }
   .feat h3 { display:flex; align-items:center; gap:10px; margin:0; font:italic 900 22px/1.05 var(--f); text-transform:uppercase; }
-  .feat h3 i { font-style:normal; font-size:22px; }
+  .feat h3 i { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-style:normal; }
   .feat ul { display:grid; gap:6px; margin:0; padding-left:18px; font-size:14.5px; line-height:1.4; }
   .feat button { align-self:flex-start; margin-top:auto; padding:8px 12px; border:2px solid var(--ink); border-radius:4px; background:var(--ink); color:var(--paper); font-weight:800; font-size:14px; }
   .feat button + button { margin-top:0; background:var(--card); color:var(--ink); }
   .feat button:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
-  .feat-open { display:flex; align-items:center; gap:12px; width:100%; margin:-12px 0 26px; padding:11px 16px; border:2px solid var(--ink); border-radius:6px; background:var(--card); color:var(--ink); text-align:left; }
+  .promos { display:grid; grid-template-columns:minmax(0, 1.75fr) minmax(0, 1fr); gap:16px; margin:0 0 30px; }
+  .feat-open { display:grid; grid-template-columns:auto minmax(0, 1fr) auto; grid-template-areas:"i t go" "i s go"; align-items:center; column-gap:14px; row-gap:4px; width:100%; padding:14px 18px; border:2px solid var(--ink); border-radius:8px; background:var(--card); color:var(--ink); text-align:left; transition:background-color .15s; }
   .feat-open:hover { background:var(--soft); }
-  .feat-open i { display:grid; place-items:center; flex:none; width:26px; height:26px; border-radius:50%; background:var(--ink); color:var(--paper); font:italic 900 16px/1 Georgia, serif; }
-  .feat-open b { font:italic 900 20px/1 var(--f); text-transform:uppercase; }
-  .feat-open span { color:var(--muted); font-size:14px; }
-  .feat-open .go { margin-left:auto; color:var(--ink); font:900 22px/1 var(--f); }
+  .feat-open .ico { grid-area:i; width:30px; height:30px; color:var(--ink); }
+  .feat-open b { grid-area:t; font:italic 900 extra-condensed 26px/1 var(--f); text-transform:uppercase; }
+  .feat-open span:not(.go) { grid-area:s; color:var(--muted); font-size:14px; }
+  .feat-open .go { grid-area:go; color:var(--ink); font:900 24px/1 var(--f); transition:translate .2s cubic-bezier(.2, .8, .2, 1); }
+  .feat-open:hover .go { translate:3px 0; }
   @media (max-width:560px) {
     dialog#features { padding:16px 14px 18px; }
     .feat-grid { grid-template-columns:1fr; }
-    .feat-open { flex-wrap:wrap; gap:4px 10px; padding:11px 14px; }
-    .feat-open b { flex:1 1 0; min-width:0; font-size:18px; }
-    .feat-open span:not(.go) { flex-basis:100%; order:3; padding-left:36px; }
-    .sim-open { flex-wrap:wrap; gap:6px 12px; padding:14px 16px; }
-    .sim-open b { flex:1 1 0; min-width:0; font-size:30px; }
-    .sim-open span:not(.go) { flex-basis:100%; order:3; font-size:14px; }
-    .sim-open .go { padding:7px 12px; font-size:20px; white-space:nowrap; }
+    .promos { grid-template-columns:1fr; gap:12px; margin-bottom:24px; }
+    .feat-open { padding:12px 14px; column-gap:12px; }
+    .feat-open b { font-size:22px; }
   }
   .nt-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .nt-head h2 { margin:0; font:italic 900 extra-condensed 38px/1 var(--f); text-transform:uppercase; }
@@ -623,11 +635,17 @@
   }
 
   /* Elfmeter-Duell */
-  .sim-open { display:flex; align-items:center; gap:14px; width:100%; margin:0 0 26px; padding:14px 18px; border:2px solid var(--ink); border-radius:6px; background:var(--ink); color:var(--paper); text-align:left; box-shadow:6px 6px 0 var(--accent); }
-  .sim-open:hover { transform:translate(-1px, -1px); box-shadow:8px 8px 0 var(--accent); }
-  .sim-open b { font:italic 900 extra-condensed 32px/1 var(--f); text-transform:uppercase; }
-  .sim-open span { font-size:15px; opacity:.9; }
-  .sim-open .go { margin-left:auto; padding:7px 14px; border-radius:4px; background:var(--accent); color:#fff; font:italic 900 22px/1 var(--f); }
+  .sim-open { display:grid; grid-template-columns:minmax(0, 1fr) auto; grid-template-areas:"t go" "s go"; align-items:center; column-gap:16px; row-gap:6px; width:100%; padding:16px 20px; border:2px solid var(--ink); border-radius:8px; background:var(--ink); color:var(--paper); text-align:left; box-shadow:5px 5px 0 var(--accent); transition:transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s cubic-bezier(.2, .8, .2, 1); }
+  .sim-open:hover { transform:translate(-2px, -2px); box-shadow:7px 7px 0 var(--accent); }
+  .sim-open b { grid-area:t; font:italic 900 extra-condensed 36px/.95 var(--f); text-transform:uppercase; }
+  .sim-open span:not(.go) { grid-area:s; font-size:15px; opacity:.85; }
+  .sim-open .go { grid-area:go; padding:8px 16px; border-radius:4px; background:var(--accent); color:#fff; font:italic 900 22px/1 var(--f); white-space:nowrap; }
+  @media (max-width:560px) {
+    .sim-open { grid-template-areas:"t go" "s s"; column-gap:10px; padding:14px 16px; }
+    .sim-open b { font-size:28px; }
+    .sim-open span:not(.go) { font-size:14px; }
+    .sim-open .go { padding:7px 12px; font-size:20px; }
+  }
   :root[data-theme="dark"] .sim-open { --ink:oklch(0.11 0.01 260); --paper:oklch(0.95 0.004 250); border-color:var(--line); }
   dialog#sim { width:min(760px, 100vw); height:100dvh; max-width:none; max-height:none; margin:0 0 0 auto; padding:0; border:0; border-left:5px solid var(--ink); background:var(--paper); color:var(--ink); }
   dialog#sim::backdrop { background:oklch(0.1 0.01 260 / .55); }
@@ -693,6 +711,9 @@
   .pk-dive button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
   .pk-end { display:grid; gap:6px; margin:6px 0 18px; padding:22px; border:3px solid var(--ink); border-radius:8px; text-align:center; box-shadow:6px 6px 0 var(--ink); }
   .pk-end b { font:italic 900 extra-condensed 56px/1 var(--f); text-transform:uppercase; }
+  .pk-end b .ico { display:inline-block; width:.75em; height:.75em; vertical-align:-.04em; }
+  .pk-cup-t { display:flex; align-items:center; gap:8px; }
+  .pk-cup-t .ico { width:20px; height:20px; }
   .pk-end span { font-size:17px; }
   .pk-end.won { background:var(--win); color:#fff; }
   .pk-end.lost { background:var(--card); }
@@ -828,6 +849,21 @@
   <symbol id="jersey" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="currentColor"/><circle cx="20" cy="20" r="17" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="2"/><ellipse cx="13.5" cy="11.5" rx="7" ry="3.6" fill="#fff" fill-opacity=".4" transform="rotate(-25 13.5 11.5)"/></symbol>
   <symbol id="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#1c2b24" stroke-width="1.6"/><path fill="#1c2b24" d="m12 7.2 4 2.9-1.5 4.7h-5L8 10.1z"/><path fill="none" stroke="#1c2b24" stroke-width="1.4" d="M12 7.2V2.3M16 10.1l4.5-1.6M14.5 14.8l2.8 3.9M9.5 14.8l-2.8 3.9M8 10.1 3.5 8.5"/></symbol>
   <symbol id="arrow-in" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M9.8 20.6a2.3 2.3 0 0 0 4.4 0"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M12 6.8v7.4M8.9 11.2l3.1 3.1 3.1-3.1M10.6 18.3h2.8"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M5.4 18.6l1.5-1.5M17.1 6.9l1.5-1.5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4M7.8 14h2.4M13.8 14h2.4M7.8 17.2h2.4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.8"/><path d="M12 7.6h.01" stroke-width="2.8"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5.1 5.1a9.8 9.8 0 0 0 0 13.8M18.9 5.1a9.8 9.8 0 0 1 0 13.8"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.2"/><path d="M3.5 9.3h17M3.5 14.6h17M8.8 4v16"/></symbol>
+  <symbol id="i-ball" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m12 7.4 4 2.9-1.5 4.7h-5L8 10.3z"/><path d="M12 7.4V2.6M16 10.3l4.4-1.4M14.5 15l2.7 3.9M9.5 15l-2.7 3.9M8 10.3 3.6 8.9"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 19.5 5.6v5.8c0 4.7-3.2 8.3-7.5 9.8-4.3-1.5-7.5-5.1-7.5-9.8V5.6z"/><path d="m12 8.2 1.2 2.5 2.7.4-2 1.9.5 2.7L12 14.4l-2.4 1.3.5-2.7-2-1.9 2.7-.4z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-goal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 19.5V5.5h18.8v14"/><path d="M6.5 5.5v14M10.4 5.5v14M14.3 5.5v14M18.2 5.5v14M2.6 9.6h18.8M2.6 13.8h18.8" stroke-width="1.1" opacity=".7"/><path d="M1.5 19.5h21"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10.6 18.3h2.8"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3.8h9v5.4a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.8H4.3v1.4a3.2 3.2 0 0 0 3.4 3.2M16.5 5.8h3.2v1.4a3.2 3.2 0 0 1-3.4 3.2M12 13.7v3.4M8.3 20.5h7.4M9.6 17.1h4.8v3.4H9.6z"/></symbol>
   <symbol id="cross" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 <div class="board">
@@ -845,9 +881,9 @@
     <button data-liga="bl2">2. Liga</button>
     <button data-liga="cl">Champions League</button>
   </div>
-  <button class="theme-btn" data-notify aria-label="Mitteilungen einrichten" title="Mitteilungen aufs Handy">🔔</button>
-  <button class="theme-btn" id="install-btn" hidden aria-label="Als App installieren" title="Als App aufs Handy oder den PC">📲</button>
-  <button class="theme-btn" data-theme-toggle aria-label="Dunkles Design einschalten" title="Hell oder dunkel">☾</button>
+  <button class="theme-btn" data-notify aria-label="Mitteilungen einrichten" title="Mitteilungen aufs Handy"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></button>
+  <button class="theme-btn" id="install-btn" hidden aria-label="Als App installieren" title="Als App aufs Handy oder den PC"><svg class="ico" aria-hidden="true"><use href="#i-install"/></svg></button>
+  <button class="theme-btn" data-theme-toggle aria-label="Dunkles Design einschalten" title="Hell oder dunkel"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></button>
   </div>
 </header>
 <dialog id="notify" aria-labelledby="notify-title">
@@ -865,45 +901,45 @@
   <div class="nt-head"><h2 id="feat-title">Was die Seite <span>kann</span></h2><button class="round" data-feat-close aria-label="Schließen">×</button></div>
   <p class="feat-lead">Alles für die <b>1. und 2. Bundesliga</b> und die <b>Champions League</b>: oben den Wettbewerb wählen, der Rest passt sich an. Daten von OpenLigaDB und ESPN, live etwa jede Minute neu.</p>
   <div class="feat-grid">
-    <section class="feat"><h3><i aria-hidden="true">🔴</i>Live und heute</h3><ul>
+    <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-live"/></svg></i>Live und heute</h3><ul>
       <li>Live-Stand aller Spiele des Tages, Tore mit Torschütze und Minute</li>
       <li>Ohne Spiele heute: der ganze nächste Spieltag mit Countdown und Siegchance</li>
       <li>Hinweis, wenn in einem anderen Wettbewerb gerade gespielt wird</li></ul>
       <button data-feat-go="live">Zur Heute-Leiste ›</button></section>
-    <section class="feat"><h3><i aria-hidden="true">📊</i>Tabelle</h3><ul>
+    <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-table"/></svg></i>Tabelle</h3><ul>
       <li>Gesamt, nur Heim- oder nur Auswärtsspiele, Form der letzten fünf Spiele</li>
       <li>Pfeile zeigen, wer seit dem letzten Spieltag gestiegen oder gefallen ist</li>
       <li><b>Torjäger</b>-Liste und <b>Prognose</b>: die Saison tausendfach durchgespielt, Chancen auf Meister, Europa und Abstieg</li></ul>
       <button data-feat-go="table">Zur Tabelle ›</button> <button data-feat-go="outlook">Prognose ansehen ›</button></section>
-    <section class="feat"><h3><i aria-hidden="true">📅</i>Spiele</h3><ul>
+    <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-ball"/></svg></i>Spiele</h3><ul>
       <li>Alle Spieltage zum Durchblättern, Siegchance für jedes offene Spiel</li>
       <li>Spiel antippen: Aufstellungen auf dem Feld, Wechsel, Tore, Karten, live</li>
       <li>Vor dem Anpfiff ein <b>Vorbericht</b>: Platz, Form, Tore, erwartete Tore, direkter Vergleich</li></ul>
       <button data-feat-go="games">Zu den Spielen ›</button></section>
-    <section class="feat"><h3><i aria-hidden="true">⭐</i>Vereine und „Mein Verein“</h3><ul>
+    <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-shield"/></svg></i>Vereine und „Mein Verein“</h3><ul>
       <li>Verein antippen: Bilanz, Platzierungskurve, Heim und Auswärts, alle Spiele, Vergleich mit einem anderen Verein, Aufstellung</li>
       <li>☆ <b>Als meinen Verein merken</b>: steht oben mit Countdown zum nächsten Spiel, ist überall markiert</li>
       <li><b>Tor-Alarm</b> mit Pfiff und Pop-up, solange die Seite offen ist</li></ul>
       <button data-feat-go="club">Vereinsseite öffnen ›</button></section>
-    <section class="feat"><h3><i aria-hidden="true">🎯</i>Tippspiel</h3><ul>
+    <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-target"/></svg></i>Tippspiel</h3><ul>
       <li>Ergebnisse tippen mit + und −, Punkte: Volltreffer 3, Tordifferenz 2, Tendenz 1</li>
       <li><b>Mit Prognose füllen</b>: wahrscheinlichste Ergebnisse auf einen Tipp</li>
       <li><b>Tabelle mit deinen Tipps</b>: so stünde es, wenn alles eintrifft</li></ul>
       <button data-feat-go="tipps">Zum Tippspiel ›</button></section>
-    <section class="feat"><h3><i aria-hidden="true">🥅</i>Elfmeter-Duell</h3><ul>
+    <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-goal"/></svg></i>Elfmeter-Duell</h3><ul>
       <li>Selbst schießen (zielen, Kraft stoppen) und selbst halten (Ecke wählen)</li>
       <li>Echte Vereine, echte Schützen aus dem Kader, drei Schwierigkeitsstufen</li>
       <li><b>Pokal</b> über drei Runden, deine Bilanz bleibt auf dem Gerät</li></ul>
       <button data-feat-go="elfer">Elfmeter starten ›</button></section>
-    <section class="feat"><h3><i aria-hidden="true">🔔</i>Mitteilungen per Telegram</h3><ul>
+    <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-bell"/></svg></i>Mitteilungen per Telegram</h3><ul>
       <li>Freitag: wer am Wochenende spielt · Montag: Ergebnisse · Dienstag: Champions League</li>
       <li>Tore deines Vereins sofort aufs Handy, auch wenn die Seite zu ist</li>
       <li>Den Bot fragen: <b>/heute</b>, <b>/naechstes</b>, <b>/tabelle</b>, <b>/test</b></li></ul>
       <button data-feat-go="notify">Mitteilungen einrichten ›</button></section>
-    <section class="feat"><h3><i aria-hidden="true">📱</i>Extras</h3><ul>
+    <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-phone"/></svg></i>Extras</h3><ul>
       <li><b>Als App</b> auf den Startbildschirm, zeigt ohne Internet den letzten Stand</li>
       <li><b>Teilen</b>: jeder Verein und jedes Spiel hat einen eigenen Link</li>
-      <li><b>📅 Kalender</b>: ein Spiel oder alle Spiele deines Vereins in den Handy-Kalender</li>
+      <li><b>Kalender</b>: ein Spiel oder alle Spiele deines Vereins in den Handy-Kalender</li>
       <li>Helles und dunkles Design</li></ul>
       <button data-feat-go="install">Als App installieren ›</button> <button data-feat-go="theme">Design wechseln ›</button></section>
   </div>
@@ -914,8 +950,10 @@
 <main>
   <section class="live-band" id="live" aria-label="Spiele heute" hidden></section>
   <section class="mine" id="mine" aria-label="Mein Verein" hidden></section>
+  <div class="promos">
   <button class="sim-open" data-sim-open><b>Elfmeter-Duell</b><span>Du schießt und hältst selbst, mit echten Vereinen und Schützen</span><span class="go">Los ›</span></button>
-  <button class="feat-open" data-feat-open><i aria-hidden="true">i</i><b>Was die Seite alles kann</b><span>Alle Funktionen auf einen Blick</span><span class="go">›</span></button>
+  <button class="feat-open" data-feat-open><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><b>Was die Seite alles kann</b><span>Alle Funktionen auf einen Blick</span><span class="go" aria-hidden="true">›</span></button>
+  </div>
   <div class="seg panel-switch" role="group" aria-label="Bereich">
     <button data-panel="table">Tabelle</button>
     <button data-panel="games">Spiele</button>
@@ -1026,7 +1064,16 @@ const get = async path => {
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
 };
-const crest = t => `<img class="crest" src="${esc(t.teamIconUrl)}" alt="" onerror="this.style.visibility='hidden'">`;
+// Wappen; lädt es nicht, steht dort ein Kürzel des Vereins statt einer Lücke.
+const crestIni = t => { const w = String(t.shortName || t.teamName || '?').replace(/[^\p{L}\d ]/gu, '').trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 3)).toUpperCase(); };
+const crest = t => `<img class="crest" src="${esc(t.teamIconUrl)}" alt="" data-ini="${esc(crestIni(t))}" onerror="crestFail(this)">`;
+function crestFail(img) {
+  const s = document.createElement('span');
+  s.className = `${img.className} crest-x`;
+  s.textContent = img.dataset.ini || '';
+  s.setAttribute('aria-hidden', 'true');
+  img.replaceWith(s);
+}
 const short = t => t.shortName || t.teamName;
 const endResult = m => m.matchResults.find(r => r.resultTypeID === 2);
 const kickoff = m => new Date(m.matchDateTimeUTC);
@@ -1432,7 +1479,7 @@ const SOURCE = 'Aufstellungen, Wechsel, Tore und Karten: ESPN (inoffizielle Schn
 let stack = [];                      // geöffnete Seiten, die oberste wird gezeigt
 const current = () => stack.at(-1);
 // Die Adresse folgt der offenen Seite: #bl1, #bl1/spiel/123, #cl/verein/45. So lässt sich alles teilen.
-const pageHash = () => { const p = current(); return `#${liga}${p ? `/${p.type === 'club' ? 'verein' : 'spiel'}/${p.id}` : ''}`; };
+const pageHash = () => { const p = $('sheet').open ? current() : null; return `#${liga}${p ? `/${p.type === 'club' ? 'verein' : 'spiel'}/${p.id}` : ''}`; };
 const syncHash = () => { try { history.replaceState(null, '', pageHash()); } catch {} };
 // Aus einem geteilten Link: Wettbewerb und Seite, die nach dem Laden aufgehen soll.
 let fromLink = (() => {
@@ -1498,12 +1545,13 @@ function renderSheet(refresh) {
   const run = page.type === 'club' ? renderClub : renderGame;
   Promise.resolve(run(page, refresh, token)).catch(e => {
     if (token !== clubRequest || refresh) return;
-    $('sheet-main').innerHTML = `<div class="fail"><p>${esc(e.message)}</p><button data-retry>Noch einmal versuchen</button></div>`;
+    $('sheet-main').innerHTML = failBox('Diese Seite ließ sich gerade nicht laden.', e.message, 'data-retry');
   });
 }
+const failBox = (title, detail, attr) => `<div class="fail" role="alert"><p><b>${esc(title)}</b></p><p class="why">${esc(!detail || /fetch|network|load failed|abort|timeout/i.test(detail) ? 'Keine Verbindung zum Server' : detail)}. Prüfe die Internetverbindung.</p><button ${attr}>Erneut versuchen</button></div>`;
 const setMain = (html, refresh) => { $('sheet-main').innerHTML = html; $('sheet-main').classList.toggle('calm', refresh); };
 const heroBar = () => `<div class="hero-bar">${stack.length > 1 ? `<button class="round" data-back>${arrow('up').replace('M5 1 9.5 8h-9z', 'M1 5 8 .5v9z')} Zurück</button>` : ''}
-  <span class="hero-actions">${icsGames(current()).length ? `<button class="round" data-ics aria-label="${current().type === 'club' ? 'Alle kommenden Spiele in den Kalender eintragen' : 'Spiel in den Kalender eintragen'}" title="In den Kalender"><span aria-hidden="true">📅</span><span class="lbl">Kalender</span></button>` : ''}<button class="round" data-share aria-label="Link zu dieser Seite teilen">Teilen</button><button class="round icon" data-close aria-label="Schließen"><svg><use href="#cross"/></svg></button></span></div>`;
+  <span class="hero-actions">${icsGames(current()).length ? `<button class="round" data-ics aria-label="${current().type === 'club' ? 'Alle kommenden Spiele in den Kalender eintragen' : 'Spiel in den Kalender eintragen'}" title="In den Kalender"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Kalender</span></button>` : ''}<button class="round" data-share aria-label="Link zu dieser Seite teilen">Teilen</button><button class="round icon" data-close aria-label="Schließen"><svg><use href="#cross"/></svg></button></span></div>`;
 function tabs(page, list) {
   $('sheet-tabs').hidden = false;
   $('sheet-tabs').innerHTML = list.map(([id, label]) => `<button role="tab" data-tab="${id}" aria-selected="${page.tab === id}">${label}</button>`).join('');
@@ -2034,7 +2082,7 @@ function goalAlert(m, info) {
 /* ---------- Hell oder dunkel ---------- */
 function themeButton() {
   const dark = document.documentElement.dataset.theme === 'dark', b = document.querySelector('[data-theme-toggle]');
-  b.textContent = dark ? '☀' : '☾';
+  b.innerHTML = `<svg class="ico" aria-hidden="true"><use href="#i-${dark ? 'sun' : 'moon'}"/></svg>`;
   b.setAttribute('aria-label', dark ? 'Helles Design einschalten' : 'Dunkles Design einschalten');
 }
 function toggleTheme() {
@@ -2127,7 +2175,7 @@ function renderMine() {
   box.hidden = false;
   if (!team) {
     box.className = 'mine empty';
-    box.innerHTML = '<p><b>Tipp:</b> Öffne deinen Verein und tippe auf <b>☆ Als meinen Verein merken</b>. Dann steht er hier oben mit Countdown zum nächsten Spiel.</p>';
+    box.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><p><b>Tipp:</b> Öffne deinen Verein und tippe auf <b>☆ Als meinen Verein merken</b>. Dann steht er hier oben mit Countdown zum nächsten Spiel.</p>';
     return;
   }
   box.className = 'mine';
@@ -2655,7 +2703,7 @@ function pkRender() {
     body.innerHTML = `<div class="pk-setup">
       <div class="sim-pick"><label>Dein Verein<select data-pk-team="home">${opts(pk.home)}</select></label><span class="vs">gegen</span><label>Gegner<select data-pk-team="away">${opts(pk.away)}</select></label></div>
       <div class="pk-levels" role="group" aria-label="Schwierigkeit">${Object.entries(PK_LEVEL).map(([k, v]) => `<button data-pk-level="${k}" aria-pressed="${pk.level === k}">${v.name}</button>`).join('')}</div>
-      <div class="pk-again"><button class="pk-go" data-pk-start>Zum Punkt ›</button><button class="pk-cup-btn" data-pk-cup>🏆 Pokal spielen<small>3 Runden, immer stärkere Gegner</small></button></div>
+      <div class="pk-again"><button class="pk-go" data-pk-start>Zum Punkt ›</button><button class="pk-cup-btn" data-pk-cup><span class="pk-cup-t"><svg class="ico" aria-hidden="true"><use href="#i-trophy"/></svg>Pokal spielen</span><small>3 Runden, immer stärkere Gegner</small></button></div>
       <ol class="pk-how">
         <li><b>Schießen:</b> Tippe ins Tor, wohin du zielst. Dann stoppst du den Kraftbalken im grünen Bereich. Zu fest geht er drüber, zu schwach hält der Torwart leichter.</li>
         <li><b>Halten:</b> Der Schütze läuft an. Tippe links, Mitte oder rechts, bevor er schießt. Sein Blick verrät manchmal die Ecke, aber nicht immer.</li>
@@ -2672,7 +2720,7 @@ function pkRender() {
     const line = `${esc(g.win === 0 ? me : them)} gewinnt ${Math.max(a, b)}:${Math.min(a, b)} im Elfmeterschießen.`;
     let head, buttons;
     if (!cup) { head = g.win === 0 ? 'Gewonnen!' : 'Verloren.'; buttons = '<button class="pk-go" data-pk-start>Revanche ›</button><button class="round" data-pk-setup>Andere Teams</button>'; }
-    else if (cup.won) { head = '🏆 Pokalsieger!'; buttons = '<button class="pk-go" data-pk-cup>Neuer Pokal ›</button><button class="round" data-pk-setup>Zur Auswahl</button>'; }
+    else if (cup.won) { head = '<svg class="ico" aria-hidden="true"><use href="#i-trophy"/></svg> Pokalsieger!'; buttons = '<button class="pk-go" data-pk-cup>Neuer Pokal ›</button><button class="round" data-pk-setup>Zur Auswahl</button>'; }
     else if (cup.out) { head = `Aus im ${roundName}.`; buttons = '<button class="pk-go" data-pk-cup>Neuer Pokal ›</button><button class="round" data-pk-setup>Zur Auswahl</button>'; }
     else { head = `${roundName} gewonnen!`; buttons = `<button class="pk-go" data-pk-cup-next>Weiter: ${CUP_ROUNDS[cup.round + 1]} gegen ${esc(short(clubOf(cup.opps[cup.round + 1])))} ›</button>`; }
     body.innerHTML = `${cupPath}<div class="pk-score" id="pk-score"></div>
@@ -2759,7 +2807,7 @@ async function renderScorers() {
   if (!$('table').querySelector('.scorers')) $('table').innerHTML = '<p class="wait">Torjäger werden geladen …</p>';
   let stats;
   try { stats = await espn(`${ESPN_LEAGUE[league]}/statistics`, 600e3); }
-  catch (e) { if (tableMode === 'scorers' && data.league === league) $('table').innerHTML = `<p class="wait">${esc(e.message)}</p>`; return; }
+  catch (e) { if (tableMode === 'scorers' && data.league === league) $('table').innerHTML = failBox('Die Torjäger-Liste von ESPN kommt gerade nicht an.', e.message, 'data-scorers-retry'); return; }
   if (tableMode !== 'scorers' || data.league !== league) return;
   const goals = scorerKind === 'goals';
   const list = (stats.stats?.find(x => x.name === (goals ? 'goalsLeaders' : 'assistsLeaders'))?.leaders ?? []).slice(0, 30);
@@ -2814,7 +2862,8 @@ async function load() {
     setStatus(`${LEAGUE_NAME[league]} ${season}/${String(season + 1).slice(2)}${next ? ` · als Nächstes <span class="circled">${dayName(next)}</span>` : ''} · Stand ${clock(new Date())} Uhr`);
   } catch (e) {
     if (id !== request) return;
-    if (data?.league !== league) $('matches').innerHTML = $('table').innerHTML = '';
+    // Ohne Daten keine leere Fläche: verständlicher Hinweis und ein Knopf für den neuen Versuch.
+    if (data?.league !== league) $('matches').innerHTML = $('table').innerHTML = failBox(league === 'cl' ? 'Die Daten der Champions League kommen gerade nicht an.' : 'Die Spieldaten von OpenLigaDB kommen gerade nicht an.', e.message, 'data-reload');
     setStatus(`Laden fehlgeschlagen (${esc(e.message)}). Internetverbindung prüfen, neuer Versuch in einer Minute.`);
   }
 }
@@ -2854,6 +2903,8 @@ document.addEventListener('click', e => {
   else if (d.tab) { current().tab = d.tab; renderSheet(false); }
   else if ('back' in d) { stack.pop(); renderSheet(false); }
   else if ('retry' in d) renderSheet(false);
+  else if ('reload' in d) { $('matches').innerHTML = $('table').innerHTML = '<p class="wait">Wird geladen …</p>'; setStatus('Lädt …'); load(); }
+  else if ('scorersRetry' in d) renderScorers();
   else if ('close' in d) $('sheet').close();
 });
 document.addEventListener('change', e => {
