@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fußball – Bundesliga und Champions League</title>
+<meta name="description" content="1. und 2. Bundesliga und Champions League: Live-Stand, Tabelle, Prognose, Tippspiel und Simulator.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Fußball">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161d" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&display=swap">
 <style>
@@ -434,6 +441,11 @@
   .lc-row b { overflow:hidden; font-weight:700; font-size:15px; white-space:nowrap; text-overflow:ellipsis; }
   .lc-row .n { min-width:1ch; font:italic 900 26px/1 var(--f); text-align:right; }
   .lc.done .lost { opacity:.5; }
+  .lc-top .cd { padding:3px 6px; border-radius:3px; background:oklch(1 0 0 / .12); letter-spacing:.02em; text-transform:none; font-weight:700; }
+  .lc-odds { display:flex; gap:2px; height:5px; margin-top:2px; border-radius:3px; overflow:hidden; }
+  .lc-odds i { display:block; min-width:2px; }
+  .lc-odds i:nth-child(2) { background:oklch(1 0 0 / .3); }
+  .lc-odds-t { display:flex; justify-content:space-between; font-size:11px; font-weight:700; opacity:.8; }
   .lc-goal { overflow:hidden; padding-top:6px; border-top:1px solid oklch(1 0 0 / .14); font-size:12px; white-space:nowrap; text-overflow:ellipsis; opacity:.85; }
   .lc .tor { padding:3px 7px; border-radius:3px; background:oklch(0.72 0.18 35); color:var(--ink); font-size:12px; letter-spacing:.08em; }
   .lc.goal { animation:goal-band 1.4s ease-out 3; }
@@ -502,6 +514,13 @@
   .nt-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .nt-head h2 { margin:0; font:italic 900 extra-condensed 38px/1 var(--f); text-transform:uppercase; }
   .nt-lead { margin:10px 0 12px; font-size:16px; }
+  .theme-btn[hidden], .offline[hidden], .nt-bot[hidden] { display:none; }
+  .nt-bot { display:flex; align-items:center; gap:9px; margin:0 0 12px; padding:9px 12px; border:2px solid var(--line); border-radius:5px; font-size:14px; font-weight:600; }
+  .nt-bot i { flex:none; width:11px; height:11px; border-radius:50%; background:var(--muted); }
+  .nt-bot.on i { background:var(--win); }
+  .nt-bot.wait i { background:oklch(0.75 0.15 80); }
+  .nt-bot.off i { background:var(--loss); }
+  .offline { position:fixed; left:50%; bottom:16px; z-index:55; padding:9px 16px; transform:translateX(-50%); border:2px solid var(--ink); border-radius:999px; background:var(--card); color:var(--ink); font-weight:700; font-size:14px; box-shadow:3px 3px 0 var(--shade); white-space:nowrap; }
   .nt-steps { margin:0 0 14px; padding-left:22px; font-size:15px; }
   .nt-steps li + li { margin-top:6px; }
   .nt-steps a { color:var(--accent); font-weight:800; }
@@ -682,7 +701,10 @@
   @media (max-width:560px) {
     .sim-coach { padding:12px; }
     .sim-coach-row { grid-template-columns:1fr; gap:5px; }
-    .sim-coach-row .seg button { padding:6px 9px; font-size:13px; }
+    .sim-coach-row .seg { display:flex; flex-wrap:wrap; gap:2px; width:100%; background:var(--ink); }
+    .sim-coach-row .seg button { flex:1 1 auto; padding:8px 9px; font-size:13px; background:var(--card); }
+    .sim-coach-row .seg button + button { border-left:0; }
+    .sim-coach-row .seg button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
     .sim-over::before { font-size:30px; }
     .sim-duel span { font-size:17px; }
     .sim-duel .crest { width:26px; height:26px; }
@@ -742,7 +764,10 @@
     .board { padding:14px 10px 30px; }
     .top { padding-bottom:12px; margin-bottom:18px; }
     .slashes i { width:8px; height:40px; }
-    .league button { font-size:15px; padding:10px 10px; }
+    .top-tools { display:grid; grid-template-columns:minmax(0, 1fr) auto auto auto; gap:6px; width:100%; }
+    .league { display:flex; min-width:0; }
+    .league button { flex:1 1 auto; min-width:0; font-size:13px; padding:10px 6px; }
+    .top-tools .theme-btn { width:40px; height:40px; font-size:18px; }
     .panel { padding:12px 8px 14px; box-shadow:4px 4px  0 var(--shade); }
     h2 { font-size:36px; }
     .standings td, .standings th { padding-left:3px; padding-right:3px; }
@@ -805,12 +830,14 @@
     <button data-liga="cl">Champions League</button>
   </div>
   <button class="theme-btn" data-notify aria-label="Mitteilungen einrichten" title="Mitteilungen aufs Handy">🔔</button>
+  <button class="theme-btn" id="install-btn" hidden aria-label="Als App installieren" title="Als App aufs Handy oder den PC">📲</button>
   <button class="theme-btn" data-theme-toggle aria-label="Dunkles Design einschalten" title="Hell oder dunkel">☾</button>
   </div>
 </header>
 <dialog id="notify" aria-labelledby="notify-title">
   <div class="nt-head"><h2 id="notify-title">Mitteilungen</h2><button class="round" data-notify-close aria-label="Schließen">×</button></div>
   <p class="nt-lead">Kurze Nachrichten per <b>Telegram</b>, auch wenn die Seite zu ist. Kreuz an, was du willst.</p>
+  <p class="nt-bot" id="nt-bot" role="status" hidden></p>
   <div id="nt-body"></div>
   <p class="note">Abbestellen: dem Bot <b>/stop</b> schreiben, nachsehen: <b>/status</b>. Deine Auswahl liegt verschlüsselt im Projekt bei GitHub.</p>
 </dialog>
@@ -819,6 +846,7 @@
   <div class="sim-tabs" id="sim-tabs" role="tablist"></div>
   <div class="sim-body" id="sim-body"></div>
 </dialog>
+<div class="offline" id="offline" role="status" hidden>Offline · du siehst den zuletzt geladenen Stand</div>
 <div class="toast" id="toast" role="status" aria-live="assertive" hidden></div>
 <main>
   <section class="live-band" id="live" aria-label="Spiele heute" hidden></section>
@@ -1877,7 +1905,24 @@ function drawNotify() {
       <p class="nt-hint">Schickt dir eine Beispiel-Mitteilung, so siehst du, ob alles ankommt. Geht auch im Chat mit dem Befehl /test.</p>`;
   ntLink();
 }
+// Ob der Bot gerade läuft, steht öffentlich in den GitHub-Läufen (ohne Anmeldung lesbar).
+async function botStatus() {
+  const el = $('nt-bot');
+  try {
+    const res = await fetch('https://api.github.com/repos/puderkanone/fabim/actions/workflows/telegram-abos.yml/runs?per_page=5', { cache:'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    const runs = (await res.json()).workflow_runs ?? [];
+    const running = runs.find(r => r.status === 'in_progress');
+    const [state, text] = running && Date.now() - Date.parse(running.run_started_at) > 60e3 ? ['on', 'Der Bot ist online und antwortet in wenigen Sekunden.']
+      : running || runs.some(r => ['queued', 'pending', 'waiting', 'requested'].includes(r.status)) ? ['wait', 'Der Bot startet gerade neu. Nachrichten an ihn gehen nicht verloren.']
+      : ['off', 'Der Bot macht gerade Pause und ist spätestens in einer Stunde zurück. Nachrichten an ihn gehen nicht verloren.'];
+    el.className = `nt-bot ${state}`;
+    el.innerHTML = `<i aria-hidden="true"></i><span>${text}</span>`;
+    el.hidden = false;
+  } catch { el.hidden = true; }
+}
 async function renderNotify() {
+  if (TG_BOT) botStatus();
   const id = favId();
   ntTeam = null; ntState = id ? 'wait' : 'none';
   drawNotify();
@@ -1924,12 +1969,38 @@ function renderMine() {
     <div class="mine-cell"><small>Form, letzte 5</small>${formHtml(formOf(id))}<span class="meta">${row ? `${row.won} S · ${row.draw} U · ${row.lost} N · Tore ${row.goals}:${row.opponentGoals}` : ''}</span>
       <button class="alarm-btn" data-alarm aria-pressed="${alarm}" title="Ton, Vibration und Hinweis bei Toren deines Vereins, solange die Seite offen ist">Tor-Alarm: ${alarm ? 'an' : 'aus'}</button></div>`;
 }
+// "in 3 Std. 20 Min." bis zum Anpfiff
+function untilText(ms) {
+  const min = Math.max(1, Math.round(ms / 60e3));
+  if (min < 60) return `in ${min} Min.`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `in ${h} Std.${min % 60 ? ` ${min % 60} Min.` : ''}`;
+  const d = Math.round(h / 24);
+  return d === 1 ? 'morgen' : `in ${d} Tagen`;
+}
+// Siegchance als schmaler Balken in Vereinsfarben, darunter die Zahlen.
+function oddsHtml(m) {
+  if (!data.predict) return '';
+  let p;
+  try { p = percent(data.predict(m.team1.teamId, m.team2.teamId)); } catch { return ''; }
+  if (p.some(v => !Number.isFinite(v))) return '';
+  const [c1, c2] = [m.team1, m.team2].map(t => clubColor(t).color);
+  return `<span class="lc-odds" aria-hidden="true"><i style="width:${p[0]}%;background:${c1}"></i><i style="width:${p[1]}%"></i><i style="width:${p[2]}%;background:${c2}"></i></span>
+    <span class="lc-odds-t" aria-label="Siegchance: ${esc(short(m.team1))} ${p[0]} Prozent, Remis ${p[1]} Prozent, ${esc(short(m.team2))} ${p[2]} Prozent"><span>${p[0]} %</span><span>X ${p[1]} %</span><span>${p[2]} %</span></span>`;
+}
 function renderLive(now = new Date()) {
   const box = $('live'), today = berlinDay(now);
   const order = { live:0, pre:1, done:2 };
-  const list = data.matches.filter(m => berlinDay(kickoff(m)) === today).map(m => ({ m, ns:nowState(m, now) }))
+  let list = data.matches.filter(m => berlinDay(kickoff(m)) === today).map(m => ({ m, ns:nowState(m, now) }))
     .sort((x, y) => order[x.ns.st] - order[y.ns.st] || kickoff(x.m) - kickoff(y.m));
-  if (!list.length && !liveOthers.length) { box.hidden = true; box.innerHTML = ''; return; }
+  // Heute nichts los: die Spiele des nächsten Spieltags zeigen.
+  let ahead = null;
+  if (!list.length && !liveOthers.length) {
+    const next = data.matches.filter(m => !isDone(m) && kickoff(m) > now).sort((a, b) => kickoff(a) - kickoff(b));
+    if (!next.length) { box.hidden = true; box.innerHTML = ''; return; }
+    ahead = kickoff(next[0]);
+    list = next.filter(m => berlinDay(kickoff(m)) === berlinDay(ahead)).slice(0, 9).map(m => ({ m, ns:nowState(m, now) }));
+  }
   const running = list.filter(x => x.ns.st === 'live').length;
   const others = liveOthers.map(o => {
     const n = o.events.filter(ev => (ev.status ?? ev.competitions[0].status)?.type?.state === 'in').length;
@@ -1940,13 +2011,13 @@ function renderLive(now = new Date()) {
     const row = (t, own, other) => `<span class="lc-row ${ns.st === 'done' && own < other ? 'lost' : ''}">${crest(t)}<b>${esc(short(t))}</b><span class="n">${shown ? own : ''}</span></span>`;
     const label = ns.st === 'live' ? ns.label : ns.st === 'done' ? 'Ende' : ns.label;
     return `<button class="lc ${ns.st} ${flash ? 'goal' : ''}" data-match="${m.matchID}" aria-label="${esc(m.team1.teamName)} gegen ${esc(m.team2.teamName)}: ${shown ? `${ns.s1}:${ns.s2}, ${label}` : `Anpfiff ${label}`}">
-      <span class="lc-top"><span class="st">${esc(label)}</span>${flash ? '<span class="tor">Tor!</span>' : ''}</span>
+      <span class="lc-top"><span class="st">${esc(label)}</span>${flash ? '<span class="tor">Tor!</span>' : ns.st === 'pre' ? `<span class="cd">${untilText(kickoff(m) - now)}</span>` : ''}</span>
       ${row(m.team1, ns.s1, ns.s2)}${row(m.team2, ns.s2, ns.s1)}
-      ${last ? `<span class="lc-goal">⚽ ${goalText(last, m)}</span>` : ''}</button>`;
+      ${last ? `<span class="lc-goal">⚽ ${goalText(last, m)}</span>` : ns.st === 'pre' ? oddsHtml(m) : ''}</button>`;
   };
   box.hidden = false;
-  box.innerHTML = `<div class="live-head"><h2 class="live-title">${running ? '<span class="dot"></span>Live' : 'Heute'}</h2>
-      <span class="live-sub">${list.length ? `${list.length} ${list.length === 1 ? 'Spiel' : 'Spiele'}${running ? ` · ${running} ${running === 1 ? 'läuft' : 'laufen'}` : ''}` : 'Heute keine Spiele in diesem Wettbewerb'}${liveTime ? ` · aktualisiert ${clock(liveTime)} Uhr` : ''}</span>
+  box.innerHTML = `<div class="live-head"><h2 class="live-title">${running ? '<span class="dot"></span>Live' : ahead ? 'Als Nächstes' : 'Heute'}</h2>
+      <span class="live-sub">${ahead ? `${esc(dateShort(ahead))} · ${list.length} ${list.length === 1 ? 'Spiel' : 'Spiele'} · erster Anpfiff ${untilText(ahead - now)}` : list.length ? `${list.length} ${list.length === 1 ? 'Spiel' : 'Spiele'}${running ? ` · ${running} ${running === 1 ? 'läuft' : 'laufen'}` : ''}` : 'Heute keine Spiele in diesem Wettbewerb'}${liveTime ? ` · aktualisiert ${clock(liveTime)} Uhr` : ''}</span>
       ${others ? `<div class="live-others">${others}</div>` : ''}</div>
     ${list.length ? `<div class="live-strip">${list.map(card).join('')}</div>` : ''}`;
 }
@@ -2777,6 +2848,22 @@ setInterval(load, 60000);
 setInterval(() => { if (!document.hidden && needsLive()) liveSync(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && data) liveSync(); });
 load();
+
+// Als App: Seite und letzte Daten offline speichern (nur auf der echten Seite, nicht beim lokalen Testen).
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+let installPrompt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; $('install-btn').hidden = false; });
+addEventListener('appinstalled', () => { installPrompt = null; $('install-btn').hidden = true; });
+$('install-btn').addEventListener('click', async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice.catch(() => null);
+  installPrompt = null; $('install-btn').hidden = true;
+});
+const showOnline = () => { $('offline').hidden = navigator.onLine; if (navigator.onLine && data) load(); };
+addEventListener('online', showOnline);
+addEventListener('offline', showOnline);
+$('offline').hidden = navigator.onLine;
 </script>
 </body>
 </html>
