@@ -552,6 +552,41 @@
   dialog#quiz { width:min(640px, 96vw); max-height:92dvh; padding:20px 22px 22px; border:2px solid var(--ink); border-radius:8px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
   dialog#quiz::backdrop { background:oklch(0.1 0.01 260 / .55); }
   #quiz-title span { color:var(--accent); }
+  /* Tippen mit Freunden */
+  dialog#friends { width:min(600px, 96vw); max-height:92dvh; padding:20px 22px 22px; border:2px solid var(--ink); border-radius:8px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
+  dialog#friends::backdrop { background:oklch(0.1 0.01 260 / .55); }
+  #fr-title span { color:var(--accent); }
+  .fr-invite { margin:14px 0 4px; padding:14px 16px; border:2px solid var(--accent); border-radius:8px; background:var(--accent-soft); }
+  .fr-invite p { margin:0; font-size:16px; }
+  .fr-btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .fr-lead { margin:14px 0; font-size:15px; line-height:1.45; color:var(--muted); }
+  .fr-share { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; }
+  .fr-share label { display:grid; gap:4px; flex:1 1 180px; font:800 12px/1 var(--f); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .fr-share input { height:48px; padding:0 12px; border:2px solid var(--ink); border-radius:6px; background:var(--card); color:var(--ink); font:600 17px/1 var(--f); letter-spacing:0; text-transform:none; }
+  .fr-share .pk-go { display:inline-flex; align-items:center; justify-content:center; gap:10px; max-width:100%; padding:11px 20px; font-size:22px; white-space:nowrap; }
+  @media (max-width:560px) { .fr-share .pk-go { flex:1 1 100%; font-size:19px; padding:11px 14px; } }
+  .fr-share .pk-go .ico { width:22px; height:22px; }
+  .fr-msg { min-height:1.4em; margin:10px 0 0; font-size:14px; font-weight:700; overflow-wrap:anywhere; }
+  .fr-h { margin:14px 0 8px; font:italic 900 extra-condensed 26px/1 var(--f); text-transform:uppercase; }
+  .fr-rank { margin:0; padding:0; list-style:none; }
+  .fr-rank li { display:grid; grid-template-columns:2.2em minmax(0, 1fr) auto 36px; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .fr-rank li.me { background:var(--accent-soft); margin:0 -10px; padding-inline:10px; border-radius:6px; }
+  .fr-pl { font:italic 900 22px/1 var(--f); color:var(--muted); }
+  .fr-who { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; min-width:0; }
+  .fr-who b { font-size:17px; }
+  .fr-who small { color:var(--muted); font-size:12px; }
+  .fr-who .fr-meta { flex-basis:100%; }
+  .fr-pts { font:italic 900 28px/1 var(--f); text-align:right; white-space:nowrap; }
+  .fr-pts small { margin-left:4px; font:700 12px/1 var(--f); color:var(--muted); }
+  .fr-del { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; color:var(--muted); }
+  .fr-del:hover { background:var(--soft); color:var(--loss); }
+  .fr-del .ico { width:16px; height:16px; }
+  .fr-empty { margin:12px 0 0; color:var(--muted); font-size:14px; }
+  .tipp-act { display:inline-flex; align-items:center; gap:6px; }
+  .tipp-act .ico { width:16px; height:16px; }
+  .img-share { margin-top:12px; }
+  .img-share[hidden] { display:none; }
+  .day-acts { display:flex; flex-wrap:wrap; gap:8px; }
   #quiz .pk-go { padding:12px 22px; font-size:22px; white-space:nowrap; }
   .qz-lead { margin:12px 0; font-size:16px; line-height:1.45; }
   .qz-best { margin:0 0 16px; color:var(--muted); }
@@ -927,6 +962,8 @@
   <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
   <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3.8h9v5.4a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.8H4.3v1.4a3.2 3.2 0 0 0 3.4 3.2M16.5 5.8h3.2v1.4a3.2 3.2 0 0 1-3.4 3.2M12 13.7v3.4M8.3 20.5h7.4M9.6 17.1h4.8v3.4H9.6z"/></symbol>
   <symbol id="i-quiz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.6A2.6 2.6 0 0 1 6.6 3h10.8A2.6 2.6 0 0 1 20 5.6v7.8a2.6 2.6 0 0 1-2.6 2.6H11l-4.5 4v-4h0A2.6 2.6 0 0 1 4 13.4z"/><path d="M9.7 7.7a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.2"/><path d="M12 13.6h.01" stroke-width="2.6"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0"/><path d="M15.6 4.9a3.3 3.3 0 0 1 0 6.3M17.4 13.6a6.2 6.2 0 0 1 3.8 5.9"/></symbol>
   <symbol id="cross" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 <div class="board">
@@ -988,6 +1025,7 @@
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-target"/></svg></i>Tippspiel</h3><ul>
       <li>Ergebnisse tippen mit + und −, Punkte: Volltreffer 3, Tordifferenz 2, Tendenz 1</li>
       <li><b>Mit Prognose füllen</b>: wahrscheinlichste Ergebnisse auf einen Tipp</li>
+      <li><b>Mit Freunden tippen</b>: Tipps als Link schicken, gemeinsame Rangliste ohne Anmeldung</li>
       <li><b>Tabelle mit deinen Tipps</b>: so stünde es, wenn alles eintrifft</li></ul>
       <button data-feat-go="tipps">Zum Tippspiel ›</button></section>
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-goal"/></svg></i>Elfmeter-Duell</h3><ul>
@@ -1008,6 +1046,7 @@
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-phone"/></svg></i>Extras</h3><ul>
       <li><b>Als App</b> auf den Startbildschirm, zeigt ohne Internet den letzten Stand</li>
       <li><b>Teilen</b>: jeder Verein und jedes Spiel hat einen eigenen Link</li>
+      <li><b>Als Bild teilen</b>: Tabelle, Spieltag oder Quiz-Ergebnis als Bild fürs Handy</li>
       <li><b>Kalender</b>: ein Spiel oder alle Spiele deines Vereins in den Handy-Kalender</li>
       <li>Helles und dunkles Design</li></ul>
       <button data-feat-go="install">Als App installieren ›</button> <button data-feat-go="theme">Design wechseln ›</button></section>
@@ -1016,6 +1055,10 @@
 <dialog id="quiz" aria-labelledby="quiz-title">
   <div class="nt-head"><h2 id="quiz-title">Fußball-<span>Quiz</span></h2><button class="round" data-quiz-close aria-label="Schließen">×</button></div>
   <div id="quiz-body"></div>
+</dialog>
+<dialog id="friends" aria-labelledby="fr-title">
+  <div class="nt-head"><h2 id="fr-title">Tippen mit <span>Freunden</span></h2><button class="round" data-friends-close aria-label="Schließen">×</button></div>
+  <div id="friends-body"></div>
 </dialog>
 <button class="to-top" id="to-top" data-to-top hidden aria-label="Nach oben">↑</button>
 <div class="offline" id="offline" role="status" hidden>Offline · du siehst den zuletzt geladenen Stand</div>
@@ -1047,6 +1090,7 @@
       <p class="hint">Scrollt für sich. Verein antippen für Bilanz, Spiele, Vergleich und Aufstellung.</p>
       <div id="table"></div>
       <div class="legend" id="legend"></div>
+      <div class="img-share" id="table-share" hidden><button class="tipp-act" data-share-img="table"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Tabelle als Bild teilen</button></div>
       <section class="season" id="season" aria-labelledby="season-title" hidden></section>
     </section>
     <section class="panel" id="spiele" aria-labelledby="games-title">
@@ -1290,7 +1334,7 @@ function renderMatches() {
       <button class="day-arrow" data-day="${ids[i + 1] ?? ''}" ${i < ids.length - 1 ? '' : 'disabled'} aria-label="Nächster Spieltag">›</button>
     </nav>
     <div class="day-title"><div><h3>${dayName(games[0])}</h3><p>${range} · ${state}${dayPts.length ? ` · deine Tipps: <b>${dayPts.reduce((a, b) => a + b, 0)} Punkte</b>` : ''}</p></div>
-      ${day !== now ? `<button class="to-now" data-day="${now}">Zum aktuellen Spieltag</button>` : ''}</div>
+      <span class="day-acts">${day !== now ? `<button class="to-now" data-day="${now}">Zum aktuellen Spieltag</button>` : ''}<button class="tipp-act" data-share-img="day"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Als Bild</button></span></div>
     ${recap(day, games)}
     ${[...byDate].map(([date, list]) => `<h4 class="date-head">${date}</h4>` + list.map(gameCard).join('')).join('')}
     ${games.some(m => !m.matchIsFinished) ? '<p class="note">Die Prozente sind eine eigene Schätzung aus den Toren dieser und der letzten Saison, keine Wettquoten.</p>' : ''}`;
@@ -1353,6 +1397,7 @@ function showTippTable() {
 }
 function renderTable() {
   $('season').hidden = true;
+  $('table-share').hidden = tableMode !== 'all';
   if (tableMode === 'scorers') { renderScorers(); return; }
   if (tableMode === 'outlook') { renderOutlook(); return; }
   const legend = data.league === 'cl'
@@ -1601,7 +1646,7 @@ function quizRender() {
     const verdict = n === total ? 'Fußball-Experte!' : n >= total * 0.8 ? 'Stark!' : n >= total * 0.5 ? 'Solide.' : 'Da geht noch was.';
     body.innerHTML = `<div class="qz-end ${n >= total * 0.8 ? 'top' : ''}"><b>${n} von ${total}</b><span>${verdict}${quiz.best ? ' Neuer Bestwert!' : ''}</span></div>
       <ol class="qz-recap">${quiz.qs.map((q, k) => `<li class="${quiz.answers[k] ? 'ok' : 'no'}"><i class="qz-dot" aria-hidden="true"></i><span>${esc(q.q)} <small>${quiz.answers[k] ? 'richtig' : `richtig wäre: ${esc(q.opts[q.a].t)}`}</small></span></li>`).join('')}</ol>
-      <div class="pk-again"><button class="pk-go" data-quiz-start>Neue Runde ›</button></div>`;
+      <div class="pk-again"><button class="pk-go" data-quiz-start>Neue Runde ›</button><button class="round" data-share-img="quiz"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Ergebnis teilen</button></div>`;
     body.querySelector('[data-quiz-start]').focus();
     return;
   }
@@ -1786,6 +1831,196 @@ let fromLink = (() => {
   liga = hit[1];
   return hit[2] ? { league:hit[1], type:hit[2] === 'verein' ? 'club' : 'match', id:Number(hit[3]) } : null;
 })();
+/* ---------- Tippen mit Freunden: die Tipps reisen im Link, ohne Server ---------- */
+// Format: je Tipp zwei Zeichen für die Tore (0–f) und der Abstand zur vorigen Spiel-Nummer (Basis 36), getrennt durch Punkte.
+function packTipps(league) {
+  const list = Object.entries(tipps).filter(([k]) => k.startsWith(`${league}:`)).map(([k, t]) => [Number(k.split(':')[1]), t])
+    .filter(([id, t]) => id > 0 && Array.isArray(t)).sort((a, b) => a[0] - b[0]);
+  let prev = 0;
+  return list.map(([id, t]) => { const s = Math.min(15, t[0]).toString(36) + Math.min(15, t[1]).toString(36) + (id - prev).toString(36); prev = id; return s; }).join('.');
+}
+function unpackTipps(code) {
+  const out = {};
+  let prev = 0;
+  for (const part of String(code).split('.')) {
+    if (!/^[0-9a-f]{2}[0-9a-z]{1,9}$/.test(part)) continue;
+    prev += parseInt(part.slice(2), 36);
+    out[prev] = [parseInt(part[0], 36), parseInt(part[1], 36)];
+  }
+  return out;
+}
+const friends = (() => { try { const f = JSON.parse(store.get('friends') ?? '{}'); return f && typeof f === 'object' ? f : {}; } catch { return {}; } })();
+const saveFriends = () => store.set('friends', JSON.stringify(friends));
+let tippName = store.get('tippName') ?? '';
+// Ein geöffneter Freundes-Link: #tipps/<Wettbewerb>/<Name>/<Code>
+let tippInvite = (() => {
+  const hit = /^#tipps\/(bl1|bl2|cl)\/([^/]{1,120})\/([0-9a-z.]{3,8000})$/.exec(location.hash);
+  if (!hit) return null;
+  liga = hit[1];
+  let name = '';
+  try { name = decodeURIComponent(hit[2]).replace(/\s+/g, ' ').trim().slice(0, 24); } catch {}
+  const t = unpackTipps(hit[3]);
+  return name && Object.keys(t).length ? { league:hit[1], name, tipps:t } : null;
+})();
+function friendScore(map) {
+  let pts = 0, n = 0, full = 0, open = 0;
+  for (const m of data.matches) {
+    const t = map[m.matchID];
+    if (!t) continue;
+    if (isDone(m)) { const r = endResult(m), p = tippPoints(t, r.pointsTeam1, r.pointsTeam2); pts += p; n++; if (p === 3) full++; }
+    else open++;
+  }
+  return { pts, n, full, open };
+}
+const myTippMap = () => Object.fromEntries(Object.entries(tipps).filter(([k]) => k.startsWith(`${data.league}:`)).map(([k, t]) => [k.split(':')[1], t]));
+function openFriends(invite = null) {
+  if (!data) return;
+  if (!$('friends').open) $('friends').showModal();
+  renderFriends(invite);
+}
+function renderFriends(invite = null) {
+  const lg = data.league, body = $('friends-body');
+  const rows = [{ name:tippName || 'Du', me:true, ...friendScore(myTippMap()) },
+    ...Object.entries(friends).filter(([, f]) => f[lg]).map(([name, f]) => ({ name, ...friendScore(f[lg]) }))]
+    .sort((a, b) => b.pts - a.pts || b.full - a.full || a.name.localeCompare(b.name, 'de'));
+  const own = invite && invite.name === tippName;
+  body.innerHTML = `${invite ? `<div class="fr-invite" data-invite>${own
+      ? `<p>Das ist dein eigener Link mit ${Object.keys(invite.tipps).length} Tipps. Schick ihn an Freunde, dann stehst du in ihrer Rangliste.</p>`
+      : `<p><b>${esc(invite.name)}</b> hat dir ${Object.keys(invite.tipps).length} Tipps für die ${LEAGUE_NAME[lg]} geschickt.</p>
+        <div class="fr-btns"><button class="tipp-act strong" data-friend-add>Zur Rangliste hinzufügen</button><button class="tipp-act" data-friend-skip>Nein danke</button></div>`}</div>` : ''}
+    <p class="fr-lead">Schick deinen Link an Freunde. Öffnen sie ihn, stehst du in ihrer Rangliste. Schicken sie dir ihren Link, stehen sie in deiner. Keine Anmeldung, alles bleibt auf euren Geräten. Neue Tipps? Den Link einfach noch mal schicken.</p>
+    <div class="fr-share"><label>Dein Name<input id="fr-name" maxlength="24" value="${esc(tippName)}" placeholder="z. B. Fabi" autocomplete="nickname"></label>
+      <button class="pk-go" data-friend-share><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Meine Tipps teilen</button></div>
+    <p class="fr-msg" id="fr-msg" role="status"></p>
+    <h3 class="fr-h">Rangliste · ${LEAGUE_NAME[lg]}</h3>
+    <ol class="fr-rank">${rows.map((r, i) => `<li class="${r.me ? 'me' : ''}"><span class="fr-pl">${i + 1}.</span>
+      <span class="fr-who"><b>${esc(r.name)}</b>${r.me && tippName ? ' <small>du</small>' : ''}<small class="fr-meta">${r.n} ${r.n === 1 ? 'Spiel' : 'Spiele'} gewertet · ${r.full} Volltreffer${r.open ? ` · ${r.open} offen` : ''}</small></span>
+      <b class="fr-pts">${r.pts}<small>Pkt.</small></b>${r.me ? '' : `<button class="fr-del" data-friend-del="${esc(r.name)}" aria-label="${esc(r.name)} aus der Rangliste nehmen"><svg class="ico" aria-hidden="true"><use href="#cross"/></svg></button>`}</li>`).join('')}</ol>
+    ${rows.length === 1 ? '<p class="fr-empty">Noch niemand außer dir. Sobald dir jemand seinen Link schickt und du ihn öffnest, erscheint er hier.</p>' : ''}`;
+  body._invite = invite;
+}
+const frMsg = text => { const el = $('fr-msg'); if (el) el.textContent = text; };
+async function shareTipps() {
+  const name = ($('fr-name')?.value ?? tippName).replace(/\s+/g, ' ').trim().slice(0, 24);
+  if (!name) { frMsg('Trag erst deinen Namen ein, damit deine Freunde wissen, von wem die Tipps sind.'); $('fr-name')?.focus(); return; }
+  tippName = name; store.set('tippName', name);
+  const code = packTipps(data.league);
+  if (!code) { frMsg('Du hast in diesem Wettbewerb noch nichts getippt. Tippe ein paar Spiele, dann klappt das Teilen.'); return; }
+  const url = `${location.origin}${location.pathname}#tipps/${data.league}/${encodeURIComponent(name)}/${code}`;
+  try {
+    if (navigator.share) { await navigator.share({ title:`Tipps von ${name}`, text:`Meine Tipps für die ${LEAGUE_NAME[data.league]}. Öffne den Link, dann stehe ich in deiner Tipp-Rangliste.`, url }); return; }
+    await navigator.clipboard.writeText(url);
+    frMsg('Link kopiert. Schick ihn deinen Freunden, zum Beispiel per WhatsApp.');
+  } catch (e) { if (e?.name !== 'AbortError') frMsg(`Teilen ging nicht. Hier der Link zum Kopieren: ${url}`); }
+}
+function addFriend() {
+  const inv = $('friends-body')._invite;
+  if (!inv) return;
+  friends[inv.name] = { ...(friends[inv.name] ?? {}), [inv.league]:inv.tipps, at:Date.now() };
+  saveFriends();
+  renderFriends();
+  frMsg(`${inv.name} steht jetzt in deiner Rangliste.`);
+  renderMatches();
+}
+function removeFriend(name) {
+  const f = friends[name];
+  if (!f) return;
+  delete f[data.league];
+  if (!Object.keys(f).some(k => LEAGUE_NAME[k])) delete friends[name];
+  saveFriends();
+  renderFriends();
+  renderMatches();
+}
+
+/* ---------- Als Bild teilen: Tabelle, Spieltag, Quiz-Ergebnis ---------- */
+async function shareImage(kind) {
+  if (!data) return;
+  try { await Promise.all([document.fonts.load('italic 900 60px Archivo'), document.fonts.load('700 30px Archivo'), document.fonts.load('600 26px Archivo')]); } catch {}
+  const W = 1080, pad = 64, F = 'Archivo, "Arial Narrow", sans-serif', lg = LEAGUE_NAME[data.league];
+  const ink = '#f3f4f7', dim = '#a9aebb', red = '#ff4a36', bg = '#14161c', band = '#1c1f27';
+  let title, sub, H, draw, name, text;
+  if (kind === 'table') {
+    const T = data.table, rowH = T.length > 20 ? 50 : 64;
+    title = 'Tabelle'; sub = `${lg} · Stand ${new Date().toLocaleDateString('de-DE')}`; name = 'tabelle'; text = `Tabelle der ${lg}`;
+    H = 300 + 50 + T.length * rowH + 110;
+    draw = (g, y0) => {
+      g.font = `700 22px ${F}`; g.fillStyle = dim; g.textAlign = 'right';
+      [['Sp.', W - pad - 300], ['Diff.', W - pad - 160], ['Pkt.', W - pad]].forEach(([t, x]) => g.fillText(t.toUpperCase(), x, y0 + 30));
+      g.textAlign = 'left'; g.fillText('VEREIN', pad + 120, y0 + 30);
+      T.forEach((t, i) => {
+        const y = y0 + 50 + i * rowH, team = data.teams[t.teamInfoId] ?? t, mid = y + rowH / 2;
+        if (i % 2 === 0) { g.fillStyle = band; g.fillRect(pad - 16, y, W - 2 * pad + 32, rowH); }
+        g.fillStyle = clubColor(team).color; g.fillRect(pad - 16, y, 8, rowH);
+        g.textBaseline = 'middle';
+        g.fillStyle = ink; g.font = `italic 900 ${rowH > 55 ? 34 : 28}px ${F}`; g.textAlign = 'right'; g.fillText(String(i + 1), pad + 70, mid);
+        g.textAlign = 'left'; g.font = `700 ${rowH > 55 ? 32 : 27}px ${F}`; g.fillText(short(team), pad + 120, mid, W - 2 * pad - 520);
+        g.textAlign = 'right'; g.font = `600 ${rowH > 55 ? 28 : 24}px ${F}`; g.fillStyle = dim;
+        g.fillText(String(t.matches), W - pad - 300, mid); g.fillText(`${t.goalDiff > 0 ? '+' : ''}${t.goalDiff}`, W - pad - 160, mid);
+        g.fillStyle = ink; g.font = `italic 900 ${rowH > 55 ? 38 : 32}px ${F}`; g.fillText(String(t.points), W - pad, mid);
+        g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      });
+    };
+  } else if (kind === 'day') {
+    const games = data.matches.filter(m => m.group.groupOrderID === (day ?? currentDay())).sort((a, b) => kickoff(a) - kickoff(b));
+    if (!games.length) return;
+    const rowH = 84;
+    title = dayName(games[0]); sub = `${lg} · ${dateShort(kickoff(games[0]))}${games.length > 1 ? ` bis ${dateShort(kickoff(games.at(-1)))}` : ''}`; name = 'spieltag'; text = `${dayName(games[0])}, ${lg}`;
+    H = 300 + 20 + games.length * rowH + 110;
+    draw = (g, y0) => {
+      const cx = W / 2;
+      games.forEach((m, i) => {
+        const y = y0 + 20 + i * rowH, mid = y + rowH / 2, ns = nowState(m);
+        if (i % 2 === 0) { g.fillStyle = band; g.fillRect(pad - 16, y, W - 2 * pad + 32, rowH); }
+        g.textBaseline = 'middle'; g.font = `700 32px ${F}`; g.fillStyle = ink;
+        g.textAlign = 'right'; g.fillText(short(m.team1), cx - 90, mid, cx - 90 - pad);
+        g.textAlign = 'left'; g.fillText(short(m.team2), cx + 90, mid, cx - 90 - pad);
+        const played = ns.st !== 'pre';
+        g.fillStyle = played ? ink : '#2a2e38'; g.fillRect(cx - 70, mid - 26, 140, 52);
+        g.textAlign = 'center'; g.fillStyle = played ? bg : dim; g.font = played ? `italic 900 36px ${F}` : `700 26px ${F}`;
+        g.fillText(played ? `${ns.s1}:${ns.s2}` : clock(kickoff(m)), cx, mid + 1);
+        if (ns.st === 'live') { g.fillStyle = red; g.font = `800 18px ${F}`; g.fillText('LIVE', cx, mid - 38); }
+        g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      });
+    };
+  } else {
+    if (!quiz.qs.length || quiz.i < quiz.qs.length) return;
+    title = 'Fußball-Quiz'; sub = lg; name = 'quiz'; H = 1080;
+    const n = quiz.score, total = quiz.qs.length;
+    text = `Ich habe ${n} von ${total} Fragen zur ${lg} richtig. Schaffst du mehr?`;
+    draw = (g, y0) => {
+      g.textAlign = 'center'; g.fillStyle = ink; g.font = `italic 900 230px ${F}`; g.fillText(`${n}/${total}`, W / 2, y0 + 360);
+      g.font = `italic 900 64px ${F}`; g.fillStyle = red; g.fillText((n === total ? 'Fußball-Experte!' : n >= total * 0.8 ? 'Stark!' : n >= total * 0.5 ? 'Solide.' : 'Da geht noch was.').toUpperCase(), W / 2, y0 + 470);
+      g.font = `600 36px ${F}`; g.fillStyle = dim; g.fillText('Schaffst du mehr?', W / 2, y0 + 560);
+      g.textAlign = 'left';
+    };
+  }
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // Kopf: drei Streifen, FUSSBALL, Titel
+  g.fillStyle = red;
+  [1, .6, .3].forEach((a, i) => { g.globalAlpha = a; const x = pad + i * 24; g.beginPath(); g.moveTo(x + 16, 58); g.lineTo(x + 30, 58); g.lineTo(x + 14, 140); g.lineTo(x, 140); g.closePath(); g.fill(); });
+  g.globalAlpha = 1;
+  g.font = `italic 900 104px ${F}`; g.fillStyle = ink; g.fillText('FUSS', pad + 92, 138);
+  g.fillStyle = red; g.fillText('BALL', pad + 92 + g.measureText('FUSS').width, 138);
+  g.fillStyle = ink; g.font = `italic 900 58px ${F}`; g.fillText(title.toUpperCase(), pad, 222);
+  g.fillStyle = dim; g.font = `600 28px ${F}`; g.fillText(sub, pad, 262);
+  g.fillStyle = ink; g.fillRect(pad, 284, W - 2 * pad, 5);
+  draw(g, 300);
+  g.fillStyle = dim; g.font = `600 26px ${F}`; g.textAlign = 'center';
+  g.fillText((location.host + location.pathname).replace(/\/$/, ''), W / 2, H - 46);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  if (!blob) return;
+  const file = new File([blob], `fussball-${name}.png`, { type:'image/png' });
+  try {
+    if (navigator.canShare?.({ files:[file] })) { await navigator.share({ files:[file], title:text, text }); return; }
+  } catch (e) { if (e?.name === 'AbortError') return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = file.name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  showNote('Bild gespeichert', 'Du findest es bei deinen Downloads und kannst es von dort verschicken.');
+}
 async function sharePage() {
   const url = location.origin + location.pathname + pageHash();
   const title = $('sheet-name')?.textContent.trim() || document.title;
@@ -1821,9 +2056,12 @@ function downloadIcs() {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   showNote('Kalenderdatei erstellt', list.length > 1 ? `${list.length} Spiele. Datei öffnen, dann trägt dein Kalender sie ein.` : 'Datei öffnen, dann trägt dein Kalender das Spiel ein.');
 }
+// Hinweise erscheinen im obersten offenen Fenster, sonst wären sie hinter dem Fenster versteckt.
+function toastHost(box) { const host = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.body; if (box.parentElement !== host) host.append(box); }
 // Kurzer Hinweis unten, ohne Pfiff und Vibration.
 function showNote(title, line) {
   const box = $('toast');
+  toastHost(box);
   box.className = 'toast note';
   box.innerHTML = `<b>${esc(title)}</b><span>${esc(line)}</span>`;
   box.hidden = false;
@@ -2306,7 +2544,8 @@ function tippRow(m, ns) {
 function tippSummary() {
   const mine = data.matches.filter(tippOf), rated = mine.map(tippResult).filter(p => p != null);
   const open = mine.filter(m => nowState(m).st !== 'done').length;
-  const actions = `<span class="tipp-actions"><button class="tipp-act" data-tipp-auto>Mit Prognose füllen</button>${open ? '<button class="tipp-act strong" data-tipp-table>Tabelle mit deinen Tipps ›</button>' : ''}</span>`;
+  const pals = Object.values(friends).filter(f => f[data.league]).length;
+  const actions = `<span class="tipp-actions"><button class="tipp-act" data-tipp-auto>Mit Prognose füllen</button><button class="tipp-act" data-friends-open><svg class="ico" aria-hidden="true"><use href="#i-people"/></svg>Mit Freunden${pals ? ` (${pals})` : ''}</button>${open ? '<button class="tipp-act strong" data-tipp-table>Tabelle mit deinen Tipps ›</button>' : ''}</span>`;
   if (!mine.length) return `<div class="tipp-sum"><b>Tippspiel</b><span>Tippe unten die Ergebnisse mit + und −. Gespeichert wird nur auf diesem Gerät.</span><span class="rule">Volltreffer 3 · Tordifferenz 2 · Tendenz 1 Punkt</span>${actions}</div>`;
   return `<div class="tipp-sum"><b>Tippspiel</b><span class="big">${rated.reduce((a, b) => a + b, 0)} Punkte</span>
     <span>aus ${rated.length} ${rated.length === 1 ? 'Spiel' : 'Spielen'}${rated.filter(p => p === 3).length ? ` · ${rated.filter(p => p === 3).length} Volltreffer` : ''}${open ? ` · ${open} offen` : ''}</span>
@@ -2367,6 +2606,7 @@ function goalAlert(m, info) {
   const title = `${ours ? 'Tor' : 'Gegentor'}${scorer ? ` für ${short(scorer)}` : ''}!`;
   const line = `${short(m.team1)} ${info.s1}:${info.s2} ${short(m.team2)}${g ? ` · ${g.name} ${g.min}` : ''}`;
   const box = $('toast');
+  toastHost(box);
   box.className = `toast ${ours ? '' : 'against'}`;
   box.innerHTML = `<b>${esc(title)}</b><span>${esc(line)}</span>`;
   box.hidden = false;
@@ -3152,6 +3392,7 @@ async function load() {
     liveSync();
     if ($('sheet').open) renderSheet(true);
     else syncHash();
+    if (tippInvite?.league === league) { const inv = tippInvite; tippInvite = null; openFriends(inv); }
     if (fromLink?.league === league) {
       const p = fromLink; fromLink = null;
       if (p.type === 'club' ? data.teams[p.id] : matches.some(m => m.matchID === p.id)) openSheet({ type:p.type, id:p.id });
@@ -3176,6 +3417,13 @@ document.addEventListener('click', e => {
   else if ('notify' in d) { $('notify').showModal(); renderNotify(); }
   else if ('featOpen' in d) $('features').showModal();
   else if ('quizOpen' in d) openQuiz();
+  else if ('friendsOpen' in d) openFriends();
+  else if ('friendsClose' in d) $('friends').close();
+  else if ('friendShare' in d) shareTipps();
+  else if ('friendAdd' in d) addFriend();
+  else if ('friendSkip' in d) { $('friends-body')._invite = null; document.querySelector('#friends [data-invite]')?.remove(); }
+  else if (d.friendDel) removeFriend(d.friendDel);
+  else if (d.shareImg) shareImage(d.shareImg);
   else if ('quizClose' in d) $('quiz').close();
   else if ('quizStart' in d) quizStart();
   else if ('quizPick' in d) quizPick(Number(d.quizPick));
@@ -3259,6 +3507,8 @@ function featGo(k) {
 }
 // „Nach oben“ erst zeigen, wenn man weit gescrollt hat.
 addEventListener('scroll', () => { const off = scrollY < 1400; if ($('to-top').hidden !== off) $('to-top').hidden = off; }, { passive:true });
+$('friends').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
+$('friends').addEventListener('input', e => { if (e.target.id === 'fr-name') { tippName = e.target.value.replace(/\s+/g, ' ').trim().slice(0, 24); store.set('tippName', tippName); } });
 $('quiz').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 // Antworten auch mit den Tasten 1 bis 4.
 $('quiz').addEventListener('keydown', e => { if (/^[1-4]$/.test(e.key) && quiz.qs.length && quiz.picked == null && quiz.i < quiz.qs.length) { const k = Number(e.key) - 1; if (k < quiz.qs[quiz.i].opts.length) { e.preventDefault(); quizPick(k); } } });
