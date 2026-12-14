@@ -494,6 +494,14 @@
   .tipp-sum b { font-weight:800; }
   .tipp-sum .big { font:italic 900 22px/1 var(--f); color:var(--accent); }
   .tipp-sum .rule { margin-left:auto; color:var(--muted); font-size:12px; }
+  .tipp-actions { display:flex; flex-wrap:wrap; gap:8px; flex-basis:100%; margin-top:6px; }
+  .tipp-act { padding:8px 12px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--ink); font-weight:800; font-size:13px; }
+  .tipp-act:hover { background:var(--ink); color:var(--paper); }
+  .tipp-act.strong { background:var(--ink); color:var(--paper); }
+  .tipp-act.strong:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .wish-banner { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:10px 12px; background:color-mix(in oklch, var(--accent) 14%, var(--card)); border-bottom:2px solid var(--accent); font-size:14px; }
+  .wish-banner p { flex:1 1 220px; margin:0; }
+  .wish-back { padding:6px 10px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--ink); font-weight:800; font-size:13px; }
   .tipp { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:8px 14px 10px; border-top:1px dashed var(--line); font-size:14px; }
   .tipp-label { font:800 11px/1 var(--f); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
   .tipp-pick { display:inline-flex; align-items:center; border:2px solid var(--ink); border-radius:4px; overflow:hidden; background:var(--card); }
@@ -1142,6 +1150,44 @@ const zoneOf = i => {
   if (data.league === 'bl2') return i < 2 ? 'up' : i === 2 ? 'eu' : '';
   return i < 4 ? 'cl' : i < 6 ? 'eu' : '';
 };
+// "Was wäre wenn": echte Tabelle plus alle getippten, noch offenen Spiele.
+function tippTable() {
+  const rows = new Map(data.table.map(t => [t.teamInfoId, { id:t.teamInfoId, n:t.matches, s:t.won, u:t.draw, nl:t.lost, gf:t.goals, ga:t.opponentGoals, pts:t.points }]));
+  let used = 0;
+  for (const m of data.matches) {
+    const t = tippOf(m);
+    if (!t || isDone(m) || m.group.knockout) continue;
+    const a = rows.get(m.team1.teamId), b = rows.get(m.team2.teamId);
+    if (!a || !b) continue;
+    used++;
+    a.n++; b.n++; a.gf += t[0]; a.ga += t[1]; b.gf += t[1]; b.ga += t[0];
+    if (t[0] > t[1]) { a.s++; b.nl++; a.pts += 3; } else if (t[0] < t[1]) { b.s++; a.nl++; b.pts += 3; } else { a.u++; b.u++; a.pts++; b.pts++; }
+  }
+  const list = [...rows.values()].map(r => ({ ...r, diff:r.gf - r.ga }))
+    .sort((x, y) => y.pts - x.pts || y.diff - x.diff || y.gf - x.gf || data.teams[x.id].teamName.localeCompare(data.teams[y.id].teamName));
+  return { list, used };
+}
+// Offene Spiele des gezeigten Spieltags mit dem wahrscheinlichsten Ergebnis vorbelegen.
+function tippFromForecast() {
+  const shown = day ?? currentDay();
+  let n = 0;
+  for (const m of data.matches) {
+    if (m.group.groupOrderID !== shown || tippOf(m) || kickoff(m) <= new Date()) continue;
+    tipps[`${data.league}:${m.matchID}`] = data.predict.rates(m.team1.teamId, m.team2.teamId).map(l => Math.min(9, Math.floor(l)));
+    n++;
+  }
+  store.set('tipps', JSON.stringify(tipps));
+  renderMatches();
+  if (tableMode === 'tipps') renderTable();
+  showNote(n ? `${n} ${n === 1 ? 'Tipp' : 'Tipps'} eingetragen` : 'Nichts mehr frei', n ? 'Jeweils das wahrscheinlichste Ergebnis. Mit + und − kannst du es ändern.' : 'Alle offenen Spiele dieses Spieltags sind schon getippt.');
+}
+function showTippTable() {
+  tableMode = 'tipps';
+  document.body.dataset.panel = 'table';
+  pressed();
+  renderTable();
+  $('tabelle').scrollIntoView({ behavior:'smooth', block:'start' });
+}
 function renderTable() {
   if (tableMode === 'scorers') { renderScorers(); return; }
   if (tableMode === 'outlook') { renderOutlook(); return; }
@@ -1151,13 +1197,17 @@ function renderTable() {
     ? [['up','Aufstieg'], ['eu','Aufstiegs-Relegation'], ['po','Abstiegs-Relegation'], ['down','Abstieg']]
     : [['cl','Champions League'], ['eu','Europapokal'], ['po','Relegation'], ['down','Abstieg']];
   const last = Math.max(0, ...data.matches.filter(isDone).map(m => m.group.groupOrderID));
-  const all = tableMode === 'all';
-  const before = all && last > 1 ? standings(data.matches, data.teams, last - 1) : new Map();
-  const rows = all
-    ? data.table.map(t => ({ id:t.teamInfoId, n:t.matches, s:t.won, u:t.draw, nl:t.lost, gf:t.goals, ga:t.opponentGoals, diff:t.goalDiff, pts:t.points }))
+  const wish = tableMode === 'tipps', all = tableMode === 'all' || wish, formMode = wish ? 'all' : tableMode;
+  const tipped = wish ? tippTable() : null;
+  const before = wish ? new Map(data.table.map((t, i) => [t.teamInfoId, i + 1]))
+    : all && last > 1 ? standings(data.matches, data.teams, last - 1) : new Map();
+  const rows = wish ? tipped.list
+    : all ? data.table.map(t => ({ id:t.teamInfoId, n:t.matches, s:t.won, u:t.draw, nl:t.lost, gf:t.goals, ga:t.opponentGoals, diff:t.goalDiff, pts:t.points }))
     : splitTable(tableMode);
   const zoneEnd = data.league === 'cl' ? [7, 23] : data.league === 'bl2' ? [1, 2, 14, 15] : [3, 5, 14, 15];
-  $('table').innerHTML = `<table class="standings">
+  const banner = wish ? `<div class="wish-banner"><p>${tipped.used ? `<b>Was wäre wenn:</b> So stünde es, wenn deine ${tipped.used} ${tipped.used === 1 ? 'Tipp eintrifft' : 'Tipps eintreffen'}. Pfeile zeigen den Unterschied zur echten Tabelle.` : '<b>Was wäre wenn:</b> Du hast noch keine offenen Spiele getippt. Tippe unter „Spiele“, dann rechnet sich die Tabelle hier um.'}</p>
+    <button class="wish-back" data-mode="all">Zur echten Tabelle</button></div>` : '';
+  $('table').innerHTML = `${banner}<table class="standings">
     <thead><tr><th>Pl.</th>${all ? '<th title="Veränderung seit dem letzten Spieltag">+/−</th>' : ''}<th class="team-cell">Verein</th><th class="col-sp">Sp.</th>
       <th class="col-wdl">S</th><th class="col-wdl">U</th><th class="col-wdl">N</th><th class="col-goals">Tore</th><th class="col-diff">Diff.</th><th>Pkt.</th><th>Form</th></tr></thead>
     <tbody>${rows.map((r, i) => {
@@ -1173,10 +1223,10 @@ function renderTable() {
       <td class="team-cell">${teamButton(t, `${crest(t)}<b>${esc(short(t))}</b>${r.id === favId() ? '<span class="fav-star" title="Mein Verein">★</span>' : ''}`)}</td>
       <td class="col-sp">${r.n}</td><td class="col-wdl">${r.s}</td><td class="col-wdl">${r.u}</td><td class="col-wdl">${r.nl}</td>
       <td class="col-goals goals">${r.gf}:${r.ga}</td><td class="col-diff">${r.diff > 0 ? '+' : ''}${r.diff}</td>
-      <td class="pts">${r.pts}</td><td>${formHtml(formOf(r.id, 5, tableMode))}</td></tr>`;
+      <td class="pts">${r.pts}</td><td>${formHtml(formOf(r.id, 5, formMode))}</td></tr>`;
     }).join('')}</tbody></table>`;
   $('legend').innerHTML = all
-    ? legend.map(([c, text]) => `<span><i class="rank ${c}"></i>${text}</span>`).join('') + `<span>Pfeile: seit dem ${last - 1}. Spieltag</span>`
+    ? legend.map(([c, text]) => `<span><i class="rank ${c}"></i>${text}</span>`).join('') + `<span>${wish ? 'Pfeile: Unterschied zur echten Tabelle' : `Pfeile: seit dem ${last - 1}. Spieltag`}</span>`
     : `<span>Nur ${tableMode === 'home' ? 'Heimspiele' : 'Auswärtsspiele'}, aus den Ergebnissen berechnet.</span>`;
 }
 
@@ -1844,10 +1894,11 @@ function tippRow(m, ns) {
 function tippSummary() {
   const mine = data.matches.filter(tippOf), rated = mine.map(tippResult).filter(p => p != null);
   const open = mine.filter(m => nowState(m).st !== 'done').length;
-  if (!mine.length) return '<div class="tipp-sum"><b>Tippspiel</b><span>Tippe unten die Ergebnisse mit + und −. Gespeichert wird nur auf diesem Gerät.</span><span class="rule">Volltreffer 3 · Tordifferenz 2 · Tendenz 1 Punkt</span></div>';
+  const actions = `<span class="tipp-actions"><button class="tipp-act" data-tipp-auto>Mit Prognose füllen</button>${open ? '<button class="tipp-act strong" data-tipp-table>Tabelle mit deinen Tipps ›</button>' : ''}</span>`;
+  if (!mine.length) return `<div class="tipp-sum"><b>Tippspiel</b><span>Tippe unten die Ergebnisse mit + und −. Gespeichert wird nur auf diesem Gerät.</span><span class="rule">Volltreffer 3 · Tordifferenz 2 · Tendenz 1 Punkt</span>${actions}</div>`;
   return `<div class="tipp-sum"><b>Tippspiel</b><span class="big">${rated.reduce((a, b) => a + b, 0)} Punkte</span>
     <span>aus ${rated.length} ${rated.length === 1 ? 'Spiel' : 'Spielen'}${rated.filter(p => p === 3).length ? ` · ${rated.filter(p => p === 3).length} Volltreffer` : ''}${open ? ` · ${open} offen` : ''}</span>
-    <span class="rule">Volltreffer 3 · Tordifferenz 2 · Tendenz 1 Punkt</span></div>`;
+    <span class="rule">Volltreffer 3 · Tordifferenz 2 · Tendenz 1 Punkt</span>${actions}</div>`;
 }
 function changeTipp(id, i, d) {
   const m = data.matches.find(x => x.matchID === id);
@@ -1857,12 +1908,14 @@ function changeTipp(id, i, d) {
   else { t[i] = Math.min(15, Math.max(0, t[i] + d)); tipps[key] = t; }
   store.set('tipps', JSON.stringify(tipps));
   renderMatches();
+  if (tableMode === 'tipps') renderTable();
   document.querySelector(`[data-tipp="${id}"][data-i="${i}"][data-d="${d}"]`)?.focus();
 }
 function clearTipp(id) {
   delete tipps[`${data.league}:${id}`];
   store.set('tipps', JSON.stringify(tipps));
   renderMatches();
+  if (tableMode === 'tipps') renderTable();
 }
 
 /* ---------- Tor-Alarm für den eigenen Verein (solange die Seite offen ist) ---------- */
@@ -2876,6 +2929,8 @@ document.addEventListener('click', e => {
   else if ('notifyClose' in d) $('notify').close();
   else if (d.tipp) changeTipp(Number(d.tipp), Number(d.i), Number(d.d));
   else if (d.tippClear) clearTipp(Number(d.tippClear));
+  else if ('tippAuto' in d) { if (data) tippFromForecast(); }
+  else if ('tippTable' in d) { if (data) showTippTable(); }
   else if ('alarm' in d) toggleAlarm();
   else if ('themeToggle' in d) toggleTheme();
   else if (d.fav) toggleFav(Number(d.fav));
