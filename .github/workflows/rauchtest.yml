@@ -1,0 +1,20 @@
+# Rauchtest bei jeder Änderung an der Seite: lädt sie in Chrome ohne Fenster und prüft auf Fehler.
+# Rot = Fehler gefunden (rotes Kreuz am Commit). Die Champions League wird hier übersprungen,
+# weil die Beispieldaten nur lokal liegen und ESPN Browsern ohne Fenster nicht antwortet.
+name: Rauchtest
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'sw.js', 'scripts/rauchtest.mjs', '.github/workflows/rauchtest.yml']
+  workflow_dispatch:
+jobs:
+  rauchtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rauchtest
+        run: node scripts/rauchtest.mjs

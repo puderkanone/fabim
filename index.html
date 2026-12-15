@@ -200,6 +200,19 @@
   .race-pick .cup-chip { font-size:12.5px; padding:3px 8px 3px 4px; }
   .race-pick .cup-chip .crest { width:16px; height:16px; }
   .race-pick .cup-chip.on { border-color:var(--accent); background:var(--accent-soft); }
+  .mode-more { height:38px; padding:0 8px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--muted); font-weight:700; font-size:14px; }
+  .mode-more.on { background:var(--ink); color:var(--paper); }
+  .mode-more[hidden] { display:none; }
+  .badges { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(140px, 42%), 1fr)); gap:8px; margin:0 0 16px; padding:0; list-style:none; }
+  .badges li { display:grid; grid-template-columns:auto 1fr; gap:0 8px; align-items:center; padding:8px 10px; border:1.5px dashed var(--line); border-radius:6px; opacity:.55; filter:grayscale(1); }
+  .badges li.got { border-style:solid; border-color:var(--ink); opacity:1; filter:none; background:var(--card); }
+  .badges span { grid-row:span 2; font-size:24px; }
+  .badges b { font-size:14px; }
+  .badges small { color:var(--muted); font-size:11.5px; line-height:1.25; }
+  .news { position:fixed; left:16px; bottom:calc(18px + env(safe-area-inset-bottom)); z-index:45; width:min(360px, calc(100vw - 32px)); padding:14px 44px 12px 16px; border:2px solid var(--ink); border-radius:8px; background:var(--card); color:var(--ink); box-shadow:5px 5px 0 var(--shade); font-size:14px; }
+  .news b { font:italic 900 18px/1 var(--f); text-transform:uppercase; color:var(--accent); }
+  .news ul { margin:8px 0 0; padding-left:18px; display:grid; gap:4px; }
+  .news .round { position:absolute; top:8px; right:8px; height:30px; padding:0 9px; }
   .tipp-stat { display:flex; gap:2px; flex-basis:100%; height:8px; margin-top:6px; border-radius:4px; overflow:hidden; background:var(--line); }
   .tipp-stat i, .tipp-legend i { display:block; background:var(--draw); }
   .tipp-stat .p3, .tipp-legend .p3 { background:var(--win); }
@@ -1256,6 +1269,7 @@
           <button data-mode="scorers">Torjäger</button>
           <button data-mode="outlook">Prognose</button>
         </div>
+        <select class="mode-more" id="mode-more" aria-label="Weitere Tabellen"><option value="">Mehr …</option><option value="first">Hinrunde</option><option value="second">Rückrunde</option><option value="form">Form, letzte 5</option></select>
       </div>
       <p class="hint">Scrollt für sich. Verein antippen für Bilanz, Spiele, Vergleich und Aufstellung.</p>
       <div class="day-slider" id="day-slider" hidden><label for="ds-range">Tabelle nach dem <b id="ds-n"></b>. Spieltag</label><input type="range" id="ds-range" min="1" step="1"><button class="tipp-act" data-ds-now hidden>Zur aktuellen</button></div>
@@ -1499,9 +1513,13 @@ function outcome(m, id) {
   return { own, other, home, letter:own > other ? 'S' : own === other ? 'U' : 'N', rival:home ? m.team2 : m.team1 };
 }
 const teamGames = (id) => data.matches.filter(m => m.team1.teamId === id || m.team2.teamId === id).sort((a, b) => kickoff(a) - kickoff(b));
+// Hälfte der Saison: Hinrunde bis hier, Rückrunde danach.
+const halfDay = () => Math.max(1, ...data.matches.map(m => m.group.groupOrderID)) / 2;
 function formOf(id, count = 5, mode = 'all') {
-  return teamGames(id).filter(isDone).map(m => ({ ...outcome(m, id), m }))
-    .filter(g => mode === 'all' || g.home === (mode === 'home')).slice(-count);
+  const list = teamGames(id).filter(isDone).map(m => ({ ...outcome(m, id), m }));
+  if (mode === 'form') return list.slice(-5).slice(-count);
+  const h = halfDay();
+  return list.filter(g => mode === 'all' || (mode === 'first' ? g.m.group.groupOrderID <= h : mode === 'second' ? g.m.group.groupOrderID > h : g.home === (mode === 'home'))).slice(-count);
 }
 // Bilanz eines Vereins, wahlweise nur Heim- oder Auswärtsspiele.
 function record(id, mode = 'all') {
@@ -1656,6 +1674,8 @@ function renderTable() {
   $('table-title').textContent = cup ? 'Runden' : 'Tabelle';
   document.querySelector('.panel-switch button').textContent = cup ? 'Runden' : 'Tabelle';
   document.querySelector('#tabelle .modes').hidden = cup;
+  $('mode-more').hidden = !['bl1', 'bl2'].includes(data.league);
+  if (['first', 'second', 'form'].includes(tableMode) && $('mode-more').hidden) { tableMode = 'all'; pressed(); }
   document.querySelector('#tabelle .hint').textContent = cup ? 'Spiel antippen für Aufstellung, Tore und Wechsel.' : 'Scrollt für sich. Verein antippen für Bilanz, Spiele, Vergleich und Aufstellung.';
   if (cup) { renderCup(); return; }
   if (tableMode === 'scorers') { renderScorers(); return; }
@@ -1705,7 +1725,8 @@ function renderTable() {
     }).join('')}</tbody></table>`;
   $('legend').innerHTML = all
     ? legend.map(([c, text]) => `<span><i class="rank ${c}"></i>${text}</span>`).join('') + `<span>${wish ? 'Pfeile: Unterschied zur echten Tabelle' : `Pfeile: seit dem ${(hist ?? last) - 1}. Spieltag`}</span>`
-    : `<span>Nur ${tableMode === 'home' ? 'Heimspiele' : 'Auswärtsspiele'}, aus den Ergebnissen berechnet.</span>`;
+    : `<span>${({ home:'Nur Heimspiele', away:'Nur Auswärtsspiele', first:`Nur die Hinrunde (bis zum ${Math.floor(halfDay())}. Spieltag)`, second:`Nur die Rückrunde (ab dem ${Math.floor(halfDay()) + 1}. Spieltag)`, form:'Nur die letzten 5 Spiele jedes Vereins' })[tableMode]}, aus den Ergebnissen berechnet.</span>`;
+  checkBadges();
   if (tableMode === 'all' && !hist) renderSeason();
 }
 
@@ -1899,6 +1920,7 @@ function quizNext() {
     quiz.best = quiz.score > cur.best;
     s[quiz.league] = { best:Math.max(cur.best, quiz.score), played:cur.played + 1 };
     store.set('quiz', JSON.stringify(s));
+    checkBadges();
   }
   quizRender();
 }
@@ -2193,6 +2215,7 @@ function addFriend() {
   saveFriends();
   renderFriends();
   frMsg(`${inv.name} steht jetzt in deiner Rangliste.`);
+  checkBadges();
   renderMatches();
 }
 function removeFriend(name) {
@@ -2513,8 +2536,64 @@ async function clubFacts(id) {
   box.hidden = false;
 }
 
+/* ---------- Erfolge: kleine Sammlung, im Browser gespeichert ---------- */
+const BADGES = [
+  ['fav', '⭐', 'Treuer Fan', 'Einen Verein als „Mein Verein“ gemerkt'],
+  ['tipp', '🎯', 'Erster Tipp', 'Ein Spiel getippt'],
+  ['full', '💯', 'Volltreffer', 'Ein Ergebnis exakt richtig getippt'],
+  ['full5', '🔥', 'Hellseher', 'Fünf Volltreffer in einem Wettbewerb'],
+  ['friend', '🤝', 'Tipprunde', 'Einen Freund in die Tipp-Rangliste geholt'],
+  ['quiz', '❓', 'Quizzer', 'Eine Quiz-Runde gespielt'],
+  ['quiz10', '🧠', 'Fußball-Experte', 'Im Quiz 10 von 10'],
+  ['pk', '🥅', 'Vom Punkt', 'Ein Elfmeter-Duell gewonnen'],
+  ['cup', '🏆', 'Pokalsieger', 'Den Elfmeter-Pokal gewonnen'],
+  ['archive', '🕰️', 'Zeitreisender', 'Eine frühere Saison angesehen'],
+  ['backup', '💾', 'Auf Nummer sicher', 'Eine Datensicherung gespeichert']
+];
+const badges = (() => { try { return JSON.parse(store.get('badges') ?? '{}') ?? {}; } catch { return {}; } })();
+function unlock(id) {
+  if (badges[id]) return;
+  badges[id] = new Date().toISOString().slice(0, 10);
+  store.set('badges', JSON.stringify(badges));
+  const b = BADGES.find(x => x[0] === id);
+  if (b && document.readyState === 'complete') showNote(`Erfolg: ${b[2]}`, b[3]);
+}
+function checkBadges() {
+  if (!data) return;
+  try {
+    if (Object.keys(favs).length) unlock('fav');
+    if (Object.keys(tipps).length) unlock('tipp');
+    const full = data.matches.filter(m => { const t = tippOf(m); if (!t || !isDone(m)) return false; const r = endResult(m); return tippPoints(t, r.pointsTeam1, r.pointsTeam2) === 3; }).length;
+    if (full) unlock('full');
+    if (full >= 5) unlock('full5');
+    if (Object.keys(friends).length) unlock('friend');
+    const q = Object.values(quizStats());
+    if (q.some(x => x.played)) unlock('quiz');
+    if (q.some(x => x.best >= 10)) unlock('quiz10');
+    const pk = pkStats();
+    if (pk.wins) unlock('pk');
+    if (pk.cups) unlock('cup');
+    if (data.archive) unlock('archive');
+  } catch {}
+}
+const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => badges[b[0]]).length} von ${BADGES.length}</small></h3>
+  <ul class="badges">${BADGES.map(([id, icon, name, how]) => `<li class="${badges[id] ? 'got' : ''}" title="${esc(how)}${badges[id] ? ` · seit ${new Date(badges[id]).toLocaleDateString('de-DE')}` : ''}"><span aria-hidden="true">${icon}</span><b>${esc(name)}</b><small>${esc(how)}</small></li>`).join('')}</ul>`;
+
+/* ---------- Was ist neu: einmal pro Version ---------- */
+const VERSION = '2026-12-15b';
+const NEWS = ['Erfolge sammeln: in „Deine Woche“', 'Tabelle für Hinrunde, Rückrunde und Form (unter „Mehr …“)', 'Tore nach Spielminuten und Verlauf aller Vereine'];
+function showNews() {
+  const seen = store.get('seenVersion');
+  store.set('seenVersion', VERSION);
+  if (!seen || seen === VERSION) return;   // Erstbesuch: nichts aufdrängen
+  const box = document.createElement('aside');
+  box.className = 'news'; box.setAttribute('role', 'status');
+  box.innerHTML = `<b>Neu auf der Seite</b><ul>${NEWS.map(n => `<li>${esc(n)}</li>`).join('')}</ul><button class="round" data-news-close aria-label="Hinweis schließen">×</button>`;
+  document.body.append(box);
+}
+
 /* ---------- Datensicherung: alles Lokale als Datei ---------- */
-const BACKUP_KEYS = ['tipps', 'fav', 'friends', 'tippName', 'quiz', 'elfer', 'alarm', 'theme', 'liga', 'panel', 'ntChoice'];
+const BACKUP_KEYS = ['tipps', 'fav', 'friends', 'tippName', 'quiz', 'elfer', 'badges', 'alarm', 'theme', 'liga', 'panel', 'ntChoice'];
 let pendingBackup = null;
 async function exportData() {
   const out = { app:'fabim-fussball', version:1, saved:new Date().toISOString(), data:Object.fromEntries(BACKUP_KEYS.map(k => [k, store.get(k)]).filter(([, v]) => v != null)) };
@@ -2525,6 +2604,7 @@ async function exportData() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   $('backup-msg').innerHTML = `<p class="fr-msg">Gespeichert als <b>${esc(file.name)}</b> bei deinen Downloads.</p>`;
+  unlock('backup');
 }
 function readBackup(file) {
   const r = new FileReader();
@@ -2585,6 +2665,7 @@ function openWeek() {
       ${statRow('Quiz-Bestwert', `<span class="st-many">${w.quiz ? `${w.quiz.played} ${w.quiz.played === 1 ? 'Runde' : 'Runden'} gespielt` : 'noch nicht gespielt'}</span>`, w.quiz ? `${w.quiz.best}/10` : '–')}
       ${statRow('Elfmeter-Duell', `<span class="st-many">${w.pk.duels} Duelle${w.pk.cups ? ` · ${w.pk.cups} Pokale` : ''}</span>`, `${w.pk.wins} Siege`)}
     </ul>
+    ${badgesHtml()}
     <div class="pk-again"><button class="pk-go" data-share-img="week"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Als Bild teilen</button></div>`;
   $('week').showModal();
 }
@@ -3010,8 +3091,12 @@ async function renderGame(page, refresh, token) {
 
 /* ---------- Laden ---------- */
 const setStatus = html => $('status').innerHTML = html;
-const pressed = () => document.querySelectorAll('[data-liga], [data-view], [data-mode], .panel-switch [data-panel]').forEach(b =>
-  b.setAttribute('aria-pressed', b.dataset.liga === liga || b.dataset.view === view || b.dataset.mode === tableMode || b.dataset.panel === document.body.dataset.panel));
+const pressed = () => {
+  document.querySelectorAll('[data-liga], [data-view], [data-mode], .panel-switch [data-panel]').forEach(b =>
+    b.setAttribute('aria-pressed', b.dataset.liga === liga || b.dataset.view === view || b.dataset.mode === tableMode || b.dataset.panel === document.body.dataset.panel));
+  const mm = $('mode-more');
+  if (mm) { mm.value = ['first', 'second', 'form'].includes(tableMode) ? tableMode : ''; mm.classList.toggle('on', !!mm.value); }
+};
 
 // Deutsche Namen für Vereine, die ESPN englisch schreibt: [voller Name, kurz]
 const CL_NAMES = {
@@ -3770,6 +3855,7 @@ function pkFinish(win) {
     else if (pk.cup.round === CUP_ROUNDS.length - 1) { pk.cup.won = true; s.cups = (s.cups ?? 0) + 1; }
   }
   pkSaveStats(s);
+  checkBadges();
   if (win === 0) cheer(true);
   whistle();
   pkRender();
@@ -4027,6 +4113,7 @@ async function load() {
     liveSync();
     if ($('sheet').open) renderSheet(true);
     else syncHash();
+    checkBadges();
     if (tippInvite?.league === league) { const inv = tippInvite; tippInvite = null; openFriends(inv); }
     if (fromLink?.league === league) {
       const p = fromLink; fromLink = null;
@@ -4063,6 +4150,7 @@ document.addEventListener('click', e => {
   else if ('backupApply' in d) applyBackup();
   else if ('dsNow' in d) { tableDay = null; renderTable(); }
   else if ('shareText' in d) shareDayText();
+  else if ('newsClose' in d) document.querySelector('.news')?.remove();
   else if (d.raceId) { raceSel = Number(d.raceId) === raceSel ? 0 : Number(d.raceId); $('race').innerHTML = raceHtml(); }
   else if ('weekOpen' in d) openWeek();
   else if ('weekClose' in d) $('week').close();
@@ -4163,6 +4251,7 @@ function featGo(k) {
 addEventListener('scroll', () => { const off = scrollY < 1400; if ($('to-top').hidden !== off) $('to-top').hidden = off; }, { passive:true });
 $('friends').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('friends').addEventListener('input', e => { if (e.target.id === 'fr-name') { tippName = e.target.value.replace(/\s+/g, ' ').trim().slice(0, 24); store.set('tippName', tippName); } });
+$('mode-more').addEventListener('change', e => { tableMode = e.target.value || 'all'; pressed(); if (data?.league === liga) renderTable(); $('table').scrollTop = 0; });
 $('ds-range').addEventListener('input', e => { const v = Number(e.target.value); tableDay = v >= Number(e.target.max) ? null : v; renderTable(); });
 $('backup-file').addEventListener('change', e => { const f = e.target.files?.[0]; if (f) readBackup(f); e.target.value = ''; });
 $('backup').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
@@ -4177,6 +4266,7 @@ $('notify').addEventListener('click', e => { const r = e.currentTarget.getBoundi
 $('sim').addEventListener('close', () => { pkStop(); pk.game = null; });
 $('toast').addEventListener('click', e => { e.currentTarget.hidden = true; });
 setInterval(() => { if (!data?.archive) load(); }, 60000);
+addEventListener('load', () => setTimeout(showNews, 1500));
 $('season-pick').addEventListener('change', e => { viewSeason = Number(e.target.value); day = null; if ($('sheet').open) $('sheet').close(); setStatus('Lädt …'); load(); });
 setInterval(() => { if (!document.hidden && needsLive()) liveSync(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && data) liveSync(); });
