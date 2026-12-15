@@ -5,7 +5,7 @@
 //   /start test, /test schickt eine Testnachricht (Knopf „Test“ auf der Seite)
 //   /status            zeigt das Abo
 //   /stop              beendet alle Mitteilungen
-//   /heute, /naechstes, /tabelle, /hilfe   Fragen zum Fußball (befehle.mjs)
+//   /heute, /naechstes, /tabelle, /spieler, /hilfe   Fragen zum Fußball (befehle.mjs)
 // Ein Lauf wartet bis zu MINUTES Minuten auf neue Nachrichten, damit Antworten nach Sekunden kommen.
 // Nebenbei schickt er den Tor-Alarm (tore-watch.mjs) und pünktlich die Wochen-Nachrichten (mitteilungen.mjs).
 // Geänderte Abos werden sofort ins Projekt geschrieben (in GitHub Actions per git push).
@@ -79,6 +79,7 @@ await tg('setMyCommands', { commands:[
   { command:'heute', description:'Spiele von heute mit Live-Stand' },
   { command:'naechstes', description:'Nächstes Spiel deines Vereins' },
   { command:'tabelle', description:'Tabelle 1. Liga (/tabelle 2 für die 2. Liga)' },
+  { command:'spieler', description:'Steckbrief eines Spielers, z. B. /spieler Musiala' },
   { command:'test', description:'Testnachricht schicken' },
   { command:'status', description:'Dein Abo anzeigen' },
   { command:'stop', description:'Alle Mitteilungen aus' },

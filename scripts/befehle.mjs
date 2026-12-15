@@ -24,6 +24,7 @@ export const HELP = [
   '/heute – Spiele von heute, mit Live-Stand',
   '/naechstes – nächstes Spiel deines Vereins (oder z. B. /naechstes Bayern)',
   '/tabelle – Tabelle der 1. Liga, /tabelle 2 für die 2. Liga',
+  '/spieler Name – Steckbrief und Saisonwerte, z. B. /spieler Musiala',
   '/test – Testnachricht · /status – dein Abo · /stop – alles aus',
   '',
   `Mitteilungen einrichten: Glocke 🔔 auf ${PAGE}`
@@ -75,6 +76,35 @@ async function naechstes(arg, abo) {
   return out.join('\n');
 }
 
+// Spieler über die ESPN-Suche, dazu Steckbrief und Saisonwerte.
+const WEB = 'https://site.web.api.espn.com/apis/common/v3/';
+const LAND = { Germany:'Deutschland', Austria:'Österreich', Switzerland:'Schweiz', France:'Frankreich', Spain:'Spanien', Italy:'Italien', Netherlands:'Niederlande', Belgium:'Belgien', Denmark:'Dänemark', Sweden:'Schweden', Norway:'Norwegen', Poland:'Polen', Czechia:'Tschechien', Croatia:'Kroatien', Serbia:'Serbien', Hungary:'Ungarn', Turkey:'Türkei', 'Türkiye':'Türkei', Brazil:'Brasilien', Argentina:'Argentinien', 'South Korea':'Südkorea', 'United States':'USA', Morocco:'Marokko', 'Ivory Coast':'Elfenbeinküste', Cameroon:'Kamerun', Slovakia:'Slowakei', Slovenia:'Slowenien', Greece:'Griechenland', Scotland:'Schottland', Ireland:'Irland', Finland:'Finnland', Iceland:'Island', Albania:'Albanien', Canada:'Kanada', Australia:'Australien', Colombia:'Kolumbien', Mexico:'Mexiko', Algeria:'Algerien', Tunisia:'Tunesien', Egypt:'Ägypten', Georgia:'Georgien', Romania:'Rumänien', Bulgaria:'Bulgarien', Luxembourg:'Luxemburg', Ukraine:'Ukraine', Japan:'Japan', England:'England', Portugal:'Portugal' };
+const POS = { Forward:'Sturm', Midfielder:'Mittelfeld', Defender:'Abwehr', Goalkeeper:'Tor' };
+const COMP = [[/2\. Bundesliga/, '2. Bundesliga'], [/Bundesliga/, 'Bundesliga'], [/German Cup/, 'DFB-Pokal'], [/Champions League/, 'Champions League'], [/Europa League/, 'Europa League'], [/Conference League/, 'Conference League'], [/Premier League/, 'Premier League'], [/Nations League/, 'Nations League'], [/World Cup Qual/, 'WM-Quali'], [/World Cup/, 'WM'], [/Friendly/, 'Testspiele']];
+async function spieler(arg) {
+  if (!arg) return 'Schreib den Namen dazu, z. B. /spieler Musiala';
+  const found = await json(`${WEB}search?query=${encodeURIComponent(arg)}&limit=25&type=player`);
+  const soccer = (found.items ?? []).filter(i => i.sport === 'soccer');
+  // Spieler aus deutschen Wettbewerben zuerst, dann der Rest.
+  const it = soccer.find(i => /^ger\./.test(i.defaultLeagueSlug ?? i.league ?? '')) ?? soccer[0];
+  if (!it) return `Keinen Spieler zu „${html(arg)}“ gefunden.`;
+  const slug = it.defaultLeagueSlug || it.league || 'ger.1';
+  const [info, over] = await Promise.all([json(`${WEB}sports/soccer/${slug}/athletes/${it.id}`), json(`${WEB}sports/soccer/${slug}/athletes/${it.id}/overview`).catch(() => null)]);
+  const a = info.athlete ?? {}, ft = /(\d+)'\s*(\d+)/.exec(a.displayHeight ?? '');
+  const head = [POS[a.position?.displayName] ?? a.position?.displayName, a.jersey ? `Nr. ${a.jersey}` : '', a.team?.displayName].filter(Boolean).join(' · ');
+  const body = [a.age ? `${a.age} Jahre` : '', ft ? `${Math.round(ft[1] * 30.48 + ft[2] * 2.54)} cm` : '', LAND[a.citizenship] ?? a.citizenship ?? ''].filter(Boolean).join(' · ');
+  const st = over?.statistics, names = st?.names ?? [], v = (sp, k) => { const i = names.indexOf(k); return i < 0 ? null : Number(sp.stats?.[i] ?? 0); };
+  const keeper = a.position?.abbreviation === 'G';
+  const lines = (st?.splits ?? []).filter(sp => sp.stats?.length).map(sp => {
+    const comp = String(sp.displayName ?? '').replace(/^\d{4}(-\d{2})?\s+/, ''), name = COMP.find(([re]) => re.test(comp))?.[1] ?? comp;
+    const parts = keeper ? [`${v(sp, 'starts') ?? 0}× Startelf`, v(sp, 'saves') != null ? `${v(sp, 'saves')} Paraden` : '', v(sp, 'cleanSheet') != null ? `${v(sp, 'cleanSheet')}× zu null` : '']
+      : [`${v(sp, 'totalGoals') ?? 0} ${v(sp, 'totalGoals') === 1 ? 'Tor' : 'Tore'}`, `${v(sp, 'goalAssists') ?? 0} ${v(sp, 'goalAssists') === 1 ? 'Vorlage' : 'Vorlagen'}`, `${v(sp, 'starts') ?? 0}× Startelf`];
+    return `${html(name)}: ${parts.filter(Boolean).join(', ')}`;
+  });
+  const lg = slug === 'ger.2' ? 'bl2' : slug === 'uefa.champions' ? 'cl' : 'bl1';
+  return [`👤 <b>${html(a.displayName ?? it.displayName)}</b>`, html(head), html(body), '', lines.length ? '<b>Diese Saison</b>' : '', ...lines, '', `<a href="${PAGE}#${lg}/spieler/${it.id}">Mehr auf der Seite</a>`].filter((l, i, arr) => l !== '' || arr[i - 1] !== '').join('\n');
+}
+
 async function heute() {
   const ymd = process.env.TAG ?? new Date().toLocaleDateString('sv-SE', { timeZone:TZ }).replace(/-/g, '');   // TAG nur zum Testen
   const leagues = [['ger.1', '1. Bundesliga'], ['ger.2', '2. Bundesliga'], ['uefa.champions', 'Champions League']];
@@ -103,6 +133,7 @@ export async function answer(cmd, arg, abo) {
     if (c === '/tabelle') return await tabelle(arg);
     if (c === '/naechstes' || c === '/nächstes' || c === '/naechste' || c === '/verein') return await naechstes(arg, abo);
     if (c === '/heute' || c === '/live') return await heute();
+    if (c === '/spieler') return await spieler(arg);
     if (c === '/hilfe' || c === '/help') return HELP;
   } catch (e) {
     console.log(`Befehl ${c} fehlgeschlagen: ${e.message}`);

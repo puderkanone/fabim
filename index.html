@@ -172,6 +172,16 @@
     .search-btn { width:40px; height:40px; padding:0; justify-content:center; }
     .search-btn span { display:none; }
   }
+  dialog#backup { width:min(560px, 96vw); max-height:92dvh; padding:20px 22px 22px; border:2px solid var(--ink); border-radius:8px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
+  dialog#backup::backdrop { background:oklch(0.1 0.01 260 / .55); }
+  #backup-title span { color:var(--accent); }
+  #backup .pk-go { display:inline-flex; align-items:center; gap:10px; padding:12px 20px; font-size:21px; }
+  #backup-msg { margin-top:12px; }
+  .day-slider { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin:6px 0 10px; font-size:14px; }
+  .day-slider[hidden] { display:none; }
+  .day-slider label { color:var(--muted); }
+  .day-slider label b { color:var(--ink); font:italic 900 18px/1 var(--f); }
+  .day-slider input { flex:1 1 160px; min-width:0; accent-color:var(--accent); height:28px; }
   .lg-short { display:none; }
   .season-pick { display:inline-flex; align-items:center; gap:8px; margin-top:10px; font:800 12px/1 var(--f); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
   .season-pick[hidden], .seg.modes[hidden] { display:none; }
@@ -1114,6 +1124,7 @@
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-table"/></svg></i>Tabelle</h3><ul>
       <li>Gesamt, nur Heim- oder nur Auswärtsspiele, Form der letzten fünf Spiele</li>
       <li>Pfeile zeigen, wer seit dem letzten Spieltag gestiegen oder gefallen ist</li>
+      <li><b>Zeitreise</b>: Schieberegler über der Tabelle zeigt den Stand nach jedem früheren Spieltag</li>
       <li><b>Saison in Zahlen</b> unter der Tabelle: meiste Tore, beste Abwehr, höchster Sieg</li>
       <li><b>Torjäger</b>-Liste und <b>Prognose</b>: die Saison tausendfach durchgespielt, Chancen auf Meister, Europa und Abstieg</li></ul>
       <button data-feat-go="table">Zur Tabelle ›</button> <button data-feat-go="outlook">Prognose ansehen ›</button></section>
@@ -1151,12 +1162,13 @@
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-phone"/></svg></i>Extras</h3><ul>
       <li><b>Als App</b> auf den Startbildschirm, zeigt ohne Internet den letzten Stand</li>
       <li><b>Teilen</b>: jeder Verein und jedes Spiel hat einen eigenen Link</li>
+      <li><b>Daten sichern</b>: Tipps, Verein und Bestwerte als Datei mitnehmen, etwa aufs neue Handy</li>
       <li><b>Suche</b> oben: Verein oder Spieler eintippen, Fenster geht direkt auf</li>
       <li><b>Deine Woche</b>: dein Verein, deine Tipp-Punkte und Bestwerte der letzten 7 Tage, auch als Bild</li>
       <li><b>Als Bild teilen</b>: Tabelle, Spieltag oder Quiz-Ergebnis als Bild fürs Handy</li>
       <li><b>Kalender</b>: ein Spiel oder alle Spiele deines Vereins in den Handy-Kalender</li>
       <li>Helles und dunkles Design</li></ul>
-      <button data-feat-go="week">Deine Woche ›</button> <button data-feat-go="search">Suchen ›</button> <button data-feat-go="install">Als App installieren ›</button> <button data-feat-go="theme">Design wechseln ›</button></section>
+      <button data-feat-go="backup">Daten sichern ›</button> <button data-feat-go="week">Deine Woche ›</button> <button data-feat-go="search">Suchen ›</button> <button data-feat-go="install">Als App installieren ›</button> <button data-feat-go="theme">Design wechseln ›</button></section>
   </div>
 </dialog>
 <dialog id="quiz" aria-labelledby="quiz-title">
@@ -1172,6 +1184,13 @@
   <label class="search-field"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="search-q" type="search" placeholder="Verein oder Spieler, z. B. Musiala" autocomplete="off" enterkeyhint="search" aria-describedby="search-hint"></label>
   <p class="search-hint" id="search-hint">Vereine aus dem gewählten Wettbewerb, Spieler aus der ganzen Fußballwelt (ESPN).</p>
   <div id="search-results" aria-live="polite"></div>
+</dialog>
+<dialog id="backup" aria-labelledby="backup-title">
+  <div class="nt-head"><h2 id="backup-title">Daten <span>sichern</span></h2><button class="round" data-backup-close aria-label="Schließen">×</button></div>
+  <p class="qz-lead">Deine Tipps, „Mein Verein“, Freunde, Bestwerte und Einstellungen liegen nur auf diesem Gerät. Sichere sie als Datei, zum Beispiel vor einem Handywechsel, und spiele sie auf dem neuen Gerät wieder ein.</p>
+  <div class="pk-again"><button class="pk-go" data-backup-export><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Sicherung speichern</button><button class="round" data-backup-import>Sicherung einspielen</button></div>
+  <input type="file" id="backup-file" accept="application/json,.json" hidden>
+  <div id="backup-msg" role="status"></div>
 </dialog>
 <dialog id="week" aria-labelledby="week-title">
   <div class="nt-head"><h2 id="week-title">Deine <span>Woche</span></h2><button class="round" data-week-close aria-label="Schließen">×</button></div>
@@ -1205,6 +1224,7 @@
         </div>
       </div>
       <p class="hint">Scrollt für sich. Verein antippen für Bilanz, Spiele, Vergleich und Aufstellung.</p>
+      <div class="day-slider" id="day-slider" hidden><label for="ds-range">Tabelle nach dem <b id="ds-n"></b>. Spieltag</label><input type="range" id="ds-range" min="1" step="1"><button class="tipp-act" data-ds-now hidden>Zur aktuellen</button></div>
       <div id="table"></div>
       <div class="legend" id="legend"></div>
       <div class="img-share" id="table-share" hidden><button class="tipp-act" data-share-img="table"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Tabelle als Bild teilen</button></div>
@@ -1596,6 +1616,8 @@ function showTippTable() {
 function renderTable() {
   const cup = data.league === 'dfb';
   $('season').hidden = true;
+  $('day-slider').hidden = true;
+  if (tableDayKey !== `${data.league}:${data.season}`) { tableDayKey = `${data.league}:${data.season}`; tableDay = null; }
   $('table-share').hidden = tableMode !== 'all' || cup;
   $('table-title').textContent = cup ? 'Runden' : 'Tabelle';
   document.querySelector('.panel-switch button').textContent = cup ? 'Runden' : 'Tabelle';
@@ -1611,10 +1633,19 @@ function renderTable() {
     : [['cl','Champions League'], ['eu','Europapokal'], ['po','Relegation'], ['down','Abstieg']];
   const last = Math.max(0, ...data.matches.filter(isDone).map(m => m.group.groupOrderID));
   const wish = tableMode === 'tipps', all = tableMode === 'all' || wish, formMode = wish ? 'all' : tableMode;
+  const hist = tableMode === 'all' && data.league !== 'cl' && tableDay != null && tableDay < last ? tableDay : null;
+  if (tableMode === 'all' && data.league !== 'cl' && last > 1) {
+    const r = $('ds-range'); r.max = last; r.value = hist ?? last;
+    $('ds-n').textContent = hist ?? last;
+    document.querySelector('[data-ds-now]').hidden = !hist;
+    $('day-slider').hidden = false;
+  }
   const tipped = wish ? tippTable() : null;
   const before = wish ? new Map(data.table.map((t, i) => [t.teamInfoId, i + 1]))
+    : hist ? (hist > 1 ? standings(data.matches, data.teams, hist - 1) : new Map())
     : all && last > 1 ? standings(data.matches, data.teams, last - 1) : new Map();
   const rows = wish ? tipped.list
+    : hist ? tableAt(hist)
     : all ? data.table.map(t => ({ id:t.teamInfoId, n:t.matches, s:t.won, u:t.draw, nl:t.lost, gf:t.goals, ga:t.opponentGoals, diff:t.goalDiff, pts:t.points }))
     : splitTable(tableMode);
   const zoneEnd = data.league === 'cl' ? [7, 23] : data.league === 'bl2' ? [1, 2, 14, 15] : [3, 5, 14, 15];
@@ -1636,12 +1667,12 @@ function renderTable() {
       <td class="team-cell">${teamButton(t, `${crest(t)}<b>${esc(short(t))}</b>${r.id === favId() ? '<span class="fav-star" title="Mein Verein">★</span>' : ''}`)}</td>
       <td class="col-sp">${r.n}</td><td class="col-wdl">${r.s}</td><td class="col-wdl">${r.u}</td><td class="col-wdl">${r.nl}</td>
       <td class="col-goals goals">${r.gf}:${r.ga}</td><td class="col-diff">${r.diff > 0 ? '+' : ''}${r.diff}</td>
-      <td class="pts">${r.pts}</td><td>${formHtml(formOf(r.id, 5, formMode))}</td></tr>`;
+      <td class="pts">${r.pts}</td><td>${formHtml(hist ? formOf(r.id, Infinity).filter(f => f.m.group.groupOrderID <= hist).slice(-5) : formOf(r.id, 5, formMode))}</td></tr>`;
     }).join('')}</tbody></table>`;
   $('legend').innerHTML = all
-    ? legend.map(([c, text]) => `<span><i class="rank ${c}"></i>${text}</span>`).join('') + `<span>${wish ? 'Pfeile: Unterschied zur echten Tabelle' : `Pfeile: seit dem ${last - 1}. Spieltag`}</span>`
+    ? legend.map(([c, text]) => `<span><i class="rank ${c}"></i>${text}</span>`).join('') + `<span>${wish ? 'Pfeile: Unterschied zur echten Tabelle' : `Pfeile: seit dem ${(hist ?? last) - 1}. Spieltag`}</span>`
     : `<span>Nur ${tableMode === 'home' ? 'Heimspiele' : 'Auswärtsspiele'}, aus den Ergebnissen berechnet.</span>`;
-  if (tableMode === 'all') renderSeason();
+  if (tableMode === 'all' && !hist) renderSeason();
 }
 
 /* ---------- Saison in Zahlen und Rückblick auf den Spieltag ---------- */
@@ -2346,6 +2377,56 @@ function runSearch(q) {
       : '<p class="sr-wait">Kein Spieler gefunden.</p>';
     box.innerHTML = `${clubHtml}<h3 class="sr-h">Spieler</h3>${players}`;
   }, 350);
+}
+
+/* ---------- Datensicherung: alles Lokale als Datei ---------- */
+const BACKUP_KEYS = ['tipps', 'fav', 'friends', 'tippName', 'quiz', 'elfer', 'alarm', 'theme', 'liga', 'panel', 'ntChoice'];
+let pendingBackup = null;
+async function exportData() {
+  const out = { app:'fabim-fussball', version:1, saved:new Date().toISOString(), data:Object.fromEntries(BACKUP_KEYS.map(k => [k, store.get(k)]).filter(([, v]) => v != null)) };
+  const blob = new Blob([JSON.stringify(out, null, 1)], { type:'application/json' });
+  const file = new File([blob], `fussball-sicherung-${new Date().toISOString().slice(0, 10)}.json`, { type:'application/json' });
+  try { if (navigator.canShare?.({ files:[file] })) { await navigator.share({ files:[file], title:'Fußball-Sicherung' }); $('backup-msg').innerHTML = '<p class="fr-msg">Sicherung verschickt. Bewahre die Datei gut auf.</p>'; return; } }
+  catch (e) { if (e?.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  $('backup-msg').innerHTML = `<p class="fr-msg">Gespeichert als <b>${esc(file.name)}</b> bei deinen Downloads.</p>`;
+}
+function readBackup(file) {
+  const r = new FileReader();
+  r.onload = () => {
+    let b = null;
+    try { b = JSON.parse(r.result); } catch {}
+    if (!b || b.app !== 'fabim-fussball' || typeof b.data !== 'object') { pendingBackup = null; $('backup-msg').innerHTML = '<p class="fr-msg">Das ist keine Sicherung dieser Seite.</p>'; return; }
+    pendingBackup = b.data;
+    let tippCount = 0, friendCount = 0;
+    try { tippCount = Object.keys(JSON.parse(b.data.tipps ?? '{}')).length; } catch {}
+    try { friendCount = Object.keys(JSON.parse(b.data.friends ?? '{}')).length; } catch {}
+    $('backup-msg').innerHTML = `<div class="fr-invite"><p>Sicherung vom <b>${esc(new Date(b.saved).toLocaleString('de-DE', { dateStyle:'medium', timeStyle:'short' }))}</b>: ${tippCount} Tipps, ${friendCount} Freunde${b.data.fav ? ', Mein Verein' : ''}. Übernehmen ersetzt die Daten auf diesem Gerät.</p>
+      <div class="fr-btns"><button class="tipp-act strong" data-backup-apply>Übernehmen</button></div></div>`;
+  };
+  r.readAsText(file);
+}
+function applyBackup() {
+  if (!pendingBackup) return;
+  for (const k of BACKUP_KEYS) if (typeof pendingBackup[k] === 'string') store.set(k, pendingBackup[k]);
+  location.hash = '';
+  location.reload();
+}
+
+/* ---------- Tabelle nach einem früheren Spieltag ---------- */
+let tableDay = null, tableDayKey = '';
+function tableAt(n) {
+  const rows = new Map(Object.keys(data.teams).map(id => [+id, { id:+id, n:0, s:0, u:0, nl:0, gf:0, ga:0, pts:0 }]));
+  for (const m of data.matches) {
+    if (!isDone(m) || m.group.knockout || m.group.groupOrderID > n) continue;
+    const r = endResult(m), a = rows.get(m.team1.teamId), b = rows.get(m.team2.teamId);
+    if (!a || !b) continue;
+    a.n++; b.n++; a.gf += r.pointsTeam1; a.ga += r.pointsTeam2; b.gf += r.pointsTeam2; b.ga += r.pointsTeam1;
+    if (r.pointsTeam1 > r.pointsTeam2) { a.s++; b.nl++; a.pts += 3; } else if (r.pointsTeam1 < r.pointsTeam2) { b.s++; a.nl++; b.pts += 3; } else { a.u++; b.u++; a.pts++; b.pts++; }
+  }
+  return [...rows.values()].map(r => ({ ...r, diff:r.gf - r.ga }))
+    .sort((x, y) => y.pts - x.pts || y.diff - x.diff || y.gf - x.gf || data.teams[x.id].teamName.localeCompare(data.teams[y.id].teamName));
 }
 
 /* ---------- Deine Woche ---------- */
@@ -3829,6 +3910,11 @@ document.addEventListener('click', e => {
   else if ('searchClose' in d) $('search').close();
   else if (d.searchPlayer) { $('search').close(); if (data) openSheet({ type:'player', id:Number(d.searchPlayer), name:d.name, league:data.league }); }
   else if (d.searchClub) { $('search').close(); if (data?.teams[d.searchClub]) openSheet({ type:'club', id:Number(d.searchClub) }); }
+  else if ('backupClose' in d) $('backup').close();
+  else if ('backupExport' in d) exportData();
+  else if ('backupImport' in d) $('backup-file').click();
+  else if ('backupApply' in d) applyBackup();
+  else if ('dsNow' in d) { tableDay = null; renderTable(); }
   else if ('weekOpen' in d) openWeek();
   else if ('weekClose' in d) $('week').close();
   else if ('archiveLoad' in d) loadArchiveChart(Number(d.archiveLoad));
@@ -3916,6 +4002,7 @@ function featGo(k) {
   else if (k === 'quiz') openQuiz();
   else if (k === 'search') openSearch();
   else if (k === 'week') openWeek();
+  else if (k === 'backup') { $('backup-msg').innerHTML = ''; $('backup').showModal(); }
   else if (k === 'notify') { $('notify').showModal(); renderNotify(); }
   else if (k === 'theme') toggleTheme();
   else if (k === 'install') {
@@ -3927,6 +4014,9 @@ function featGo(k) {
 addEventListener('scroll', () => { const off = scrollY < 1400; if ($('to-top').hidden !== off) $('to-top').hidden = off; }, { passive:true });
 $('friends').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('friends').addEventListener('input', e => { if (e.target.id === 'fr-name') { tippName = e.target.value.replace(/\s+/g, ' ').trim().slice(0, 24); store.set('tippName', tippName); } });
+$('ds-range').addEventListener('input', e => { const v = Number(e.target.value); tableDay = v >= Number(e.target.max) ? null : v; renderTable(); });
+$('backup-file').addEventListener('change', e => { const f = e.target.files?.[0]; if (f) readBackup(f); e.target.value = ''; });
+$('backup').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('search-q').addEventListener('input', e => runSearch(e.target.value));
 $('search').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'search-q') { e.preventDefault(); $('search-results').querySelector('.sr-item')?.click(); } });
 for (const dlg of ['search', 'week']) $(dlg).addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
