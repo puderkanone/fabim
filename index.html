@@ -177,6 +177,29 @@
   #backup-title span { color:var(--accent); }
   #backup .pk-go { display:inline-flex; align-items:center; gap:10px; padding:12px 20px; font-size:21px; }
   #backup-msg { margin-top:12px; }
+  .outlook .rest span { display:inline-block; min-width:2.6em; padding:2px 6px; border-radius:3px; font-weight:800; font-size:13px; text-align:center;
+    background:color-mix(in oklch, var(--loss) calc(var(--k) * 55%), color-mix(in oklch, var(--win) calc((1 - var(--k)) * 40%), var(--card))); }
+  .gmin { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; height:150px; align-items:end; }
+  .gmin-col { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr auto; gap:2px 3px; height:100%; }
+  .gmin-col i { position:relative; align-self:end; height:var(--h); min-height:2px; border-radius:3px 3px 0 0; }
+  .gmin-col i b { position:absolute; left:0; right:0; top:-16px; font:800 11px/1 var(--f); text-align:center; color:var(--ink); }
+  .gmin-col small { grid-column:1 / -1; text-align:center; color:var(--muted); font-size:11px; }
+  .gmin i.for, .gmin-legend i.for { background:var(--win); }
+  .gmin i.against, .gmin-legend i.against { background:var(--loss); }
+  .gmin-legend { display:flex; flex-wrap:wrap; gap:4px 14px; margin:10px 0 0; color:var(--muted); font-size:13px; }
+  .gmin-legend span { display:inline-flex; align-items:center; gap:6px; }
+  .gmin-legend i { width:10px; height:10px; border-radius:2px; }
+  .race-h { margin:18px 0 6px !important; }
+  .race { display:block; width:100%; height:auto; }
+  .race text { fill:var(--muted); font:600 14px/1 var(--f); }
+  .race .race-line { fill:none; stroke:var(--c); stroke-width:1.6; stroke-linejoin:round; opacity:.55; }
+  .race.has-sel .race-line { stroke:var(--line); opacity:1; }
+  .race.has-sel .race-line.sel { stroke:var(--accent); stroke-width:3.5; }
+  .race .race-name.sel { fill:var(--ink); font-weight:800; }
+  .race-pick { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+  .race-pick .cup-chip { font-size:12.5px; padding:3px 8px 3px 4px; }
+  .race-pick .cup-chip .crest { width:16px; height:16px; }
+  .race-pick .cup-chip.on { border-color:var(--accent); background:var(--accent-soft); }
   .tipp-stat { display:flex; gap:2px; flex-basis:100%; height:8px; margin-top:6px; border-radius:4px; overflow:hidden; background:var(--line); }
   .tipp-stat i, .tipp-legend i { display:block; background:var(--draw); }
   .tipp-stat .p3, .tipp-legend .p3 { background:var(--win); }
@@ -1717,7 +1740,7 @@ function renderSeason() {
     ${statRow('Höchster Sieg', gameLink(big), esc(dayName(big)))}
     ${statRow('Torreichstes Spiel', gameLink(wild), `${sumOf(wild)} Tore`)}
     ${statRow('Tore pro Spiel', `<span class="st-many">${total} Tore in ${done.length} Spielen</span>`, num(total / done.length, 2))}
-  </ul>`;
+  </ul><div id="race">${raceHtml()}</div>`;
   box.hidden = false;
 }
 // Kurzer Rückblick, sobald alle Spiele eines Spieltags vorbei sind.
@@ -2390,6 +2413,54 @@ function runSearch(q) {
   }, 350);
 }
 
+/* ---------- Tore nach Spielminuten ---------- */
+const MIN_BUCKETS = [[1, 15], [16, 30], [31, 45], [46, 60], [61, 75], [76, 90]];
+function goalMinutesBox(id) {
+  const fr = MIN_BUCKETS.map(() => 0), ag = MIN_BUCKETS.map(() => 0);
+  let unknown = 0;
+  for (const m of teamGames(id).filter(isDone)) {
+    let s1 = 0, s2 = 0;
+    for (const g of (m.goals ?? []).slice().sort((a, b) => (a.goalID ?? 0) - (b.goalID ?? 0))) {
+      const team1 = g.scoreTeam1 > s1, own = team1 === (m.team1.teamId === id);
+      s1 = g.scoreTeam1; s2 = g.scoreTeam2;
+      const min = g.matchMinute;
+      if (!min) { unknown++; continue; }
+      const i = MIN_BUCKETS.findIndex(([a, b]) => min >= a && min <= b), k = i < 0 ? 5 : i;
+      (own ? fr : ag)[k]++;
+    }
+  }
+  const max = Math.max(1, ...fr, ...ag), total = fr.reduce((a, b) => a + b, 0) + ag.reduce((a, b) => a + b, 0);
+  if (!total) return '';
+  const bar = (v, cls) => `<i class="${cls}" style="--h:${(v / max * 100).toFixed(0)}%"><b>${v || ''}</b></i>`;
+  return `<div class="box"><h3>Tore nach Spielminuten</h3>
+    <div class="gmin" role="img" aria-label="${MIN_BUCKETS.map(([a, b], i) => `Minute ${a} bis ${b}: ${fr[i]} Tore, ${ag[i]} Gegentore`).join('; ')}">
+      ${MIN_BUCKETS.map(([a, b], i) => `<div class="gmin-col">${bar(fr[i], 'for')}${bar(ag[i], 'against')}<small>${a}–${b}${b === 45 || b === 90 ? '+' : ''}</small></div>`).join('')}
+    </div>
+    <p class="gmin-legend"><span><i class="for"></i>Tore</span><span><i class="against"></i>Gegentore</span>${unknown ? `<span>${unknown} ohne Minutenangabe</span>` : ''}</p></div>`;
+}
+
+/* ---------- Ligaverlauf: alle Vereine über alle Spieltage ---------- */
+let raceSel = null;
+function raceHtml() {
+  if (!['bl1', 'bl2'].includes(data.league)) return '';
+  const hist = placeHistory();
+  if (hist.length < 2) return '';
+  raceSel ??= favId() && data.teams[favId()] ? favId() : null;
+  const ids = data.table.map(t => t.teamInfoId), n = ids.length, last = hist.length;
+  const W = 640, H = 420, L = 30, R = 118, T = 12, B = 26;
+  const x = d => L + (d - 1) / (last - 1) * (W - L - R), y = p => T + (p - 1) / (n - 1) * (H - T - B);
+  const line = id => hist.map((h, i) => `${i ? 'L' : 'M'}${x(i + 1).toFixed(1)} ${y(h.get(id)).toFixed(1)}`).join(' ');
+  const order = [...ids].sort((a, b) => (a === raceSel) - (b === raceSel));
+  return `<h3 class="race-h">Verlauf aller Vereine</h3>
+    <svg class="race ${raceSel ? 'has-sel' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Platzierung aller Vereine nach jedem Spieltag">
+      ${[1, Math.round(n / 2), n].map(p => `<text x="${L - 6}" y="${y(p) + 4}" text-anchor="end">${p}.</text>`).join('')}
+      ${[1, ...Array.from({ length:last }, (_, i) => i + 1).filter(d => d % 5 === 0), last].filter((d, i, a) => a.indexOf(d) === i).map(d => `<text x="${x(d)}" y="${H - 6}" text-anchor="middle">${d}.</text>`).join('')}
+      ${order.map(id => `<path class="race-line ${id === raceSel ? 'sel' : ''}" d="${line(id)}" style="--c:${clubColor(data.teams[id]).color}"/>`).join('')}
+      ${ids.map(id => `<text class="race-name ${id === raceSel ? 'sel' : ''}" x="${W - R + 8}" y="${y(hist.at(-1).get(id)) + 4}">${esc(short(data.teams[id]))}</text>`).join('')}
+    </svg>
+    <div class="race-pick" aria-label="Verein hervorheben">${ids.map(id => `<button class="cup-chip ${id === raceSel ? 'on' : ''}" data-race-id="${id}" aria-pressed="${id === raceSel}">${crest(data.teams[id])}${esc(short(data.teams[id]))}</button>`).join('')}</div>`;
+}
+
 /* ---------- Spieltag als Text, z. B. für WhatsApp ---------- */
 async function shareDayText() {
   if (!data) return;
@@ -2697,6 +2768,7 @@ function clubInfo(id) {
     </dl></div>
     ${places.length > 1 ? `<div class="box"><h3>Platzierung im Saisonverlauf</h3><div class="chart" id="chart"></div></div>` : ''}
     ${FIRST_SEASON[data.league] ? `<div class="box" id="arch-box"><h3>Platzierung seit 2008/09</h3>${archiveChart.has(id) ? archiveSvg(id) : `<p class="arch-lead">Wo stand der Verein am Ende jeder Saison? 1. und 2. Liga in einer Kurve.</p><button class="tipp-act" data-archive-load="${id}">Alle Spielzeiten laden</button>`}</div>` : ''}
+    ${goalMinutesBox(id)}
     <div class="box" id="club-facts" hidden></div>`;
 }
 
@@ -3386,15 +3458,23 @@ function renderOutlook() {
   const share = (id, from, to) => o.places[id].slice(from, to + 1).reduce((a, b) => a + b, 0) / o.runs * 100;
   const fmt = v => v === 0 ? '–' : v < 1 ? '<1 %' : v > 99 && v < 100 ? '>99 %' : `${Math.round(v)} %`;
   const rows = o.ids.slice().sort((a, b) => o.sum[b] - o.sum[a]);
-  $('table').innerHTML = `<table class="outlook"><thead><tr><th>Pl.</th><th class="team-cell">Verein</th><th title="Erwartete Punkte am Saisonende">Ø Pkt.</th>${cols.map(c => `<th>${c[0]}</th>`).join('')}</tr></thead>
+  // Restprogramm: durchschnittlicher Tabellenplatz der noch ausstehenden Gegner (kleiner = schwerer).
+  const rest = Object.fromEntries(o.ids.map(id => {
+    const opp = teamGames(id).filter(m => !isDone(m) && !m.group.knockout).map(m => data.positions[m.team1.teamId === id ? m.team2.teamId : m.team1.teamId]).filter(Boolean);
+    return [id, opp.length ? opp.reduce((a, b) => a + b, 0) / opp.length : null];
+  }));
+  const restVals = Object.values(rest).filter(v => v != null), hard = Math.min(...restVals), easy = Math.max(...restVals);
+  const restCell = id => { const v = rest[id]; if (v == null) return '<td class="rest">–</td>'; const k = easy > hard ? (easy - v) / (easy - hard) : .5;
+    return `<td class="rest" title="Ø Tabellenplatz der restlichen Gegner: ${v.toFixed(1).replace('.', ',')} (je kleiner, desto schwerer)"><span style="--k:${k.toFixed(2)}">${v.toFixed(1).replace('.', ',')}</span></td>`; };
+  $('table').innerHTML = `<table class="outlook"><thead><tr><th>Pl.</th><th class="team-cell">Verein</th><th title="Erwartete Punkte am Saisonende">Ø Pkt.</th>${cols.map(c => `<th>${c[0]}</th>`).join('')}<th title="Durchschnittlicher Platz der restlichen Gegner">Rest</th></tr></thead>
     <tbody>${rows.map(id => {
       const t = data.teams[id];
       return `<tr class="${id === favId() ? 'fav' : ''}"><td><span class="rank">${data.positions[id] ?? ''}</span></td>
         <td class="team-cell">${teamButton(t, `${crest(t)}<b>${esc(short(t))}</b>`)}</td>
         <td class="exp">${Math.round(o.sum[id] / o.runs)}</td>
-        ${cols.map(([, from, to, c]) => { const v = share(id, from, to); return `<td class="pct ${v === 0 ? 'zero' : ''}"><span style="--p:${Math.min(100, v).toFixed(0)};--c:${c}">${fmt(v)}</span></td>`; }).join('')}</tr>`;
+        ${cols.map(([, from, to, c]) => { const v = share(id, from, to); return `<td class="pct ${v === 0 ? 'zero' : ''}"><span style="--p:${Math.min(100, v).toFixed(0)};--c:${c}">${fmt(v)}</span></td>`; }).join('')}${restCell(id)}</tr>`;
     }).join('')}</tbody></table>`;
-  $('legend').innerHTML = `<span>Die ${o.left} offenen Spiele ${o.runs.toLocaleString('de-DE')}-mal durchgespielt, jeweils mit der eigenen Siegchance-Schätzung. Pl. ist der Platz heute. Keine Garantie.</span>`;
+  $('legend').innerHTML = `<span>Die ${o.left} offenen Spiele ${o.runs.toLocaleString('de-DE')}-mal durchgespielt, jeweils mit der eigenen Siegchance-Schätzung. Pl. ist der Platz heute. Rest: Ø Tabellenplatz der restlichen Gegner, rot = schweres Restprogramm. Keine Garantie.</span>`;
 }
 
 /* ---------- Elfmeter-Duell ---------- */
@@ -3983,6 +4063,7 @@ document.addEventListener('click', e => {
   else if ('backupApply' in d) applyBackup();
   else if ('dsNow' in d) { tableDay = null; renderTable(); }
   else if ('shareText' in d) shareDayText();
+  else if (d.raceId) { raceSel = Number(d.raceId) === raceSel ? 0 : Number(d.raceId); $('race').innerHTML = raceHtml(); }
   else if ('weekOpen' in d) openWeek();
   else if ('weekClose' in d) $('week').close();
   else if ('archiveLoad' in d) loadArchiveChart(Number(d.archiveLoad));
