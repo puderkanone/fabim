@@ -133,6 +133,45 @@
   .pl-res i { display:grid; place-items:center; width:22px; height:22px; border-radius:3px; font:italic 900 12px/1 var(--f); color:#fff; background:var(--draw); }
   .pl-res i.S { background:var(--win); }
   .pl-res i.N { background:var(--loss); }
+  /* Suche, Deine Woche, Archiv-Kurve */
+  .search-btn { display:inline-flex; align-items:center; gap:8px; height:46px; padding:0 14px; border:2px solid var(--ink); border-radius:6px; background:var(--card); color:var(--ink); font-weight:800; transition:background-color .15s, color .15s; }
+  .search-btn:hover { background:var(--ink); color:var(--paper); }
+  dialog#search, dialog#week { width:min(560px, 96vw); max-height:92dvh; padding:20px 22px 22px; border:2px solid var(--ink); border-radius:8px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
+  dialog#search { margin-top:8vh; }
+  dialog#search::backdrop, dialog#week::backdrop { background:oklch(0.1 0.01 260 / .55); }
+  #week-title span { color:var(--accent); }
+  .search-field { display:flex; align-items:center; gap:10px; margin-top:14px; padding:0 14px; height:54px; border:2px solid var(--ink); border-radius:8px; background:var(--card); }
+  .search-field input { flex:1; min-width:0; height:100%; border:0; background:none; color:var(--ink); font:600 18px/1 var(--f); outline:none; }
+  .search-field:focus-within { outline:3px solid var(--accent); outline-offset:2px; }
+  .search-hint { margin:8px 0 6px; color:var(--muted); font-size:13px; }
+  .sr-h { margin:14px 0 6px; font:italic 900 extra-condensed 20px/1 var(--f); text-transform:uppercase; }
+  .sr-list { margin:0; padding:0; list-style:none; }
+  .sr-item { display:flex; align-items:center; gap:12px; width:100%; padding:9px 8px; border-radius:6px; text-align:left; }
+  .sr-item:hover, .sr-item:focus-visible { background:var(--soft); }
+  .sr-item b { display:block; font-size:16px; }
+  .sr-item small { display:block; color:var(--muted); font-size:13px; }
+  .sr-item .crest { width:28px; height:28px; }
+  .sr-pl { display:grid; place-items:center; flex:none; width:28px; height:28px; border-radius:50%; background:var(--soft); font:italic 900 13px/1 var(--f); }
+  .sr-wait { margin:6px 0; color:var(--muted); font-size:14px; }
+  .week-stats .res { display:inline-block; min-width:2.6em; padding:3px 6px; border-radius:3px; color:#fff; background:var(--draw); font:italic 900 15px/1 var(--f); text-align:center; }
+  .week-stats .res.S { background:var(--win); }
+  .week-stats .res.N { background:var(--loss); }
+  .week-stats .st-v { display:flex; gap:4px; justify-content:flex-end; }
+  .mine-acts { display:flex; flex-wrap:wrap; gap:6px; }
+  .mine-acts .ico { width:15px; height:15px; display:inline-block; vertical-align:-2px; margin-right:4px; }
+  .arch-lead { margin:0 0 10px; color:var(--muted); font-size:14px; }
+  .arch-svg { display:block; width:100%; height:auto; margin-bottom:8px; }
+  .arch-svg text { fill:var(--muted); font:600 12px/1 var(--f); }
+  .arch-svg .arch-tag { font:800 11px/1 var(--f); letter-spacing:.08em; text-transform:uppercase; }
+  .arch-svg .arch-bl2 { fill:var(--soft); }
+  .arch-svg .trend { fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round; }
+  .arch-svg circle { fill:var(--card); stroke:var(--accent); stroke-width:2.5; }
+  .arch-svg circle.last { fill:var(--accent); }
+  @media (max-width:560px) {
+    .top-tools { grid-template-columns:minmax(0, 1fr) auto auto auto auto; }
+    .search-btn { width:40px; height:40px; padding:0; justify-content:center; }
+    .search-btn span { display:none; }
+  }
   .lg-short { display:none; }
   .season-pick { display:inline-flex; align-items:center; gap:8px; margin-top:10px; font:800 12px/1 var(--f); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
   .season-pick[hidden], .seg.modes[hidden] { display:none; }
@@ -1025,6 +1064,8 @@
   <symbol id="i-quiz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.6A2.6 2.6 0 0 1 6.6 3h10.8A2.6 2.6 0 0 1 20 5.6v7.8a2.6 2.6 0 0 1-2.6 2.6H11l-4.5 4v-4h0A2.6 2.6 0 0 1 4 13.4z"/><path d="M9.7 7.7a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.2"/><path d="M12 13.6h.01" stroke-width="2.6"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
   <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0"/><path d="M15.6 4.9a3.3 3.3 0 0 1 0 6.3M17.4 13.6a6.2 6.2 0 0 1 3.8 5.9"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 5.1 5.1"/></symbol>
+  <symbol id="i-week" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m8.5 15 2.2 2.2 4.8-4.7"/></symbol>
   <symbol id="cross" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 <div class="board">
@@ -1044,6 +1085,7 @@
     <button data-liga="cl"><span class="lg-long">Champions League</span><span class="lg-short">CL</span></button>
     <button data-liga="dfb"><span class="lg-long">DFB-Pokal</span><span class="lg-short">Pokal</span></button>
   </div>
+  <button class="search-btn" data-search-open aria-label="Verein oder Spieler suchen"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span>Suchen</span></button>
   <button class="theme-btn" data-notify aria-label="Mitteilungen einrichten" title="Mitteilungen aufs Handy"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></button>
   <button class="theme-btn" id="install-btn" hidden aria-label="Als App installieren" title="Als App aufs Handy oder den PC"><svg class="ico" aria-hidden="true"><use href="#i-install"/></svg></button>
   <button class="theme-btn" data-theme-toggle aria-label="Dunkles Design einschalten" title="Hell oder dunkel"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></button>
@@ -1109,10 +1151,12 @@
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-phone"/></svg></i>Extras</h3><ul>
       <li><b>Als App</b> auf den Startbildschirm, zeigt ohne Internet den letzten Stand</li>
       <li><b>Teilen</b>: jeder Verein und jedes Spiel hat einen eigenen Link</li>
+      <li><b>Suche</b> oben: Verein oder Spieler eintippen, Fenster geht direkt auf</li>
+      <li><b>Deine Woche</b>: dein Verein, deine Tipp-Punkte und Bestwerte der letzten 7 Tage, auch als Bild</li>
       <li><b>Als Bild teilen</b>: Tabelle, Spieltag oder Quiz-Ergebnis als Bild fürs Handy</li>
       <li><b>Kalender</b>: ein Spiel oder alle Spiele deines Vereins in den Handy-Kalender</li>
       <li>Helles und dunkles Design</li></ul>
-      <button data-feat-go="install">Als App installieren ›</button> <button data-feat-go="theme">Design wechseln ›</button></section>
+      <button data-feat-go="week">Deine Woche ›</button> <button data-feat-go="search">Suchen ›</button> <button data-feat-go="install">Als App installieren ›</button> <button data-feat-go="theme">Design wechseln ›</button></section>
   </div>
 </dialog>
 <dialog id="quiz" aria-labelledby="quiz-title">
@@ -1122,6 +1166,16 @@
 <dialog id="friends" aria-labelledby="fr-title">
   <div class="nt-head"><h2 id="fr-title">Tippen mit <span>Freunden</span></h2><button class="round" data-friends-close aria-label="Schließen">×</button></div>
   <div id="friends-body"></div>
+</dialog>
+<dialog id="search" aria-labelledby="search-title">
+  <div class="nt-head"><h2 id="search-title">Suche</h2><button class="round" data-search-close aria-label="Schließen">×</button></div>
+  <label class="search-field"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="search-q" type="search" placeholder="Verein oder Spieler, z. B. Musiala" autocomplete="off" enterkeyhint="search" aria-describedby="search-hint"></label>
+  <p class="search-hint" id="search-hint">Vereine aus dem gewählten Wettbewerb, Spieler aus der ganzen Fußballwelt (ESPN).</p>
+  <div id="search-results" aria-live="polite"></div>
+</dialog>
+<dialog id="week" aria-labelledby="week-title">
+  <div class="nt-head"><h2 id="week-title">Deine <span>Woche</span></h2><button class="round" data-week-close aria-label="Schließen">×</button></div>
+  <div id="week-body"></div>
 </dialog>
 <button class="to-top" id="to-top" data-to-top hidden aria-label="Nach oben">↑</button>
 <div class="offline" id="offline" role="status" hidden>Offline · du siehst den zuletzt geladenen Stand</div>
@@ -1329,7 +1383,7 @@ const get = async path => {
 };
 // Wappen; lädt es nicht, steht dort ein Kürzel des Vereins statt einer Lücke.
 const crestIni = t => { const w = String(t.shortName || t.teamName || '?').replace(/[^\p{L}\d ]/gu, '').trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 3)).toUpperCase(); };
-const crest = t => `<img class="crest" src="${esc(t.teamIconUrl)}" alt="" data-ini="${esc(crestIni(t))}" onerror="crestFail(this)">`;
+const crest = t => `<img class="crest" src="${esc(t.teamIconUrl)}" alt="" loading="lazy" decoding="async" data-ini="${esc(crestIni(t))}" onerror="crestFail(this)">`;
 function crestFail(img) {
   const s = document.createElement('span');
   s.className = `${img.className} crest-x`;
@@ -2136,6 +2190,21 @@ async function shareImage(kind) {
         g.textAlign = 'left'; g.textBaseline = 'alphabetic';
       });
     };
+  } else if (kind === 'week') {
+    const w = weekData(), lines = [
+      ['Dein Verein', w.team ? `${short(w.team)}${w.clubGames.length ? '  ' + w.clubGames.map(g => `${g.own}:${g.other}`).join('  ') : ''}` : '–'],
+      ['Deine Tipps', `${w.pts} Punkte · ${w.full} Volltreffer`],
+      ['Quiz-Bestwert', w.quiz ? `${w.quiz.best} von 10` : '–'],
+      ['Elfmeter-Duell', `${w.pk.wins} Siege aus ${w.pk.duels} Duellen`]];
+    title = 'Meine Woche'; sub = `${lg} · bis ${new Date().toLocaleDateString('de-DE')}`; name = 'woche'; H = 1080; text = `Meine Fußball-Woche in der ${lg}`;
+    draw = (g, y0) => {
+      lines.forEach(([k, v], i) => {
+        const y = y0 + 60 + i * 170;
+        g.fillStyle = band; g.fillRect(pad - 16, y, W - 2 * pad + 32, 140);
+        g.fillStyle = dim; g.font = `700 26px ${F}`; g.fillText(k.toUpperCase(), pad + 10, y + 50);
+        g.fillStyle = ink; g.font = `italic 900 54px ${F}`; g.fillText(v, pad + 10, y + 112, W - 2 * pad - 20);
+      });
+    };
   } else {
     if (!quiz.qs.length || quiz.i < quiz.qs.length) return;
     title = 'Fußball-Quiz'; sub = lg; name = 'quiz'; H = 1080;
@@ -2238,13 +2307,116 @@ function renderSheet(refresh) {
     $('sheet-main').innerHTML = failBox('Diese Seite ließ sich gerade nicht laden.', e.message, 'data-retry');
   });
 }
-const failBox = (title, detail, attr) => `<div class="fail" role="alert"><p><b>${esc(title)}</b></p><p class="why">${esc(!detail || /fetch|network|load failed|abort|timeout/i.test(detail) ? 'Keine Verbindung zum Server' : detail)}. Prüfe die Internetverbindung.</p><button ${attr}>Erneut versuchen</button></div>`;
+const failBox = (title, detail, attr) => `<div class="fail" role="alert"><p><b>${esc(title)}</b></p><p class="why">${/429/.test(detail ?? '') ? 'Der Datendienst bremst gerade, weil zu viele Abrufe kamen. In einer Minute geht es wieder' : `${esc(!detail || /fetch|network|load failed|abort|timeout/i.test(detail) ? 'Keine Verbindung zum Server' : detail)}. Prüfe die Internetverbindung`}.</p><button ${attr}>Erneut versuchen</button></div>`;
 const setMain = (html, refresh) => { $('sheet-main').innerHTML = html; $('sheet-main').classList.toggle('calm', refresh); };
 const heroBar = () => `<div class="hero-bar">${stack.length > 1 ? `<button class="round" data-back>${arrow('up').replace('M5 1 9.5 8h-9z', 'M1 5 8 .5v9z')} Zurück</button>` : ''}
   <span class="hero-actions">${icsGames(current()).length ? `<button class="round" data-ics aria-label="${current().type === 'club' ? 'Alle kommenden Spiele in den Kalender eintragen' : 'Spiel in den Kalender eintragen'}" title="In den Kalender"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Kalender</span></button>` : ''}<button class="round" data-share aria-label="Link zu dieser Seite teilen">Teilen</button><button class="round icon" data-close aria-label="Schließen"><svg><use href="#cross"/></svg></button></span></div>`;
 function tabs(page, list) {
   $('sheet-tabs').hidden = false;
   $('sheet-tabs').innerHTML = list.map(([id, label]) => `<button role="tab" data-tab="${id}" aria-selected="${page.tab === id}">${label}</button>`).join('');
+}
+
+/* ---------- Suche: Vereine aus den Daten, Spieler über ESPN ---------- */
+let searchTimer = 0, searchSeq = 0;
+const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
+function openSearch() {
+  if (!data) return;
+  $('search').showModal();
+  $('search-q').value = '';
+  $('search-results').innerHTML = '';
+  $('search-q').focus();
+}
+function runSearch(q) {
+  const box = $('search-results'), want = norm(q).trim(), seq = ++searchSeq;
+  clearTimeout(searchTimer);
+  if (want.length < 2) { box.innerHTML = ''; return; }
+  const clubs = Object.values(data.teams).filter(t => norm(`${t.teamName} ${t.shortName}`).includes(want)).slice(0, 8);
+  const clubHtml = clubs.length ? `<h3 class="sr-h">Vereine · ${LEAGUE_NAME[data.league]}</h3><ul class="sr-list">${clubs.map(t => `<li><button class="sr-item" data-search-club="${t.teamId}">${crest(t)}<span><b>${esc(t.teamName)}</b><small>${data.positions[t.teamId] ? `Platz ${data.positions[t.teamId]}` : LEAGUE_NAME[data.league]}</small></span></button></li>`).join('')}</ul>` : '';
+  box.innerHTML = `${clubHtml}<h3 class="sr-h">Spieler</h3><p class="sr-wait">Suche läuft …</p>`;
+  searchTimer = setTimeout(async () => {
+    let items = [];
+    try {
+      const res = await fetch(`https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(q.trim())}&limit=20&type=player`, { signal:AbortSignal.timeout(8000) });
+      items = res.ok ? ((await res.json()).items ?? []).filter(it => it.sport === 'soccer' && it.id).slice(0, 8) : [];
+    } catch { items = null; }
+    if (seq !== searchSeq) return;
+    const players = items === null ? '<p class="sr-wait">Die Spielersuche ist gerade nicht erreichbar.</p>'
+      : items.length ? `<ul class="sr-list">${items.map(it => { const club = String(it.teamRelationships?.[0]?.displayName ?? '').replace(/\s*\(.*\)$/, '');
+          return `<li><button class="sr-item" data-search-player="${esc(it.id)}" data-name="${esc(it.displayName)}"><span class="sr-pl">${esc(it.jersey ?? '')}</span><span><b>${esc(it.displayName)}</b><small>${esc([club, NATION_DE[it.citizenshipCountry?.displayName ?? it.citizenshipCountry] ?? ''].filter(Boolean).join(' · '))}</small></span></button></li>`; }).join('')}</ul>`
+      : '<p class="sr-wait">Kein Spieler gefunden.</p>';
+    box.innerHTML = `${clubHtml}<h3 class="sr-h">Spieler</h3>${players}`;
+  }, 350);
+}
+
+/* ---------- Deine Woche ---------- */
+function weekData() {
+  const since = Date.now() - 7 * 864e5, now = Date.now(), id = favId(), team = id && data.teams[id];
+  const recent = data.matches.filter(m => isDone(m) && kickoff(m) >= since && kickoff(m) <= now);
+  const clubGames = team ? recent.filter(m => m.team1.teamId === id || m.team2.teamId === id).map(m => ({ m, ...outcome(m, id) })) : [];
+  const next = team ? teamGames(id).find(m => !isDone(m) && kickoff(m) > new Date()) : null;
+  const rated = recent.map(m => { const t = tippOf(m); if (!t) return null; const r = endResult(m); return tippPoints(t, r.pointsTeam1, r.pointsTeam2); }).filter(p => p != null);
+  const q = quizStats()[data.league], pk = pkStats();
+  return { id, team, clubGames, next, rated, pts:rated.reduce((a, b) => a + b, 0), full:rated.filter(p => p === 3).length, quiz:q, pk, goals:recent.reduce((a, m) => a + sumOf(m), 0), games:recent.length };
+}
+function openWeek() {
+  if (!data) return;
+  const w = weekData();
+  $('week-body').innerHTML = `<p class="qz-lead">Die letzten 7 Tage in der ${LEAGUE_NAME[data.league]}: ${w.games} Spiele, ${w.goals} Tore.</p>
+    <ul class="stats week-stats">
+      ${w.team ? statRow('Dein Verein', clubLink(w.id), w.clubGames.length ? w.clubGames.map(g => `<span class="res ${g.letter}">${g.own}:${g.other}</span>`).join(' ') : '–') : statRow('Dein Verein', '<span class="st-many">Noch keiner gemerkt</span>', '–')}
+      ${w.clubGames.map(g => statRow('', `<span class="st-many">${g.home ? 'gegen' : 'bei'} ${esc(short(g.rival))}, ${dateShort(kickoff(g.m))}</span>`, ({ S:'Sieg', U:'Remis', N:'Niederlage' })[g.letter])).join('')}
+      ${w.next ? statRow('Als Nächstes', `<span class="st-many">${esc(short(w.next.team1))} – ${esc(short(w.next.team2))}</span>`, `${dateShort(kickoff(w.next))}`) : ''}
+      ${statRow('Deine Tipps', `<span class="st-many">${w.rated.length} ${w.rated.length === 1 ? 'Spiel' : 'Spiele'} gewertet · ${w.full} Volltreffer</span>`, `${w.pts} Pkt.`)}
+      ${statRow('Quiz-Bestwert', `<span class="st-many">${w.quiz ? `${w.quiz.played} ${w.quiz.played === 1 ? 'Runde' : 'Runden'} gespielt` : 'noch nicht gespielt'}</span>`, w.quiz ? `${w.quiz.best}/10` : '–')}
+      ${statRow('Elfmeter-Duell', `<span class="st-many">${w.pk.duels} Duelle${w.pk.cups ? ` · ${w.pk.cups} Pokale` : ''}</span>`, `${w.pk.wins} Siege`)}
+    </ul>
+    <div class="pk-again"><button class="pk-go" data-share-img="week"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Als Bild teilen</button></div>`;
+  $('week').showModal();
+}
+
+/* ---------- Platzierung über alle Spielzeiten (1. und 2. Liga) ---------- */
+const archiveChart = new Map(), archiveTables = {};
+async function loadArchiveChart(id) {
+  const box = $('arch-box');
+  if (box) box.innerHTML = '<h3>Platzierung seit 2008/09</h3><p class="wait">Spielzeiten werden geladen …</p>';
+  const years = Array.from({ length:season - FIRST_SEASON.bl1 + 1 }, (_, i) => FIRST_SEASON.bl1 + i);
+  // Abgeschlossene Spielzeiten ändern sich nicht: nur die Reihenfolge der Vereine merken, auch auf dem Gerät.
+  const table = async (l, y) => {
+    const key = `arch:${l}:${y}`;
+    if (archiveTables[key]) return archiveTables[key];
+    const saved = y < season && store.get(key);
+    if (saved) { try { return archiveTables[key] = JSON.parse(saved).map(id => ({ teamInfoId:id })); } catch {} }
+    const t = await get(`/getbltable/${l}/${y}`).catch(() => null);
+    if (t && y < season) store.set(key, JSON.stringify(t.map(r => r.teamInfoId)));
+    return archiveTables[key] = t;
+  };
+  // Höchstens drei Abrufe gleichzeitig, sonst bremst OpenLigaDB.
+  const jobs = years.flatMap(y => [['bl1', y], ['bl2', y]]);
+  for (let i = 0; i < jobs.length; i += 3) await Promise.all(jobs.slice(i, i + 3).map(([l, y]) => table(l, y)));
+  const rows = await Promise.all(years.map(async y => {
+    const [a, b] = await Promise.all([table('bl1', y), table('bl2', y)]);
+    const i1 = a?.findIndex(t => t.teamInfoId === id) ?? -1, i2 = b?.findIndex(t => t.teamInfoId === id) ?? -1;
+    return { y, rank:i1 >= 0 ? i1 + 1 : i2 >= 0 ? 18 + i2 + 1 : null, n1:a?.length ?? 18 };
+  }));
+  archiveChart.set(id, rows);
+  const target = $('arch-box');
+  if (target && current()?.id === id) target.innerHTML = `<h3>Platzierung seit 2008/09</h3>${archiveSvg(id)}`;
+}
+function archiveSvg(id) {
+  const rows = archiveChart.get(id), W = 640, H = 240, L = 44, R = 16, T = 14, B = 30, max = 36;
+  const x = i => L + i / Math.max(1, rows.length - 1) * (W - L - R), y = r => T + (r - 1) / (max - 1) * (H - T - B);
+  let path = '', pen = false;
+  rows.forEach((r, i) => { if (r.rank == null) { pen = false; return; } path += `${pen ? 'L' : 'M'}${x(i).toFixed(1)} ${y(r.rank).toFixed(1)}`; pen = true; });
+  const inBl1 = rows.filter(r => r.rank && r.rank <= 18).length, inBl2 = rows.filter(r => r.rank > 18).length, best = rows.filter(r => r.rank).sort((a, b) => a.rank - b.rank)[0];
+  const lab = r => r.rank <= 18 ? `${r.rank}. in der 1. Liga` : `${r.rank - 18}. in der 2. Liga`;
+  return `<svg class="arch-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Platzierung je Saison: ${rows.map(r => `${r.y}/${String(r.y + 1).slice(2)} ${r.rank ? lab(r) : 'nicht in den Ligen'}`).join(', ')}">
+    <rect x="${L}" y="${y(18.5)}" width="${W - L - R}" height="${y(36) - y(18.5) + 4}" class="arch-bl2"/>
+    <text x="${L - 8}" y="${y(1) + 4}" text-anchor="end">1.</text><text x="${L - 8}" y="${y(18) + 4}" text-anchor="end">18.</text>
+    <text x="${L + 6}" y="${y(19) + 14}" class="arch-tag">2. Liga</text><text x="${L + 6}" y="${y(1) + 14}" class="arch-tag">1. Liga</text>
+    ${rows.filter((_, i) => i % 3 === 0 || i === rows.length - 1).map(r => `<text x="${x(rows.indexOf(r))}" y="${H - 8}" text-anchor="middle">${String(r.y).slice(2)}/${String(r.y + 1).slice(2)}</text>`).join('')}
+    <path class="trend" d="${path}"/>
+    ${rows.map((r, i) => r.rank ? `<circle cx="${x(i)}" cy="${y(r.rank)}" r="${i === rows.length - 1 ? 6 : 4}" class="${i === rows.length - 1 ? 'last' : ''}"><title>${r.y}/${String(r.y + 1).slice(2)}: ${lab(r)}</title></circle>` : '').join('')}
+  </svg><p class="arch-lead">${inBl1} ${inBl1 === 1 ? 'Saison' : 'Spielzeiten'} in der 1. Liga, ${inBl2} in der 2. Liga${best ? ` · beste Platzierung: ${lab(best)} (${best.y}/${String(best.y + 1).slice(2)})` : ''}. Die laufende Saison zählt mit dem aktuellen Stand.</p>`;
 }
 
 /* ---------- Spielerfenster (ESPN) ---------- */
@@ -2379,7 +2551,8 @@ function clubInfo(id) {
       <div><dt>Bester Platz</dt><dd>${places.length ? Math.min(...places) + '.' : '–'}</dd></div>
       <div><dt>Schlechtester Platz</dt><dd>${places.length ? Math.max(...places) + '.' : '–'}</dd></div>
     </dl></div>
-    ${places.length > 1 ? `<div class="box"><h3>Platzierung im Saisonverlauf</h3><div class="chart" id="chart"></div></div>` : ''}`;
+    ${places.length > 1 ? `<div class="box"><h3>Platzierung im Saisonverlauf</h3><div class="chart" id="chart"></div></div>` : ''}
+    ${FIRST_SEASON[data.league] ? `<div class="box" id="arch-box"><h3>Platzierung seit 2008/09</h3>${archiveChart.has(id) ? archiveSvg(id) : `<p class="arch-lead">Wo stand der Verein am Ende jeder Saison? 1. und 2. Liga in einer Kurve.</p><button class="tipp-act" data-archive-load="${id}">Alle Spielzeiten laden</button>`}</div>` : ''}`;
 }
 
 // Linie der Platzierung nach jedem Spieltag; Platz 1 oben.
@@ -2964,7 +3137,7 @@ function renderMine() {
     <div class="mine-cell">${nextCell}</div>
     <div class="mine-cell">${lastCell}</div>
     <div class="mine-cell"><small>Form, letzte 5</small>${formHtml(formOf(id))}<span class="meta">${row ? `${row.won} S · ${row.draw} U · ${row.lost} N · Tore ${row.goals}:${row.opponentGoals}` : ''}</span>
-      <button class="alarm-btn" data-alarm aria-pressed="${alarm}" title="Ton, Vibration und Hinweis bei Toren deines Vereins, solange die Seite offen ist">Tor-Alarm: ${alarm ? 'an' : 'aus'}</button></div>`;
+      <span class="mine-acts"><button class="alarm-btn" data-alarm aria-pressed="${alarm}" title="Ton, Vibration und Hinweis bei Toren deines Vereins, solange die Seite offen ist">Tor-Alarm: ${alarm ? 'an' : 'aus'}</button><button class="alarm-btn" data-week-open><svg class="ico" aria-hidden="true"><use href="#i-week"/></svg>Deine Woche</button></span></div>`;
 }
 // "in 3 Std. 20 Min." bis zum Anpfiff
 function untilText(ms) {
@@ -3598,11 +3771,14 @@ async function load() {
     let matches, table;
     if (league === 'cl') ({ matches, table } = await clData());
     else {
-      lastSeason[prevKey] ??= await get(`/getmatchdata/${league}/${yr - 1}`).catch(() => undefined);
-      [matches, table] = await Promise.all([
+      // Vorsaison, aktuelle Spiele und Tabelle gleichzeitig laden statt nacheinander.
+      let prev;
+      [prev, matches, table] = await Promise.all([
+        lastSeason[prevKey] ?? get(`/getmatchdata/${league}/${yr - 1}`).catch(() => undefined),
         get(`/getmatchdata/${league}/${yr}`),
         league === 'dfb' ? [] : get(`/getbltable/${league}/${yr}`)
       ]);
+      lastSeason[prevKey] ??= prev;
       if (league === 'dfb') { cupPrepare(matches); cupPrepare(lastSeason[prevKey]); table = cupTable(matches); }
     }
     if (id !== request) return;
@@ -3649,6 +3825,13 @@ document.addEventListener('click', e => {
   else if ('notify' in d) { $('notify').showModal(); renderNotify(); }
   else if ('featOpen' in d) $('features').showModal();
   else if (d.player) { if (data) openSheet({ type:'player', id:Number(d.player), name:d.name, league:data.league }, true); }
+  else if ('searchOpen' in d) openSearch();
+  else if ('searchClose' in d) $('search').close();
+  else if (d.searchPlayer) { $('search').close(); if (data) openSheet({ type:'player', id:Number(d.searchPlayer), name:d.name, league:data.league }); }
+  else if (d.searchClub) { $('search').close(); if (data?.teams[d.searchClub]) openSheet({ type:'club', id:Number(d.searchClub) }); }
+  else if ('weekOpen' in d) openWeek();
+  else if ('weekClose' in d) $('week').close();
+  else if ('archiveLoad' in d) loadArchiveChart(Number(d.archiveLoad));
   else if ('quizOpen' in d) openQuiz();
   else if ('friendsOpen' in d) openFriends();
   else if ('friendsClose' in d) $('friends').close();
@@ -3731,6 +3914,8 @@ function featGo(k) {
   else if (k === 'club') openSheet({ type:'club', id:favId() && data.teams[favId()] ? favId() : data.table[0].teamInfoId });
   else if (k === 'elfer') openSim();
   else if (k === 'quiz') openQuiz();
+  else if (k === 'search') openSearch();
+  else if (k === 'week') openWeek();
   else if (k === 'notify') { $('notify').showModal(); renderNotify(); }
   else if (k === 'theme') toggleTheme();
   else if (k === 'install') {
@@ -3742,6 +3927,9 @@ function featGo(k) {
 addEventListener('scroll', () => { const off = scrollY < 1400; if ($('to-top').hidden !== off) $('to-top').hidden = off; }, { passive:true });
 $('friends').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('friends').addEventListener('input', e => { if (e.target.id === 'fr-name') { tippName = e.target.value.replace(/\s+/g, ' ').trim().slice(0, 24); store.set('tippName', tippName); } });
+$('search-q').addEventListener('input', e => runSearch(e.target.value));
+$('search').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'search-q') { e.preventDefault(); $('search-results').querySelector('.sr-item')?.click(); } });
+for (const dlg of ['search', 'week']) $(dlg).addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('quiz').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 // Antworten auch mit den Tasten 1 bis 4.
 $('quiz').addEventListener('keydown', e => { if (/^[1-4]$/.test(e.key) && quiz.qs.length && quiz.picked == null && quiz.i < quiz.qs.length) { const k = Number(e.key) - 1; if (k < quiz.qs[quiz.i].opts.length) { e.preventDefault(); quizPick(k); } } });
