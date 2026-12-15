@@ -177,6 +177,17 @@
   #backup-title span { color:var(--accent); }
   #backup .pk-go { display:inline-flex; align-items:center; gap:10px; padding:12px 20px; font-size:21px; }
   #backup-msg { margin-top:12px; }
+  .tipp-stat { display:flex; gap:2px; flex-basis:100%; height:8px; margin-top:6px; border-radius:4px; overflow:hidden; background:var(--line); }
+  .tipp-stat i, .tipp-legend i { display:block; background:var(--draw); }
+  .tipp-stat .p3, .tipp-legend .p3 { background:var(--win); }
+  .tipp-stat .p2, .tipp-legend .p2 { background:color-mix(in oklch, var(--win) 60%, var(--card)); }
+  .tipp-stat .p1, .tipp-legend .p1 { background:var(--orange); }
+  .tipp-stat .p0, .tipp-legend .p0 { background:var(--loss); }
+  .tipp-legend { display:flex; flex-wrap:wrap; gap:4px 12px; flex-basis:100%; font-size:12.5px; color:var(--muted); }
+  .tipp-legend span { display:inline-flex; align-items:center; gap:5px; }
+  .tipp-legend i { width:9px; height:9px; border-radius:2px; }
+  .tipp-legend b { color:var(--ink); }
+  #club-facts[hidden] { display:none; }
   .day-slider { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin:6px 0 10px; font-size:14px; }
   .day-slider[hidden] { display:none; }
   .day-slider label { color:var(--muted); }
@@ -1552,7 +1563,7 @@ function renderMatches() {
       <button class="day-arrow" data-day="${ids[i + 1] ?? ''}" ${i < ids.length - 1 ? '' : 'disabled'} aria-label="Nächster Spieltag">›</button>
     </nav>
     <div class="day-title"><div><h3>${dayName(games[0])}</h3><p>${range} · ${state}${dayPts.length ? ` · deine Tipps: <b>${dayPts.reduce((a, b) => a + b, 0)} Punkte</b>` : ''}</p></div>
-      <span class="day-acts">${day !== now ? `<button class="to-now" data-day="${now}">Zum aktuellen Spieltag</button>` : ''}<button class="tipp-act" data-share-img="day"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Als Bild</button></span></div>
+      <span class="day-acts">${day !== now ? `<button class="to-now" data-day="${now}">Zum aktuellen Spieltag</button>` : ''}<button class="tipp-act" data-share-img="day"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Als Bild</button><button class="tipp-act" data-share-text>Als Text</button></span></div>
     ${recap(day, games)}
     ${[...byDate].map(([date, list]) => `<h4 class="date-head">${date}</h4>` + list.map(gameCard).join('')).join('')}
     ${games.some(m => !m.matchIsFinished) ? '<p class="note">Die Prozente sind eine eigene Schätzung aus den Toren dieser und der letzten Saison, keine Wettquoten.</p>' : ''}`;
@@ -2379,6 +2390,58 @@ function runSearch(q) {
   }, 350);
 }
 
+/* ---------- Spieltag als Text, z. B. für WhatsApp ---------- */
+async function shareDayText() {
+  if (!data) return;
+  const n = day ?? currentDay(), games = data.matches.filter(m => m.group.groupOrderID === n).sort((a, b) => kickoff(a) - kickoff(b));
+  if (!games.length) return;
+  const lines = [`⚽ ${LEAGUE_NAME[data.league]} · ${dayName(games[0])}`, ''];
+  for (const m of games) {
+    const ns = nowState(m), score = ns.st === 'pre' ? `${dateShort(kickoff(m))} ${clock(kickoff(m))}` : `${ns.s1}:${ns.s2}${ns.st === 'live' ? ' (läuft)' : m.pens ? ` i. E. ${m.pens[0]}:${m.pens[1]}` : ''}`;
+    lines.push(`${short(m.team1)} – ${short(m.team2)}  ${score}`);
+  }
+  if (data.league !== 'dfb' && data.table.length) {
+    lines.push('', 'Tabelle:');
+    data.table.slice(0, 5).forEach((t, i) => lines.push(`${i + 1}. ${short(t)} ${t.points} Pkt.`));
+    const last = data.table.at(-1);
+    lines.push(`…`, `${data.table.length}. ${short(last)} ${last.points} Pkt.`);
+  }
+  lines.push('', `${location.origin}${location.pathname}#${data.league}`);
+  const text = lines.join('\n');
+  try {
+    if (navigator.share) { await navigator.share({ text }); return; }
+    await navigator.clipboard.writeText(text);
+    showNote('Text kopiert', 'Jetzt einfach in WhatsApp oder eine andere App einfügen.');
+  } catch (e) { if (e?.name !== 'AbortError') showNote('Kopieren ging nicht', 'Dein Browser erlaubt das Kopieren hier nicht.'); }
+}
+
+/* ---------- Vereinsdaten aus Wikidata: Gründung, Stadion, Plätze ---------- */
+const teamWiki = {}, clubFactsCache = new Map();
+const wd = ids => fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids}&props=claims|labels&languages=de&format=json&origin=*`, { signal:AbortSignal.timeout(8000) }).then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)));
+const claimOf = list => (list ?? []).find(c => c.rank === 'preferred') ?? (list ?? []).find(c => c.rank !== 'deprecated');
+async function clubFacts(id) {
+  if (!$('club-facts') || data.league === 'cl') return;
+  const key = `${data.league}:${data.season}`;
+  teamWiki[key] ??= get(`/getavailableteams/${data.league}/${data.season}`).then(l => Object.fromEntries(l.map(t => [t.teamId, t.wikidataId]))).catch(() => ({}));
+  const q = (await teamWiki[key])[id];
+  if (!q || !/^Q\d+$/.test(q)) return;
+  if (!clubFactsCache.has(q)) clubFactsCache.set(q, (async () => {
+    const club = (await wd(q)).entities[q], c = club.claims ?? {};
+    const inc = claimOf(c.P571)?.mainsnak.datavalue?.value, venueId = claimOf(c.P115)?.mainsnak.datavalue?.value.id;
+    let stadium = '', cap = null;
+    if (venueId) { const v = (await wd(venueId)).entities[venueId]; stadium = v.labels?.de?.value ?? ''; cap = Number(claimOf(v.claims?.P1083)?.mainsnak.datavalue?.value.amount) || null; }
+    let founded = '';
+    if (inc?.time) { const [, y, mo, d] = /([+-]\d+)-(\d\d)-(\d\d)/.exec(inc.time) ?? []; founded = inc.precision >= 11 && +mo ? new Date(+y, mo - 1, +d).toLocaleDateString('de-DE', { day:'numeric', month:'long', year:'numeric' }) : String(+y); }
+    return { founded, stadium, cap };
+  })().catch(() => null));
+  const f = await clubFactsCache.get(q), box = $('club-facts');
+  if (!f || !box || current()?.id !== id) return;
+  const rows = [['Gegründet', f.founded], ['Stadion', f.stadium], ['Plätze', f.cap ? f.cap.toLocaleString('de-DE') : '']].filter(([, v]) => v);
+  if (!rows.length) return;
+  box.innerHTML = `<h3>Verein</h3><dl class="pl-facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><p class="note">Quelle: Wikidata</p>`;
+  box.hidden = false;
+}
+
 /* ---------- Datensicherung: alles Lokale als Datei ---------- */
 const BACKUP_KEYS = ['tipps', 'fav', 'friends', 'tippName', 'quiz', 'elfer', 'alarm', 'theme', 'liga', 'panel', 'ntChoice'];
 let pendingBackup = null;
@@ -2584,7 +2647,7 @@ function renderClub(page, refresh, token) {
       ${formHtml(formOf(id))}
       <button class="fav-btn" data-fav="${id}" aria-pressed="${favId() === id}">${favId() === id ? '★ Mein Verein' : '☆ Als meinen Verein merken'}</button></div></div></div>`;
   tabs(page, cup ? [['games', 'Alle Spiele'], ['lineup', 'Aufstellung']] : [['info', 'Übersicht'], ['ha', 'Heim & Auswärts'], ['games', 'Alle Spiele'], ['cmp', 'Vergleich'], ['lineup', 'Aufstellung']]);
-  if (page.tab === 'info') return setMain(clubInfo(id, team), refresh), drawChart(id);
+  if (page.tab === 'info') return setMain(clubInfo(id, team), refresh), drawChart(id), clubFacts(id).catch(() => {});
   if (page.tab === 'games') return setMain(clubGames(id), refresh);
   if (page.tab === 'ha') return setMain(clubHomeAway(id), refresh);
   if (page.tab === 'cmp') return setMain(clubCompare(page), refresh);
@@ -2633,7 +2696,8 @@ function clubInfo(id) {
       <div><dt>Schlechtester Platz</dt><dd>${places.length ? Math.max(...places) + '.' : '–'}</dd></div>
     </dl></div>
     ${places.length > 1 ? `<div class="box"><h3>Platzierung im Saisonverlauf</h3><div class="chart" id="chart"></div></div>` : ''}
-    ${FIRST_SEASON[data.league] ? `<div class="box" id="arch-box"><h3>Platzierung seit 2008/09</h3>${archiveChart.has(id) ? archiveSvg(id) : `<p class="arch-lead">Wo stand der Verein am Ende jeder Saison? 1. und 2. Liga in einer Kurve.</p><button class="tipp-act" data-archive-load="${id}">Alle Spielzeiten laden</button>`}</div>` : ''}`;
+    ${FIRST_SEASON[data.league] ? `<div class="box" id="arch-box"><h3>Platzierung seit 2008/09</h3>${archiveChart.has(id) ? archiveSvg(id) : `<p class="arch-lead">Wo stand der Verein am Ende jeder Saison? 1. und 2. Liga in einer Kurve.</p><button class="tipp-act" data-archive-load="${id}">Alle Spielzeiten laden</button>`}</div>` : ''}
+    <div class="box" id="club-facts" hidden></div>`;
 }
 
 // Linie der Platzierung nach jedem Spieltag; Platz 1 oben.
@@ -3026,9 +3090,12 @@ function tippSummary() {
   const pals = Object.values(friends).filter(f => f[data.league]).length;
   const actions = `<span class="tipp-actions"><button class="tipp-act" data-tipp-auto>Mit Prognose füllen</button><button class="tipp-act" data-friends-open><svg class="ico" aria-hidden="true"><use href="#i-people"/></svg>Mit Freunden${pals ? ` (${pals})` : ''}</button>${open && data.league !== 'dfb' ? '<button class="tipp-act strong" data-tipp-table>Tabelle mit deinen Tipps ›</button>' : ''}</span>`;
   if (!mine.length) return `<div class="tipp-sum"><b>Tippspiel</b><span>Tippe unten die Ergebnisse mit + und −. Gespeichert wird nur auf diesem Gerät.</span><span class="rule">Volltreffer 3 · Tordifferenz 2 · Tendenz 1 Punkt</span>${actions}</div>`;
+  const cnt = p => rated.filter(x => x === p).length, quote = rated.length ? Math.round(100 * rated.filter(p => p > 0).length / rated.length) : 0;
+  const bar = rated.length ? `<span class="tipp-stat" aria-label="Volltreffer ${cnt(3)}, Tordifferenz ${cnt(2)}, Tendenz ${cnt(1)}, daneben ${cnt(0)}">${[[3, 'Volltreffer'], [2, 'Tordifferenz'], [1, 'Tendenz'], [0, 'daneben']].map(([p, l]) => `<i class="p${p}" style="flex:${cnt(p) || 0}" title="${l}: ${cnt(p)}"></i>`).join('')}</span>
+    <span class="tipp-legend">${[[3, 'Volltreffer'], [2, 'Tordifferenz'], [1, 'Tendenz'], [0, 'daneben']].map(([p, l]) => `<span><i class="p${p}"></i>${cnt(p)} ${l}</span>`).join('')}<span><b>${quote} %</b> mit Punkten</span></span>` : '';
   return `<div class="tipp-sum"><b>Tippspiel</b><span class="big">${rated.reduce((a, b) => a + b, 0)} Punkte</span>
-    <span>aus ${rated.length} ${rated.length === 1 ? 'Spiel' : 'Spielen'}${rated.filter(p => p === 3).length ? ` · ${rated.filter(p => p === 3).length} Volltreffer` : ''}${open ? ` · ${open} offen` : ''}</span>
-    <span class="rule">Volltreffer 3 · Tordifferenz 2 · Tendenz 1 Punkt</span>${actions}</div>`;
+    <span>aus ${rated.length} ${rated.length === 1 ? 'Spiel' : 'Spielen'}${open ? ` · ${open} offen` : ''}</span>
+    <span class="rule">Volltreffer 3 · Tordifferenz 2 · Tendenz 1 Punkt</span>${bar}${actions}</div>`;
 }
 function changeTipp(id, i, d) {
   const m = data.matches.find(x => x.matchID === id);
@@ -3915,6 +3982,7 @@ document.addEventListener('click', e => {
   else if ('backupImport' in d) $('backup-file').click();
   else if ('backupApply' in d) applyBackup();
   else if ('dsNow' in d) { tableDay = null; renderTable(); }
+  else if ('shareText' in d) shareDayText();
   else if ('weekOpen' in d) openWeek();
   else if ('weekClose' in d) $('week').close();
   else if ('archiveLoad' in d) loadArchiveChart(Number(d.archiveLoad));

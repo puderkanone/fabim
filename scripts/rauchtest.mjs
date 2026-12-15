@@ -1,17 +1,23 @@
 // Rauchtest vor dem Hochladen: lädt die Seite in Edge oder Chrome ohne Fenster,
 // klickt durch alle Wettbewerbe und die wichtigsten Fenster und meldet Fehler aus der Konsole.
-// Die Champions League kommt nur von ESPN; ESPN antwortet Browsern ohne Fenster nicht, sie wird hier übersprungen.
+// Die Champions League kommt nur von ESPN, und ESPN antwortet Browsern ohne Fenster nicht. Deshalb bekommt die
+// Seite im Test gespeicherte Beispieldaten aus scripts/rauchtest-daten/ (ohne Netz, immer gleich).
 // Aufruf: node scripts/rauchtest.mjs [Ordner mit index.html]   (Standard: dieser Projektordner)
+//         node scripts/rauchtest.mjs --aufnehmen               Beispieldaten neu holen (einmal pro Saison reicht)
 // Ergebnis: Exit-Code 0 = alles gut, 1 = Fehler gefunden.
 import { createServer } from 'node:http';
-import { readFile, mkdtemp, rm } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { join, extname, resolve, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), '..'));
+const args = process.argv.slice(2), record = args.includes('--aufnehmen');
+const here = dirname(fileURLToPath(import.meta.url)), FIX = join(here, 'rauchtest-daten');
+const root = resolve(args.find(a => !a.startsWith('--')) ?? join(here, '..'));
+const fixName = u => u.replace(/^https:\/\/site\.(web\.)?api\.espn\.com\/apis\//, '').replace(/[^a-z0-9]+/gi, '_').slice(0, 150) + '.json';
+let replayed = 0, recorded = 0, missing = [];
 const BROWSERS = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
@@ -56,6 +62,22 @@ const send = (method, params = {}) => new Promise(r => { const id = ++seq; waiti
 const run = async code => { const r = await send('Runtime.evaluate', { expression:`(async () => { ${code} })()`, awaitPromise:true, returnByValue:true }); return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description; };
 
 await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
+// ESPN-Abrufe der Champions League aus Beispieldateien beantworten (beim Aufnehmen einmal echt holen und speichern).
+await send('Fetch.enable', { patterns:[{ urlPattern:'*espn.com*uefa.champions*', requestStage:'Request' }] });
+ws.addEventListener('message', async ev => {
+  const msg = JSON.parse(ev.data);
+  if (msg.method !== 'Fetch.requestPaused') return;
+  const { requestId, request } = msg.params, file = join(FIX, fixName(request.url));
+  let body = null;
+  try { body = await readFile(file, 'utf8'); replayed++; } catch {}
+  if (body == null && record) {
+    try { const r = await fetch(request.url); if (r.ok) { body = await r.text(); await mkdir(FIX, { recursive:true }); await writeFile(file, body); recorded++; } } catch {}
+  }
+  // Tagesaktuelle Spielpläne (dates=JJJJMMTT) ändern sich täglich: ohne Aufnahme als "heute keine Spiele".
+  if (body == null && /scoreboard\?dates=\d{8}$/.test(request.url)) body = '{"events":[]}';
+  if (body == null) { missing.push(request.url); return send('Fetch.fulfillRequest', { requestId, responseCode:404, responseHeaders:[{ name:'access-control-allow-origin', value:'*' }], body:'' }); }
+  send('Fetch.fulfillRequest', { requestId, responseCode:200, responseHeaders:[{ name:'content-type', value:'application/json' }, { name:'access-control-allow-origin', value:'*' }], body:Buffer.from(body).toString('base64') });
+});
 await send('Page.navigate', { url });
 const report = await run(`
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -64,7 +86,7 @@ const report = await run(`
   if (!await until(() => typeof data !== 'undefined' && data)) return { steps, fail:'Daten kamen nicht an' };
   for (const lg of ['bl1', 'bl2', 'cl', 'dfb']) {
     document.querySelector('[data-liga="' + lg + '"]').click();
-    if (!await until(() => data?.league === lg)) { steps.push(lg === 'cl' ? 'HINWEIS cl: nicht geprüft, ESPN antwortet Browsern ohne Fenster nicht' : 'FEHLER ' + lg + ': lädt nicht'); continue; }
+    if (!await until(() => data?.league === lg)) { steps.push('FEHLER ' + lg + ': lädt nicht'); continue; }
     await wait(300);
     const t = data.table[0]?.teamInfoId, m = data.matches.find(isDone);
     if (t) { openSheet({ type:'club', id:t }); await wait(600); $('sheet').close(); }
@@ -83,6 +105,7 @@ ws.close(); proc.kill(); server.close();
 await sleep(300); await rm(profile, { recursive:true, force:true }).catch(() => {});
 
 if (notes.length) { console.log(`Hinweise (Netzwerk fremder Dienste, ${notes.length}):`); [...new Set(notes)].slice(0, 6).forEach(n => console.log('  ~', n)); }
+console.log(`Beispieldaten: ${replayed} aus Dateien${recorded ? `, ${recorded} neu aufgenommen` : ''}${missing.length ? `, ${missing.length} fehlen (node scripts/rauchtest.mjs --aufnehmen)` : ''}`);
 console.log(`Rauchtest mit ${browser.split(/[\\/]/).pop()} für ${root}`);
 for (const s of report?.steps ?? []) console.log('  ·', s);
 if (report?.fail) problems.unshift(report.fail);
