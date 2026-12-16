@@ -200,6 +200,23 @@
   .race-pick .cup-chip { font-size:12.5px; padding:3px 8px 3px 4px; }
   .race-pick .cup-chip .crest { width:16px; height:16px; }
   .race-pick .cup-chip.on { border-color:var(--accent); background:var(--accent-soft); }
+  dialog#transfers { width:min(640px, 96vw); max-height:92dvh; padding:20px 22px 22px; border:2px solid var(--ink); border-radius:8px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
+  dialog#transfers::backdrop { background:oklch(0.1 0.01 260 / .55); }
+  #tr-title span { color:var(--accent); }
+  .tr-tabs { margin:14px 0 6px; }
+  .tr-tag { display:inline-block; margin-right:4px; padding:1px 6px; border-radius:3px; background:var(--soft); color:var(--ink); font-weight:800; font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+  .tr-tag.rumor { background:var(--accent-soft); color:var(--accent); }
+  .tr-list { margin:12px 0 0; padding:0; list-style:none; }
+  .tr-list li { display:grid; grid-template-columns:4.6em minmax(0, 1fr) auto; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .tr-date { color:var(--muted); font-size:12.5px; }
+  .tr-main b { display:block; font-size:15.5px; }
+  .tr-way { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:3px; font-size:13.5px; }
+  .tr-way .ico { width:14px; height:14px; color:var(--muted); }
+  .tr-way .st-club { font-weight:700; }
+  .tr-way .st-club .crest { width:18px; height:18px; }
+  .tr-other { color:var(--muted); }
+  .tr-kind { text-align:right; font-weight:800; font-size:13px; }
+  .tr-kind small { display:block; color:var(--muted); font-weight:600; }
   .news-box { margin:0 0 30px; padding:16px 18px 14px; border:2px solid var(--ink); border-radius:8px; background:var(--card); box-shadow:5px 5px 0 var(--shade); }
   .news-box[hidden] { display:none; }
   .news-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; margin-bottom:12px; }
@@ -915,7 +932,7 @@
   .sim-open { display:grid; grid-template-columns:minmax(0, 1fr) auto; grid-template-areas:"t go" "s go"; align-items:center; column-gap:16px; row-gap:6px; width:100%; padding:16px 20px; border:2px solid var(--ink); border-radius:8px; background:var(--ink); color:var(--paper); text-align:left; box-shadow:5px 5px 0 var(--accent); transition:transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s cubic-bezier(.2, .8, .2, 1); }
   .sim-open:hover { transform:translate(-2px, -2px); box-shadow:7px 7px 0 var(--accent); }
   .sim-open b { grid-area:t; font:italic 900 extra-condensed 46px/.95 var(--f); text-transform:uppercase; }
-  .promos .sim-open { grid-row:span 2; }
+  .promos .sim-open { grid-row:span 3; }
   .sim-open span:not(.go) { grid-area:s; font-size:15px; opacity:.85; }
   .sim-open .go { grid-area:go; padding:8px 16px; border-radius:4px; background:var(--accent); color:#fff; font:italic 900 22px/1 var(--f); white-space:nowrap; }
   @media (max-width:560px) {
@@ -1148,6 +1165,7 @@
   <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0"/><path d="M15.6 4.9a3.3 3.3 0 0 1 0 6.3M17.4 13.6a6.2 6.2 0 0 1 3.8 5.9"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 5.1 5.1"/></symbol>
   <symbol id="i-week" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m8.5 15 2.2 2.2 4.8-4.7"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14m-4-4 4 4-4 4"/><path d="M20 16H6m4 4-4-4 4-4"/></symbol>
   <symbol id="cross" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 <div class="board">
@@ -1192,6 +1210,7 @@
       <li>Live-Stand aller Spiele des Tages, Tore mit Torschütze und Minute</li>
       <li>Ohne Spiele heute: der ganze nächste Spieltag mit Countdown und Siegchance</li>
       <li>Hinweis, wenn in einem anderen Wettbewerb gerade gespielt wird</li>
+      <li><b>Transfers</b>: Gerüchte und Berichte aus den Nachrichten, dazu die bei ESPN eingetragenen Wechsel</li>
       <li><b>Top-Nachrichten</b> zum gewählten Wettbewerb (ESPN, englisch), mit Link zum Artikel; Filter „Mein Verein“</li></ul>
       <button data-feat-go="live">Zur Heute-Leiste ›</button></section>
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-table"/></svg></i>Tabelle</h3><ul>
@@ -1265,6 +1284,11 @@
   <input type="file" id="backup-file" accept="application/json,.json" hidden>
   <div id="backup-msg" role="status"></div>
 </dialog>
+<dialog id="transfers" aria-labelledby="tr-title">
+  <div class="nt-head"><h2 id="tr-title">Trans<span>fers</span></h2><button class="round" data-transfers-close aria-label="Schließen">×</button></div>
+  <div class="seg small tr-tabs" role="group" aria-label="Ansicht"><button data-tr-tab="rumors">Gerüchte & Berichte</button><button data-tr-tab="done">Wechsel</button></div>
+  <div id="tr-body"></div>
+</dialog>
 <dialog id="news-all" aria-labelledby="news-all-title">
   <div class="nt-head"><h2 id="news-all-title">Top-<span>Nachrichten</span></h2><button class="round" data-news-all-close aria-label="Schließen">×</button></div>
   <div id="news-all-body"></div>
@@ -1282,6 +1306,7 @@
   <div class="promos">
   <button class="sim-open" data-sim-open><b>Elfmeter-Duell</b><span>Du schießt und hältst selbst, mit echten Vereinen und Schützen</span><span class="go">Los ›</span></button>
   <button class="feat-open" data-quiz-open><svg class="ico" aria-hidden="true"><use href="#i-quiz"/></svg><b>Fußball-Quiz</b><span>10 Fragen aus der echten Saison</span><span class="go" aria-hidden="true">›</span></button>
+  <button class="feat-open" data-transfers-open><svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg><b>Transfers</b><span>Wer wohin wechselt, wer wo dran ist</span><span class="go" aria-hidden="true">›</span></button>
   <button class="feat-open" data-feat-open><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><b>Was die Seite alles kann</b><span>Alle Funktionen auf einen Blick</span><span class="go" aria-hidden="true">›</span></button>
   </div>
   <section class="news-box" id="news" aria-labelledby="news-title" hidden></section>
@@ -2553,6 +2578,41 @@ function openNewsAll() {
     ${fav && data.teams[fav] ? `<button class="tipp-act ${newsMine ? 'strong' : ''}" data-news-mine aria-pressed="${newsMine}">Nur ${esc(short(data.teams[fav]))}</button>` : ''}
     <ul class="nw-list">${list.length ? list.map(a => `<li><a href="${esc(newsLink(a))}" target="_blank" rel="noopener">${a.images?.[0]?.url ? `<img src="${esc(a.images[0].url)}" alt="" loading="lazy">` : ''}<span><small>${ago(a.published)}${newsClubs(a).length ? ` · ${newsClubs(a).map(t => esc(short(t))).join(', ')}` : ''}</small><b lang="en">${esc(a.headline)}</b>${a.description ? `<span lang="en">${esc(a.description)}</span>` : ''}</span></a></li>`).join('') : '<li class="sr-wait">Gerade keine Nachrichten zu deinem Verein.</li>'}</ul>`;
   if (!$('news-all').open) $('news-all').showModal();
+}
+
+/* ---------- Transfers: Berichte aus den ESPN-Nachrichten, Wechsel aus ESPN-Transaktionen ---------- */
+let trTab = 'rumors', trMine = false;
+const TR_WORDS = /\b(transfer|sign(s|ed|ing)?|loan|deal|bid|target(s|ed)?|move|moves|swap|fee|contract|join(s|ed)?|rumou?rs?|interest(ed)?|talks|pursuit|eye(s|ing)?|wants?|approach)\b/i;
+const TR_TYPE = { Loan:'Leihe', Free:'ablösefrei', Fee:'Kauf', Transfer:'Kauf', 'Loan Return':'Leihende', Released:'Vertrag aufgelöst', Retired:'Karriereende', Undisclosed:'Ablöse geheim' };
+function openTransfers() { if (!data) return; if (!$('transfers').open) $('transfers').showModal(); renderTransfers(); }
+async function renderTransfers(force = false) {
+  const body = $('tr-body'), league = data.league, slug = ESPN_LEAGUE[league], fav = favId(), favTeam = fav && data.teams[fav];
+  document.querySelectorAll('[data-tr-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.trTab === trTab));
+  const mineBtn = favTeam ? `<button class="tipp-act ${trMine ? 'strong' : ''}" data-tr-mine aria-pressed="${trMine}">Nur ${esc(short(favTeam))}</button>` : '';
+  const mine = clubs => !trMine || !fav || clubs.some(t => t?.teamId === fav);
+  body.innerHTML = '<p class="wait">Wird geladen …</p>';
+  try {
+    if (trTab === 'rumors') {
+      const [a, b] = await Promise.all([espn(`${slug}/news?limit=50`, force ? 0 : 600e3), espn('all/news?limit=50', force ? 0 : 600e3).catch(() => ({ articles:[] }))]);
+      const known = new Set(), list = [...(a.articles ?? []), ...(b.articles ?? [])].filter(x => {
+        const link = newsLink(x); if (!x.headline || !link || known.has(link)) return false; known.add(link);
+        return TR_WORDS.test(`${x.headline} ${x.description ?? ''}`) && (a.articles?.includes(x) || newsClubs(x).length);
+      }).map(x => ({ x, clubs:newsClubs(x) })).filter(({ clubs }) => mine(clubs)).sort((p, q) => new Date(q.x.published) - new Date(p.x.published)).slice(0, 30);
+      body.innerHTML = `<p class="search-hint">Berichte und Gerüchte aus den ESPN-Nachrichten (englisch). Gerüchte sind keine fertigen Wechsel. Ein Tipp öffnet den Artikel bei ESPN.</p>${mineBtn}
+        <ul class="nw-list">${list.length ? list.map(({ x, clubs }) => `<li><a href="${esc(newsLink(x))}" target="_blank" rel="noopener">${x.images?.[0]?.url ? `<img src="${esc(x.images[0].url)}" alt="" loading="lazy">` : ''}<span><small><span class="tr-tag ${/rumou?r|target|interest|eye|want|talks|bid/i.test(x.headline) ? 'rumor' : ''}">${/rumou?r|target|interest|eye|want|talks|bid/i.test(x.headline) ? 'Gerücht' : 'Bericht'}</span> ${ago(x.published)}${clubs.length ? ` · ${clubs.map(t => esc(short(t))).join(', ')}` : ''}</small><b lang="en">${esc(x.headline)}</b>${x.description ? `<span lang="en">${esc(x.description)}</span>` : ''}</span></a></li>`).join('') : `<li class="sr-wait">${trMine ? 'Gerade nichts zu deinem Verein.' : 'Gerade keine Transfer-Berichte.'}</li>`}</ul>`;
+    } else {
+      if (league === 'cl' || league === 'dfb') { body.innerHTML = '<p class="search-hint">Wechsel gibt es für die 1. und 2. Bundesliga. Wähle oben eine der beiden Ligen.</p>'; return; }
+      const year = new Date().getFullYear();
+      let rows = [], from = year;
+      for (const y of [year, year - 1, year - 2]) { const j = await espn(`${slug}/transactions?season=${y}&limit=300`, force ? 0 : 3600e3); if (j.transactions?.length) { rows = j.transactions; from = y; break; } }
+      const items = rows.map(t => ({ t, a:teamFromEspn(t.from), b:teamFromEspn(t.to) })).filter(({ a, b }) => mine([a, b])).sort((p, q) => new Date(q.t.date) - new Date(p.t.date));
+      const club = (team, raw) => team ? `<button class="st-club" data-club="${team.teamId}">${crest(team)}<span>${esc(short(team))}</span></button>` : `<span class="tr-other">${esc(({ Unattached:'vereinslos', Retired:'Karriereende' })[raw?.displayName] ?? raw?.displayName ?? '–')}</span>`;
+      body.innerHTML = `<p class="search-hint">Die zuletzt bei ESPN eingetragenen Wechsel (${from}${from < year ? `, neuere hat ESPN noch nicht` : ''}). Vereine antippen für das Vereinsfenster.</p>${mineBtn}
+        <ul class="tr-list">${items.length ? items.map(({ t, a, b }) => `<li><span class="tr-date">${new Date(t.date).toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit', year:'2-digit' })}</span>
+          <span class="tr-main"><b>${esc(t.athlete?.displayName ?? '?')}</b><span class="tr-way">${club(a, t.from)}<svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg>${club(b, t.to)}</span></span>
+          <span class="tr-kind">${esc(TR_TYPE[t.type] ?? t.type ?? '')}${t.amount ? `<small>${esc(t.displayAmount ?? '')}</small>` : ''}</span></li>`).join('') : '<li class="sr-wait">Keine Wechsel gefunden.</li>'}</ul>`;
+    }
+  } catch (e) { body.innerHTML = failBox('Die Transferdaten von ESPN kommen gerade nicht an.', e.message, 'data-tr-retry'); }
 }
 
 /* ---------- Spieltag als Text, z. B. für WhatsApp ---------- */
@@ -4224,6 +4284,11 @@ document.addEventListener('click', e => {
   else if ('shareText' in d) shareDayText();
   else if ('newsClose' in d) document.querySelector('.news')?.remove();
   else if ('newsRetry' in d) renderNews(true);
+  else if ('transfersOpen' in d) openTransfers();
+  else if ('transfersClose' in d) $('transfers').close();
+  else if (d.trTab) { trTab = d.trTab; renderTransfers(); }
+  else if ('trMine' in d) { trMine = !trMine; renderTransfers(); }
+  else if ('trRetry' in d) renderTransfers(true);
   else if ('newsAll' in d) openNewsAll();
   else if ('newsAllClose' in d) $('news-all').close();
   else if ('newsMine' in d) { newsMine = !newsMine; openNewsAll(); }
@@ -4327,6 +4392,7 @@ function featGo(k) {
 addEventListener('scroll', () => { const off = scrollY < 1400; if ($('to-top').hidden !== off) $('to-top').hidden = off; }, { passive:true });
 $('friends').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('friends').addEventListener('input', e => { if (e.target.id === 'fr-name') { tippName = e.target.value.replace(/\s+/g, ' ').trim().slice(0, 24); store.set('tippName', tippName); } });
+$('transfers').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('news-all').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('mode-more').addEventListener('change', e => { tableMode = e.target.value || 'all'; pressed(); if (data?.league === liga) renderTable(); $('table').scrollTop = 0; });
 $('ds-range').addEventListener('input', e => { const v = Number(e.target.value); tableDay = v >= Number(e.target.max) ? null : v; renderTable(); });
