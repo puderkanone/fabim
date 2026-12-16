@@ -200,6 +200,50 @@
   .race-pick .cup-chip { font-size:12.5px; padding:3px 8px 3px 4px; }
   .race-pick .cup-chip .crest { width:16px; height:16px; }
   .race-pick .cup-chip.on { border-color:var(--accent); background:var(--accent-soft); }
+  .kf-open { margin-left:auto; padding:6px 12px; border:1.5px solid oklch(1 0 0 / .4); border-radius:4px; color:var(--paper); font-weight:800; font-size:13px; }
+  :root[data-theme="dark"] .kf-open { color:var(--ink); }
+  .kf-open:hover { background:oklch(1 0 0 / .12); }
+  dialog#wrapped { width:min(440px, 100vw); height:min(780px, 100dvh); max-height:100dvh; padding:0; border:0; border-radius:14px; background:#000; overflow:hidden; }
+  dialog#wrapped::backdrop { background:oklch(0.08 0.01 260 / .85); }
+  .st { position:relative; height:100%; display:grid; padding:18px 22px 26px; background:linear-gradient(160deg, var(--club), color-mix(in oklch, var(--club) 55%, #000)); color:var(--on-club); }
+  .st-bars { position:absolute; top:12px; left:14px; right:60px; display:flex; gap:4px; z-index:2; }
+  .st-bars i { flex:1; height:4px; border-radius:2px; background:color-mix(in oklch, var(--on-club) 30%, transparent); }
+  .st-bars i.done { background:var(--on-club); }
+  .st-bars i.now { background:linear-gradient(90deg, var(--on-club) 50%, color-mix(in oklch, var(--on-club) 30%, transparent) 50%); background-size:200% 100%; animation:st-fill 5.2s linear forwards; }
+  @keyframes st-fill { from { background-position:100% 0; } to { background-position:0 0; } }
+  .st-slide { align-self:center; display:grid; gap:10px; text-align:left; animation:st-in .45s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes st-in { from { opacity:0; transform:translateY(18px); } }
+  .st-crest { display:grid; place-items:center; width:110px; height:110px; border-radius:16px; background:#fff; }
+  .st-crest .crest { width:80px; height:80px; }
+  .st-kicker { font:800 14px/1 var(--f); letter-spacing:.12em; text-transform:uppercase; opacity:.85; }
+  .st-big { font:italic 900 extra-condensed clamp(56px, 16vw, 92px)/.9 var(--f); text-transform:uppercase; overflow-wrap:anywhere; }
+  .st-small { font:italic 900 24px/1 var(--f); text-transform:uppercase; }
+  .st-line { font-size:18px; line-height:1.4; opacity:.92; max-width:30ch; }
+  .st-acts { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; position:relative; z-index:3; }
+  .st-acts .pk-go { display:inline-flex; align-items:center; gap:8px; font-size:20px; padding:11px 18px; }
+  .st-nav { position:absolute; top:40px; bottom:0; width:35%; z-index:1; }
+  .st-nav.prev { left:0; } .st-nav.next { right:0; width:65%; }
+  .st-close { position:absolute; top:8px; right:10px; z-index:4; background:color-mix(in oklch, #000 30%, transparent); color:#fff; border-color:transparent; }
+  @media (prefers-reduced-motion: reduce) { .st-slide, .st-bars i.now { animation:none; } }
+  dialog#konf { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; padding:18px 22px; border:0; background:var(--paper); color:var(--ink); }
+  dialog#konf::backdrop { background:#000; }
+  .kf-head { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; margin-bottom:16px; }
+  .kf-head h2 { font-size:40px; }
+  .kf-head h2 span { color:var(--accent); }
+  .kf-sub { color:var(--muted); font-size:14px; }
+  .kf-acts { display:flex; gap:8px; margin-left:auto; }
+  .kf-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px; }
+  .kf-tile { display:grid; gap:8px; padding:14px 16px; border:2px solid var(--ink); border-radius:8px; background:var(--card); text-align:left; box-shadow:4px 4px 0 var(--shade); }
+  .kf-tile.live { border-color:var(--live); }
+  .kf-tile.goal { animation:kf-goal 1.6s ease-out 2; }
+  @keyframes kf-goal { 0% { background:var(--accent); color:#fff; transform:scale(1.03); } 100% { background:var(--card); transform:none; } }
+  .kf-state { font:800 13px/1 var(--f); text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .kf-tile.live .kf-state { color:var(--live); }
+  .kf-team { display:grid; grid-template-columns:34px minmax(0, 1fr) auto; align-items:center; gap:10px; font-size:20px; }
+  .kf-team .crest { width:32px; height:32px; }
+  .kf-team b { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .kf-team em { font:italic 900 40px/1 var(--f); font-style:italic; }
+  .kf-goal { color:var(--muted); font-size:13px; }
   dialog#transfers { width:min(640px, 96vw); max-height:92dvh; padding:20px 22px 22px; border:2px solid var(--ink); border-radius:8px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
   dialog#transfers::backdrop { background:oklch(0.1 0.01 260 / .55); }
   #tr-title span { color:var(--accent); }
@@ -1250,6 +1294,8 @@
       <li>Ohne Spiele heute: der ganze nächste Spieltag mit Countdown und Siegchance</li>
       <li>Hinweis, wenn in einem anderen Wettbewerb gerade gespielt wird</li>
       <li><b>Transfers</b>: Gerüchte und Berichte (kicker), dazu die bei ESPN eingetragenen Wechsel</li>
+      <li><b>Konferenz</b>: alle Spiele des Tages groß auf einem Bildschirm, mit Ton bei Toren und Vollbild (Knopf in der Heute-Leiste)</li>
+      <li><b>Saison-Story</b>: die Saison deines Vereins als Story zum Durchwischen und Teilen</li>
       <li><b>Top-Nachrichten</b> zum gewählten Wettbewerb auf Deutsch (kicker), mit Link zum Artikel; Filter „Mein Verein“</li></ul>
       <button data-feat-go="live">Zur Heute-Leiste ›</button></section>
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-table"/></svg></i>Tabelle</h3><ul>
@@ -1324,6 +1370,8 @@
   <input type="file" id="backup-file" accept="application/json,.json" hidden>
   <div id="backup-msg" role="status"></div>
 </dialog>
+<dialog id="wrapped" aria-label="Saison-Story"><div id="wrapped-body" class="st"></div><button class="round icon st-close" data-wrapped-close aria-label="Schließen"><svg><use href="#cross"/></svg></button></dialog>
+<dialog id="konf" aria-labelledby="konf-title"><div id="konf-body"></div></dialog>
 <dialog id="transfers" aria-labelledby="tr-title">
   <div class="nt-head"><h2 id="tr-title">Trans<span>fers</span></h2><button class="round" data-transfers-close aria-label="Schließen">×</button></div>
   <div class="seg small tr-tabs" role="group" aria-label="Ansicht"><button data-tr-tab="rumors">Gerüchte</button><button data-tr-tab="done">Bestätigt</button></div>
@@ -1347,6 +1395,7 @@
   <button class="sim-open" data-sim-open><b>Elfmeter-Duell</b><span>Du schießt und hältst selbst, mit echten Vereinen und Schützen</span><span class="go">Los ›</span></button>
   <button class="feat-open" data-quiz-open><svg class="ico" aria-hidden="true"><use href="#i-quiz"/></svg><b>Fußball-Quiz</b><span>10 Fragen aus der echten Saison</span><span class="go" aria-hidden="true">›</span></button>
   <button class="feat-open" data-transfers-open><svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg><b>Transfers</b><span>Wer wohin wechselt, wer wo dran ist</span><span class="go" aria-hidden="true">›</span></button>
+  <button class="feat-open" data-wrapped="0"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><b>Saison-Story</b><span>Die Saison deines Vereins zum Durchwischen</span><span class="go" aria-hidden="true">›</span></button>
   <button class="feat-open" data-feat-open><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><b>Was die Seite alles kann</b><span>Alle Funktionen auf einen Blick</span><span class="go" aria-hidden="true">›</span></button>
   </div>
   <section class="news-box" id="news" aria-labelledby="news-title" hidden></section>
@@ -2379,6 +2428,19 @@ async function shareImage(kind) {
         g.textAlign = 'left'; g.textBaseline = 'alphabetic';
       });
     };
+  } else if (kind === 'story') {
+    const t = data.teams[story.id], sl = story.slides.filter(x => x.kicker && !x.end).slice(0, 5);
+    title = `${short(t)} · Saison-Story`; sub = `${LEAGUE_NAME[data.league]} ${data.season}/${String(data.season + 1).slice(2)}`; name = 'saison-story'; H = 1080; text = `Meine Saison-Story: ${t.teamName}`;
+    draw = (g, y0) => {
+      sl.forEach((x, i) => {
+        const y = y0 + 40 + i * 140;
+        g.fillStyle = band; g.fillRect(pad - 16, y, W - 2 * pad + 32, 120);
+        g.fillStyle = clubColor(t).color; g.fillRect(pad - 16, y, 10, 120);
+        g.fillStyle = dim; g.font = `700 24px ${F}`; g.fillText(x.kicker.toUpperCase(), pad + 10, y + 40);
+        g.fillStyle = ink; g.font = `italic 900 48px ${F}`; g.fillText(x.big, pad + 10, y + 96, 330);
+        g.fillStyle = dim; g.font = `600 24px ${F}`; g.fillText(x.line.slice(0, 48), pad + 360, y + 92, W - 2 * pad - 370);
+      });
+    };
   } else if (kind === 'week') {
     const w = weekData(), lines = [
       ['Dein Verein', w.team ? `${short(w.team)}${w.clubGames.length ? '  ' + w.clubGames.map(g => `${g.own}:${g.other}`).join('  ') : ''}` : '–'],
@@ -2767,6 +2829,84 @@ async function renderTransfers(force = false) {
   } catch (e) { body.innerHTML = failBox('Die Transferdaten von ESPN kommen gerade nicht an.', e.message, 'data-tr-retry'); }
 }
 
+/* ---------- Vereins-Wrapped: die Saison deines Vereins als Story ---------- */
+const story = { id:null, slides:[], i:0, timer:0 };
+function wrappedSlides(id) {
+  const t = data.teams[id], row = data.table.find(r => r.teamInfoId === id), place = data.positions[id];
+  const games = formOf(id, Infinity), hist = placeHistory().map(h => h.get(id)).filter(Boolean);
+  if (!games.length) return [];
+  const best = [...games].sort((a, b) => (b.own - b.other) - (a.own - a.other) || b.own - a.own)[0];
+  const worst = [...games].sort((a, b) => (a.own - a.other) - (b.own - b.other) || b.other - a.other)[0];
+  const wild = [...games].sort((a, b) => (b.own + b.other) - (a.own + a.other))[0];
+  const streak = (test) => { let max = 0, cur = 0; for (const g of games) { cur = test(g) ? cur + 1 : 0; max = Math.max(max, cur); } return max; };
+  const unbeaten = streak(g => g.letter !== 'N'), wins = streak(g => g.letter === 'S');
+  const home = record(id, 'home'), away = record(id, 'away');
+  const gf = games.reduce((a, g) => a + g.own, 0), ga = games.reduce((a, g) => a + g.other, 0);
+  const tips = games.map(g => { const tp = tippOf(g.m); if (!tp) return null; const r = endResult(g.m); return tippPoints(tp, r.pointsTeam1, r.pointsTeam2); }).filter(p => p != null);
+  const vs = g => `${g.home ? 'gegen' : 'bei'} ${short(g.rival)}`;
+  const s = [
+    { big:short(t), small:`Deine Saison ${data.season}/${String(data.season + 1).slice(2)}`, line:LEAGUE_NAME[data.league], crest:true },
+    place ? { kicker:'Stand jetzt', big:`Platz ${place}`, line:`${row?.points ?? 0} Punkte aus ${games.length} Spielen${hist.length > 1 ? ` · bester Platz ${Math.min(...hist)}, schlechtester ${Math.max(...hist)}` : ''}` } : null,
+    { kicker:'Der schönste Tag', big:`${best.own}:${best.other}`, line:`${vs(best)}, ${dayName(best.m)}` },
+    worst.own < worst.other ? { kicker:'Der bitterste Tag', big:`${worst.own}:${worst.other}`, line:`${vs(worst)}, ${dayName(worst.m)}` } : null,
+    { kicker:'Spektakel', big:`${wild.own + wild.other} Tore`, line:`in einem Spiel: ${wild.own}:${wild.other} ${vs(wild)}` },
+    { kicker:'Tore', big:`${gf}:${ga}`, line:`${(gf / games.length).toFixed(1).replace('.', ',')} Tore pro Spiel · zu Hause ${home.pts} Punkte, auswärts ${away.pts}` },
+    unbeaten >= 2 ? { kicker:'Längste Serie', big:`${unbeaten} Spiele`, line:`ohne Niederlage${wins >= 2 ? ` · ${wins} Siege am Stück` : ''}` } : null,
+    tips.length ? { kicker:'Deine Tipps', big:`${tips.reduce((a, b) => a + b, 0)} Punkte`, line:`aus ${tips.length} Spielen deines Vereins · ${tips.filter(p => p === 3).length} Volltreffer` } : null,
+    { kicker:'Das war’s', big:'Weiter geht’s!', line:'Teile deine Saison-Story mit Freunden.', end:true }
+  ].filter(Boolean);
+  return s;
+}
+function openWrapped(id) {
+  id = Number(id) || favId() || data.table[0]?.teamInfoId;
+  if (!data.teams[id]) return;
+  story.id = id; story.slides = wrappedSlides(id); story.i = 0;
+  if (!story.slides.length) { showNote('Noch keine Story', 'Der Verein hat in dieser Saison noch nicht gespielt.'); return; }
+  $('wrapped').showModal();
+  renderStory();
+}
+function renderStory() {
+  clearTimeout(story.timer);
+  const t = data.teams[story.id], { color, text } = clubColor(t), sl = story.slides[story.i];
+  $('wrapped-body').style.setProperty('--club', color); $('wrapped-body').style.setProperty('--on-club', text);
+  $('wrapped-body').innerHTML = `<div class="st-bars">${story.slides.map((_, k) => `<i class="${k < story.i ? 'done' : k === story.i ? 'now' : ''}"></i>`).join('')}</div>
+    <div class="st-slide" aria-live="polite">${sl.crest ? `<span class="st-crest">${crest(t)}</span>` : ''}${sl.kicker ? `<span class="st-kicker">${esc(sl.kicker)}</span>` : ''}
+      <b class="st-big">${esc(sl.big)}</b>${sl.small ? `<span class="st-small">${esc(sl.small)}</span>` : ''}<span class="st-line">${esc(sl.line)}</span>
+      ${sl.end ? `<div class="st-acts"><button class="pk-go" data-share-img="story"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Story teilen</button><button class="round" data-story-restart>Nochmal</button></div>` : ''}</div>
+    <button class="st-nav prev" data-story-prev aria-label="Zurück"></button><button class="st-nav next" data-story-next aria-label="Weiter"></button>`;
+  if (!sl.end && !matchMedia('(prefers-reduced-motion: reduce)').matches) story.timer = setTimeout(() => { if ($('wrapped').open) storyStep(1); }, 5200);
+}
+function storyStep(d) { story.i = Math.max(0, Math.min(story.slides.length - 1, story.i + d)); renderStory(); }
+
+/* ---------- Konferenz: alle Spiele des Tages groß, mit Torjubel ---------- */
+let konfScores = new Map(), konfSound = true;
+function openKonf() { if (!data) return; $('konf').showModal(); renderKonf(true); }
+function renderKonf(first = false) {
+  if (!$('konf').open) return;
+  const now = new Date(), today = berlinDay(now);
+  let list = data.matches.filter(m => berlinDay(kickoff(m)) === today);
+  let title = 'Heute';
+  if (!list.length) { const next = data.matches.filter(m => !isDone(m) && kickoff(m) > now).sort((a, b) => kickoff(a) - kickoff(b))[0]; if (next) { list = data.matches.filter(m => m.group.groupOrderID === next.group.groupOrderID && !isDone(m)); title = `${dayName(next)} · ab ${dateShort(kickoff(next))}`; } }
+  list.sort((a, b) => kickoff(a) - kickoff(b));
+  let goal = false;
+  const tiles = list.map(m => {
+    const ns = nowState(m), key = m.matchID, sc = `${ns.s1}:${ns.s2}`, prev = konfScores.get(key);
+    const scored = !first && ns.st !== 'pre' && prev && prev !== sc;
+    if (scored) goal = true;
+    konfScores.set(key, sc);
+    const last = ns.info?.goals?.at(-1);
+    return `<button class="kf-tile ${ns.st} ${scored ? 'goal' : ''}" data-match="${m.matchID}">
+      <span class="kf-state">${ns.st === 'live' ? `● ${esc(ns.label ?? 'Live')}` : ns.st === 'done' ? 'Ende' : `${berlinDay(kickoff(m)) === today ? '' : dateShort(kickoff(m)) + ', '}${clock(kickoff(m))} Uhr`}</span>
+      <span class="kf-team">${crest(m.team1)}<b>${esc(short(m.team1))}</b><em>${ns.st === 'pre' ? '' : ns.s1}</em></span>
+      <span class="kf-team">${crest(m.team2)}<b>${esc(short(m.team2))}</b><em>${ns.st === 'pre' ? '' : ns.s2}</em></span>
+      ${last && ns.st !== 'pre' ? `<small class="kf-goal">⚽ ${goalText(last, m)}</small>` : ns.st === 'pre' ? `<small class="kf-goal">${countdown(kickoff(m))}</small>` : ''}</button>`;
+  }).join('');
+  if (goal && konfSound) { try { wakeAudio(); whistle(); } catch {} }
+  $('konf-body').innerHTML = `<div class="kf-head"><h2 id="konf-title">Konferenz <span>${esc(LEAGUE_NAME[data.league])}</span></h2><span class="kf-sub">${esc(title)} · aktualisiert ${clock(now)} Uhr</span>
+      <span class="kf-acts"><button class="round" data-konf-sound aria-pressed="${konfSound}">${konfSound ? 'Ton an' : 'Ton aus'}</button><button class="round" data-konf-full>Vollbild</button><button class="round icon" data-konf-close aria-label="Schließen"><svg><use href="#cross"/></svg></button></span></div>
+    ${list.length ? `<div class="kf-grid">${tiles}</div>` : '<p class="wait">Gerade stehen keine Spiele an.</p>'}`;
+}
+
 /* ---------- Spieltag als Text, z. B. für WhatsApp ---------- */
 async function shareDayText() {
   if (!data) return;
@@ -3080,7 +3220,7 @@ function renderClub(page, refresh, token) {
       <div><h2 id="sheet-name">${esc(team.teamName)}</h2>
       <p>${[place ? `Platz ${place}` : '', row ? `${row.points} Punkte` : '', cupRow ? (cupRow.out ? 'ausgeschieden' : 'noch dabei') : '', LEAGUE_NAME[data.league]].filter(Boolean).join(' · ')}</p>
       ${formHtml(formOf(id))}
-      <button class="fav-btn" data-fav="${id}" aria-pressed="${favId() === id}">${favId() === id ? '★ Mein Verein' : '☆ Als meinen Verein merken'}</button></div></div></div>`;
+      <button class="fav-btn" data-fav="${id}" aria-pressed="${favId() === id}">${favId() === id ? '★ Mein Verein' : '☆ Als meinen Verein merken'}</button>${cup ? '' : ` <button class="fav-btn" data-wrapped="${id}">Saison-Story ▶</button>`}</div></div></div>`;
   tabs(page, cup ? [['games', 'Alle Spiele'], ['lineup', 'Aufstellung']] : [['info', 'Übersicht'], ['ha', 'Heim & Auswärts'], ['games', 'Alle Spiele'], ['cmp', 'Vergleich'], ['lineup', 'Aufstellung']]);
   if (page.tab === 'info') return setMain(clubInfo(id, team), refresh), drawChart(id), clubFacts(id).catch(() => {});
   if (page.tab === 'games') return setMain(clubGames(id), refresh);
@@ -3492,6 +3632,7 @@ async function liveSync() {
   liveTime = now;
   liveOthers = others.map((l, i) => ({ league:l, events:boards[i + 1]?.events ?? [] })).filter(o => o.events.length);
   renderLive();
+  renderKonf();
   if (JSON.stringify([...liveInfo].map(([id, i]) => [id, i.state, i.s1, i.s2, i.clock])) !== before) { renderMatches(); renderMine(); }
   alerts.forEach(([m, info]) => goalAlert(m, info));
 }
@@ -3778,7 +3919,7 @@ function renderLive(now = new Date()) {
       ${last ? `<span class="lc-goal">⚽ ${goalText(last, m)}</span>` : ns.st === 'pre' ? oddsHtml(m) : ''}</button>`;
   };
   box.hidden = false;
-  box.innerHTML = `<div class="live-head"><h2 class="live-title">${running ? '<span class="dot"></span>Live' : ahead ? 'Als Nächstes' : 'Heute'}</h2>
+  box.innerHTML = `<div class="live-head"><h2 class="live-title">${running ? '<span class="dot"></span>Live' : ahead ? 'Als Nächstes' : 'Heute'}</h2><button class="kf-open" data-konf-open>Konferenz ›</button>
       <span class="live-sub">${ahead ? `${esc(dayName(list[0].m))} · ${list.length} ${list.length === 1 ? 'Spiel' : 'Spiele'} · Anpfiff ${esc(dateShort(ahead))} ${clock(ahead)} Uhr, ${untilText(ahead - now)}` : list.length ? `${list.length} ${list.length === 1 ? 'Spiel' : 'Spiele'}${running ? ` · ${running} ${running === 1 ? 'läuft' : 'laufen'}` : ''}` : 'Heute keine Spiele in diesem Wettbewerb'}${liveTime ? ` · aktualisiert ${clock(liveTime)} Uhr` : ''}</span>
       ${others ? `<div class="live-others">${others}</div>` : ''}</div>
     ${list.length ? `<div class="live-strip">${list.map(card).join('')}</div>` : ''}`;
@@ -4437,6 +4578,15 @@ document.addEventListener('click', e => {
   else if ('newsClose' in d) document.querySelector('.news')?.remove();
   else if ('reloadPage' in d) location.reload();
   else if ('newsRetry' in d) renderNews(true);
+  else if (d.wrapped) openWrapped(d.wrapped);
+  else if ('wrappedClose' in d) { clearTimeout(story.timer); $('wrapped').close(); }
+  else if ('storyNext' in d) storyStep(1);
+  else if ('storyPrev' in d) storyStep(-1);
+  else if ('storyRestart' in d) { story.i = 0; renderStory(); }
+  else if ('konfOpen' in d) openKonf();
+  else if ('konfClose' in d) { if (document.fullscreenElement) document.exitFullscreen(); $('konf').close(); }
+  else if ('konfSound' in d) { konfSound = !konfSound; renderKonf(); }
+  else if ('konfFull' in d) { const k = $('konf'); if (document.fullscreenElement) document.exitFullscreen(); else k.requestFullscreen?.().catch(() => {}); }
   else if ('transfersOpen' in d) openTransfers();
   else if ('transfersClose' in d) $('transfers').close();
   else if (d.trTab) { trTab = d.trTab; renderTransfers(); }
@@ -4545,6 +4695,8 @@ function featGo(k) {
 addEventListener('scroll', () => { const off = scrollY < 1400; if ($('to-top').hidden !== off) $('to-top').hidden = off; }, { passive:true });
 $('friends').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('friends').addEventListener('input', e => { if (e.target.id === 'fr-name') { tippName = e.target.value.replace(/\s+/g, ' ').trim().slice(0, 24); store.set('tippName', tippName); } });
+$('wrapped').addEventListener('close', () => clearTimeout(story.timer));
+$('wrapped').addEventListener('keydown', e => { if (e.key === 'ArrowRight') storyStep(1); if (e.key === 'ArrowLeft') storyStep(-1); });
 $('transfers').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('news-all').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('mode-more').addEventListener('change', e => { tableMode = e.target.value || 'all'; pressed(); if (data?.league === liga) renderTable(); $('table').scrollTop = 0; });
