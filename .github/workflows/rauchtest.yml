@@ -16,5 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Browser anzeigen
+        run: which google-chrome google-chrome-stable chromium chromium-browser || true
       - name: Rauchtest
         run: node scripts/rauchtest.mjs

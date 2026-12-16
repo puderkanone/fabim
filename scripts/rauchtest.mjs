@@ -22,7 +22,7 @@ const BROWSERS = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+  '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 ];
 const browser = process.env.BROWSER ?? BROWSERS.find(existsSync);
@@ -41,11 +41,13 @@ const url = `http://127.0.0.1:${server.address().port}/#bl1`;
 // Browser ohne Fenster mit Fernsteuerung starten
 const profile = await mkdtemp(join(tmpdir(), 'rauchtest-'));
 const port = 9300 + Math.floor(Math.random() * 500);
-const proc = spawn(browser, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--window-size=390,844', ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'], { stdio:'ignore' });
+const proc = spawn(browser, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--window-size=390,844', ...(process.env.CI ? ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'] : []), 'about:blank'], { stdio:['ignore', 'ignore', 'pipe'] });
+let browserLog = '';
+proc.stderr.on('data', d => { browserLog = (browserLog + d).slice(-2000); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let target;
-for (let i = 0; i < 50 && !target; i++) { await sleep(200); try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page'); } catch {} }
-if (!target) { console.error('Browser hat sich nicht gemeldet.'); proc.kill(); process.exit(2); }
+for (let i = 0; i < 150 && !target; i++) { await sleep(200); try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page'); } catch {} }
+if (!target) { console.error(`Browser hat sich nicht gemeldet (${browser}).\n${browserLog}`); proc.kill(); process.exit(2); }
 
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise(r => ws.addEventListener('open', r, { once:true }));

@@ -200,6 +200,31 @@
   .race-pick .cup-chip { font-size:12.5px; padding:3px 8px 3px 4px; }
   .race-pick .cup-chip .crest { width:16px; height:16px; }
   .race-pick .cup-chip.on { border-color:var(--accent); background:var(--accent-soft); }
+  .news-box { margin:0 0 30px; padding:16px 18px 14px; border:2px solid var(--ink); border-radius:8px; background:var(--card); box-shadow:5px 5px 0 var(--shade); }
+  .news-box[hidden] { display:none; }
+  .news-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; margin-bottom:12px; }
+  .news-head h2 { font-size:34px; }
+  .nw-src { color:var(--muted); font-size:13px; }
+  .news-head .tipp-act { margin-left:auto; }
+  .nw-strip { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(220px, 260px); gap:12px; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x mandatory; }
+  .nw-card { display:grid; grid-template-rows:auto auto 1fr; gap:6px; color:var(--ink); text-decoration:none; scroll-snap-align:start; }
+  .nw-card img, .nw-noimg { width:100%; aspect-ratio:16 / 9; object-fit:cover; border-radius:6px; background:var(--soft); }
+  .nw-card b { font-size:15px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .nw-card:hover b { text-decoration:underline; text-underline-offset:3px; }
+  .nw-meta { color:var(--muted); font-size:12.5px; }
+  dialog#news-all { width:min(640px, 96vw); max-height:92dvh; padding:20px 22px 22px; border:2px solid var(--ink); border-radius:8px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
+  dialog#news-all::backdrop { background:oklch(0.1 0.01 260 / .55); }
+  #news-all-title span { color:var(--accent); }
+  .nw-list { margin:12px 0 0; padding:0; list-style:none; }
+  .nw-list li { border-bottom:1px solid var(--line); }
+  .nw-list a { display:grid; grid-template-columns:112px minmax(0, 1fr); gap:12px; padding:10px 0; color:var(--ink); text-decoration:none; }
+  .nw-list a:not(:has(img)) { grid-template-columns:1fr; }
+  .nw-list img { width:112px; aspect-ratio:16 / 9; object-fit:cover; border-radius:5px; }
+  .nw-list small { display:block; color:var(--muted); font-size:12px; }
+  .nw-list b { display:block; font-size:15.5px; line-height:1.3; }
+  .nw-list span span { display:block; margin-top:3px; color:var(--muted); font-size:13.5px; line-height:1.4; }
+  .nw-list a:hover b { text-decoration:underline; text-underline-offset:3px; }
+  @media (max-width:560px) { .news-box { padding:14px 14px 12px; } .news-head h2 { font-size:28px; } .nw-strip { grid-auto-columns:78%; } .nw-list a { grid-template-columns:88px minmax(0, 1fr); } .nw-list img { width:88px; } }
   .mode-more { height:38px; padding:0 8px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--muted); font-weight:700; font-size:14px; }
   .mode-more.on { background:var(--ink); color:var(--paper); }
   .mode-more[hidden] { display:none; }
@@ -225,7 +250,7 @@
   .tipp-legend b { color:var(--ink); }
   #club-facts[hidden] { display:none; }
   .day-slider { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin:6px 0 10px; font-size:14px; }
-  .day-slider[hidden] { display:none; }
+  .day-slider[hidden], .day-slider [hidden] { display:none; }
   .day-slider label { color:var(--muted); }
   .day-slider label b { color:var(--ink); font:italic 900 18px/1 var(--f); }
   .day-slider input { flex:1 1 160px; min-width:0; accent-color:var(--accent); height:28px; }
@@ -1166,10 +1191,11 @@
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-live"/></svg></i>Live und heute</h3><ul>
       <li>Live-Stand aller Spiele des Tages, Tore mit Torschütze und Minute</li>
       <li>Ohne Spiele heute: der ganze nächste Spieltag mit Countdown und Siegchance</li>
-      <li>Hinweis, wenn in einem anderen Wettbewerb gerade gespielt wird</li></ul>
+      <li>Hinweis, wenn in einem anderen Wettbewerb gerade gespielt wird</li>
+      <li><b>Top-Nachrichten</b> zum gewählten Wettbewerb (ESPN, englisch), mit Link zum Artikel; Filter „Mein Verein“</li></ul>
       <button data-feat-go="live">Zur Heute-Leiste ›</button></section>
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-table"/></svg></i>Tabelle</h3><ul>
-      <li>Gesamt, nur Heim- oder nur Auswärtsspiele, Form der letzten fünf Spiele</li>
+      <li>Aktueller Stand, nur Heim- oder nur Auswärtsspiele, Form der letzten fünf Spiele; Hin- und Rückrunde unter „Mehr …“</li>
       <li>Pfeile zeigen, wer seit dem letzten Spieltag gestiegen oder gefallen ist</li>
       <li><b>Zeitreise</b>: Schieberegler über der Tabelle zeigt den Stand nach jedem früheren Spieltag</li>
       <li><b>Saison in Zahlen</b> unter der Tabelle: meiste Tore, beste Abwehr, höchster Sieg</li>
@@ -1239,6 +1265,10 @@
   <input type="file" id="backup-file" accept="application/json,.json" hidden>
   <div id="backup-msg" role="status"></div>
 </dialog>
+<dialog id="news-all" aria-labelledby="news-all-title">
+  <div class="nt-head"><h2 id="news-all-title">Top-<span>Nachrichten</span></h2><button class="round" data-news-all-close aria-label="Schließen">×</button></div>
+  <div id="news-all-body"></div>
+</dialog>
 <dialog id="week" aria-labelledby="week-title">
   <div class="nt-head"><h2 id="week-title">Deine <span>Woche</span></h2><button class="round" data-week-close aria-label="Schließen">×</button></div>
   <div id="week-body"></div>
@@ -1254,6 +1284,7 @@
   <button class="feat-open" data-quiz-open><svg class="ico" aria-hidden="true"><use href="#i-quiz"/></svg><b>Fußball-Quiz</b><span>10 Fragen aus der echten Saison</span><span class="go" aria-hidden="true">›</span></button>
   <button class="feat-open" data-feat-open><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><b>Was die Seite alles kann</b><span>Alle Funktionen auf einen Blick</span><span class="go" aria-hidden="true">›</span></button>
   </div>
+  <section class="news-box" id="news" aria-labelledby="news-title" hidden></section>
   <div class="seg panel-switch" role="group" aria-label="Bereich">
     <button data-panel="table">Tabelle</button>
     <button data-panel="games">Spiele</button>
@@ -1263,7 +1294,7 @@
       <div class="panel-head">
         <h2 id="table-title">Tabelle</h2>
         <div class="seg modes" role="group" aria-label="Tabellenart">
-          <button data-mode="all">Gesamt</button>
+          <button data-mode="all">Aktuell</button>
           <button data-mode="home">Heim</button>
           <button data-mode="away">Auswärts</button>
           <button data-mode="scorers">Torjäger</button>
@@ -1272,7 +1303,7 @@
         <select class="mode-more" id="mode-more" aria-label="Weitere Tabellen"><option value="">Mehr …</option><option value="first">Hinrunde</option><option value="second">Rückrunde</option><option value="form">Form, letzte 5</option></select>
       </div>
       <p class="hint">Scrollt für sich. Verein antippen für Bilanz, Spiele, Vergleich und Aufstellung.</p>
-      <div class="day-slider" id="day-slider" hidden><label for="ds-range">Tabelle nach dem <b id="ds-n"></b>. Spieltag</label><input type="range" id="ds-range" min="1" step="1"><button class="tipp-act" data-ds-now hidden>Zur aktuellen</button></div>
+      <div class="day-slider" id="day-slider" hidden><label for="ds-range"><span id="ds-word">Aktueller Stand</span> nach dem <b id="ds-n"></b>. Spieltag</label><input type="range" id="ds-range" min="1" step="1"><button class="tipp-act" data-ds-now hidden>Zur aktuellen</button></div>
       <div id="table"></div>
       <div class="legend" id="legend"></div>
       <div class="img-share" id="table-share" hidden><button class="tipp-act" data-share-img="table"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Tabelle als Bild teilen</button></div>
@@ -1675,6 +1706,9 @@ function renderTable() {
   document.querySelector('.panel-switch button').textContent = cup ? 'Runden' : 'Tabelle';
   document.querySelector('#tabelle .modes').hidden = cup;
   $('mode-more').hidden = !['bl1', 'bl2'].includes(data.league);
+  const secondStarted = data.matches.some(m => isDone(m) && m.group.groupOrderID > halfDay());
+  for (const o of $('mode-more').options) if (o.value === 'first' || o.value === 'second') o.hidden = o.disabled = !secondStarted;
+  if (!secondStarted && (tableMode === 'first' || tableMode === 'second')) { tableMode = 'all'; pressed(); }
   if (['first', 'second', 'form'].includes(tableMode) && $('mode-more').hidden) { tableMode = 'all'; pressed(); }
   document.querySelector('#tabelle .hint').textContent = cup ? 'Spiel antippen für Aufstellung, Tore und Wechsel.' : 'Scrollt für sich. Verein antippen für Bilanz, Spiele, Vergleich und Aufstellung.';
   if (cup) { renderCup(); return; }
@@ -1691,6 +1725,7 @@ function renderTable() {
   if (tableMode === 'all' && data.league !== 'cl' && last > 1) {
     const r = $('ds-range'); r.max = last; r.value = hist ?? last;
     $('ds-n').textContent = hist ?? last;
+    $('ds-word').textContent = hist ? 'Zurückgeblättert: Tabelle' : 'Aktueller Stand';
     document.querySelector('[data-ds-now]').hidden = !hist;
     $('day-slider').hidden = false;
   }
@@ -1703,7 +1738,8 @@ function renderTable() {
     : all ? data.table.map(t => ({ id:t.teamInfoId, n:t.matches, s:t.won, u:t.draw, nl:t.lost, gf:t.goals, ga:t.opponentGoals, diff:t.goalDiff, pts:t.points }))
     : splitTable(tableMode);
   const zoneEnd = data.league === 'cl' ? [7, 23] : data.league === 'bl2' ? [1, 2, 14, 15] : [3, 5, 14, 15];
-  const banner = wish ? `<div class="wish-banner"><p>${tipped.used ? `<b>Was wäre wenn:</b> So stünde es, wenn deine ${tipped.used} ${tipped.used === 1 ? 'Tipp eintrifft' : 'Tipps eintreffen'}. Pfeile zeigen den Unterschied zur echten Tabelle.` : '<b>Was wäre wenn:</b> Du hast noch keine offenen Spiele getippt. Tippe unter „Spiele“, dann rechnet sich die Tabelle hier um.'}</p>
+  const special = { home:'nur die Heimspiele', away:'nur die Auswärtsspiele', first:'nur die Hinrunde', second:'nur die Rückrunde', form:'nur die letzten 5 Spiele' }[tableMode];
+  const banner = special ? `<div class="wish-banner"><p>Du siehst <b>${special}</b>, nicht den aktuellen Gesamtstand.</p><button class="wish-back" data-mode="all">Zum aktuellen Stand</button></div>` : wish ? `<div class="wish-banner"><p>${tipped.used ? `<b>Was wäre wenn:</b> So stünde es, wenn deine ${tipped.used} ${tipped.used === 1 ? 'Tipp eintrifft' : 'Tipps eintreffen'}. Pfeile zeigen den Unterschied zur echten Tabelle.` : '<b>Was wäre wenn:</b> Du hast noch keine offenen Spiele getippt. Tippe unter „Spiele“, dann rechnet sich die Tabelle hier um.'}</p>
     <button class="wish-back" data-mode="all">Zur echten Tabelle</button></div>` : '';
   $('table').innerHTML = `${banner}<table class="standings">
     <thead><tr><th>Pl.</th>${all ? '<th title="Veränderung seit dem letzten Spieltag">+/−</th>' : ''}<th class="team-cell">Verein</th><th class="col-sp">Sp.</th>
@@ -2482,6 +2518,41 @@ function raceHtml() {
       ${ids.map(id => `<text class="race-name ${id === raceSel ? 'sel' : ''}" x="${W - R + 8}" y="${y(hist.at(-1).get(id)) + 4}">${esc(short(data.teams[id]))}</text>`).join('')}
     </svg>
     <div class="race-pick" aria-label="Verein hervorheben">${ids.map(id => `<button class="cup-chip ${id === raceSel ? 'on' : ''}" data-race-id="${id}" aria-pressed="${id === raceSel}">${crest(data.teams[id])}${esc(short(data.teams[id]))}</button>`).join('')}</div>`;
+}
+
+/* ---------- Top-Nachrichten (ESPN, nur Überschrift und Anreißer, Link zum Original) ---------- */
+let newsList = [], newsLeague = null, newsMine = false;
+const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 60 ? `vor ${Math.max(1, m)} Min.` : m < 1440 ? `vor ${Math.round(m / 60)} Std.` : m < 2880 ? 'gestern' : `vor ${Math.round(m / 1440)} Tagen`; };
+const newsClubs = a => (a.categories ?? []).filter(c => c.type === 'team').map(c => teamFromEspn({ displayName:c.description ?? '', id:c.teamId })).filter(Boolean);
+const newsLink = a => a.links?.web?.href ?? a.links?.mobile?.href ?? '';
+async function renderNews(force = false) {
+  const box = $('news'), league = data.league;
+  if (data.archive) { box.hidden = true; return; }
+  try {
+    const j = await espn(`${ESPN_LEAGUE[league]}/news?limit=25`, force ? 0 : 600e3);
+    if (data.league !== league) return;
+    newsList = (j.articles ?? []).filter(a => a.headline && newsLink(a) && a.type !== 'Media').slice(0, 25);
+    newsLeague = league;
+  } catch (e) {
+    if (data.league !== league) return;
+    box.innerHTML = `<div class="news-head"><h2 id="news-title">Top-Nachrichten</h2></div>${failBox('Die Nachrichten von ESPN kommen gerade nicht an.', e.message, 'data-news-retry')}`;
+    box.hidden = false; return;
+  }
+  if (!newsList.length) { box.hidden = true; return; }
+  const card = a => { const img = a.images?.find(i => i.url)?.url, clubs = newsClubs(a);
+    return `<a class="nw-card" href="${esc(newsLink(a))}" target="_blank" rel="noopener">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : '<span class="nw-noimg"></span>'}
+      <span class="nw-meta">${ago(a.published)}${clubs[0] ? ` · ${esc(short(clubs[0]))}` : ''}</span><b lang="en">${esc(a.headline)}</b></a>`; };
+  box.innerHTML = `<div class="news-head"><h2 id="news-title">Top-Nachrichten</h2><span class="nw-src">${LEAGUE_NAME[league]} · von ESPN, englisch</span><button class="tipp-act" data-news-all>Alle ${newsList.length} ›</button></div>
+    <div class="nw-strip">${newsList.slice(0, 8).map(card).join('')}</div>`;
+  box.hidden = false;
+}
+function openNewsAll() {
+  if (!newsList.length) return;
+  const fav = favId(), list = newsMine && fav ? newsList.filter(a => newsClubs(a).some(t => t.teamId === fav)) : newsList;
+  $('news-all-body').innerHTML = `<p class="search-hint">${LEAGUE_NAME[newsLeague]}: Überschrift und Anreißer von ESPN (englisch). Ein Tipp öffnet den ganzen Artikel bei ESPN.</p>
+    ${fav && data.teams[fav] ? `<button class="tipp-act ${newsMine ? 'strong' : ''}" data-news-mine aria-pressed="${newsMine}">Nur ${esc(short(data.teams[fav]))}</button>` : ''}
+    <ul class="nw-list">${list.length ? list.map(a => `<li><a href="${esc(newsLink(a))}" target="_blank" rel="noopener">${a.images?.[0]?.url ? `<img src="${esc(a.images[0].url)}" alt="" loading="lazy">` : ''}<span><small>${ago(a.published)}${newsClubs(a).length ? ` · ${newsClubs(a).map(t => esc(short(t))).join(', ')}` : ''}</small><b lang="en">${esc(a.headline)}</b>${a.description ? `<span lang="en">${esc(a.description)}</span>` : ''}</span></a></li>`).join('') : '<li class="sr-wait">Gerade keine Nachrichten zu deinem Verein.</li>'}</ul>`;
+  if (!$('news-all').open) $('news-all').showModal();
 }
 
 /* ---------- Spieltag als Text, z. B. für WhatsApp ---------- */
@@ -4114,6 +4185,7 @@ async function load() {
     if ($('sheet').open) renderSheet(true);
     else syncHash();
     checkBadges();
+    renderNews();
     if (tippInvite?.league === league) { const inv = tippInvite; tippInvite = null; openFriends(inv); }
     if (fromLink?.league === league) {
       const p = fromLink; fromLink = null;
@@ -4151,6 +4223,10 @@ document.addEventListener('click', e => {
   else if ('dsNow' in d) { tableDay = null; renderTable(); }
   else if ('shareText' in d) shareDayText();
   else if ('newsClose' in d) document.querySelector('.news')?.remove();
+  else if ('newsRetry' in d) renderNews(true);
+  else if ('newsAll' in d) openNewsAll();
+  else if ('newsAllClose' in d) $('news-all').close();
+  else if ('newsMine' in d) { newsMine = !newsMine; openNewsAll(); }
   else if (d.raceId) { raceSel = Number(d.raceId) === raceSel ? 0 : Number(d.raceId); $('race').innerHTML = raceHtml(); }
   else if ('weekOpen' in d) openWeek();
   else if ('weekClose' in d) $('week').close();
@@ -4251,6 +4327,7 @@ function featGo(k) {
 addEventListener('scroll', () => { const off = scrollY < 1400; if ($('to-top').hidden !== off) $('to-top').hidden = off; }, { passive:true });
 $('friends').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('friends').addEventListener('input', e => { if (e.target.id === 'fr-name') { tippName = e.target.value.replace(/\s+/g, ' ').trim().slice(0, 24); store.set('tippName', tippName); } });
+$('news-all').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('mode-more').addEventListener('change', e => { tableMode = e.target.value || 'all'; pressed(); if (data?.league === liga) renderTable(); $('table').scrollTop = 0; });
 $('ds-range').addEventListener('input', e => { const v = Number(e.target.value); tableDay = v >= Number(e.target.max) ? null : v; renderTable(); });
 $('backup-file').addEventListener('change', e => { const f = e.target.files?.[0]; if (f) readBackup(f); e.target.value = ''; });
