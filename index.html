@@ -267,6 +267,35 @@
   .st-nav.prev { left:0; } .st-nav.next { right:0; width:65%; }
   .st-close { position:absolute; top:8px; right:10px; z-index:4; background:color-mix(in oklch, #000 30%, transparent); color:#fff; border-color:transparent; }
   @media (prefers-reduced-motion: reduce) { .st-slide, .st-bars i.now { animation:none; } }
+  /* Saison-Story mit Bildern */
+  .st { overflow:hidden; isolation:isolate; }
+  .st-bg { position:absolute; inset:0; z-index:-1; background:center / cover no-repeat; opacity:0; transform:scale(1.08); transition:opacity .8s ease, transform 6s ease-out; }
+  .st-bg.on { opacity:1; transform:scale(1); }
+  .st-bg::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, color-mix(in oklch, var(--club) 35%, transparent) 0%, color-mix(in oklch, var(--club) 80%, #000) 62%, color-mix(in oklch, var(--club) 60%, #000) 100%); }
+  .st.st-t-intro .st-bg.on ~ .st-slide, .st.st-t-end .st-bg.on ~ .st-slide { text-shadow:0 2px 12px oklch(0 0 0 / .45); }
+  .st-mark { position:absolute; right:-18%; bottom:-10%; z-index:-1; width:85%; aspect-ratio:1; opacity:.13; transform:rotate(-12deg); pointer-events:none; }
+  .st-mark .crest { width:100%; height:100%; }
+  .st.st-t-intro .st-mark { display:none; }
+  .st-credit { position:absolute; left:14px; right:14px; bottom:8px; font-size:10.5px; opacity:.75; z-index:2; }
+  .st-duel { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; margin:10px 0; }
+  .st-c { display:grid; place-items:center; aspect-ratio:1; border-radius:18px; background:#fff; box-shadow:0 8px 24px oklch(0 0 0 / .35); }
+  .st-c .crest { width:72%; height:72%; }
+  .st-score { font:italic 900 extra-condensed clamp(64px, 18vw, 100px)/.85 var(--f); }
+  .st.st-sad .st-score { opacity:.9; }
+  .st-photo { display:grid; place-items:center; width:min(64vw, 260px); aspect-ratio:1; border-radius:50%; overflow:hidden; background:#fff; box-shadow:0 10px 30px oklch(0 0 0 / .4); border:5px solid var(--on-club); }
+  .st-photo .crest { width:60%; height:60%; }
+  .st-photo img { width:100%; height:100%; object-fit:cover; object-position:50% 18%; animation:st-in .5s ease; }
+  .st-name { font-size:clamp(40px, 11vw, 64px); }
+  .st-spark { width:100%; max-width:320px; height:auto; }
+  .st-spark path { fill:none; stroke:var(--on-club); stroke-width:4; stroke-linejoin:round; stroke-linecap:round; opacity:.9; }
+  .st-spark circle { fill:var(--on-club); }
+  .st-season { display:grid; grid-template-columns:repeat(auto-fill, minmax(52px, 1fr)); gap:6px; margin:4px 0 8px; }
+  .st-season i { display:grid; justify-items:center; gap:2px; padding:6px 2px; border-radius:8px; background:color-mix(in oklch, var(--on-club) 14%, transparent); font-style:normal; }
+  .st-season i.S { background:color-mix(in oklch, #22c55e 55%, transparent); }
+  .st-season i.N { background:color-mix(in oklch, #ef4444 50%, transparent); }
+  .st-season .crest { width:24px; height:24px; background:#fff; border-radius:50%; padding:2px; }
+  .st-season b { font:italic 900 14px/1 var(--f); }
+  .st.st-t-end .st-big { font-size:clamp(40px, 11vw, 64px); }
   dialog#konf { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; padding:18px 22px; border:0; background:var(--paper); color:var(--ink); }
   dialog#konf::backdrop { background:#000; }
   .kf-head { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; margin-bottom:16px; }
@@ -2477,7 +2506,7 @@ async function shareImage(kind) {
       });
     };
   } else if (kind === 'story') {
-    const t = data.teams[story.id], sl = story.slides.filter(x => x.kicker && !x.end).slice(0, 5);
+    const t = data.teams[story.id], sl = story.slides.filter(x => x.kicker && x.type !== 'end').slice(0, 5).map(x => x.type === 'match' ? { ...x, big:`${x.g.own}:${x.g.other}` } : x);
     title = `${short(t)} · Saison-Story`; sub = `${LEAGUE_NAME[data.league]} ${data.season}/${String(data.season + 1).slice(2)}`; name = 'saison-story'; H = 1080; text = `Meine Saison-Story: ${t.teamName}`;
     draw = (g, y0) => {
       sl.forEach((x, i) => {
@@ -2721,6 +2750,7 @@ function personsOf(a) {
 }
 // Ein Abruf pro Name, nacheinander (Wikipedia bremst sonst); Ergebnis bleibt auf dem Gerät gemerkt.
 function personPic(name, hint = '') {
+  name = String(name ?? '').replace(/(^|\s)\p{Lu}\.\s*/gu, ' ').trim();   // „F. Nmecha“ → „Nmecha“
   const key = norm(`${name}|${hint}`);
   if (key in picCache) return Promise.resolve(picCache[key]);
   picQueue = picQueue.then(async () => {
@@ -2754,7 +2784,7 @@ function personPic(name, hint = '') {
 }
 // Alle bisher gezeigten Fotos mit Urheber, Lizenz und Link.
 function renderCredits() {
-  const list = Object.values(picCache).filter(p => p?.src).sort((a, b) => a.title.localeCompare(b.title, 'de'));
+  const list = [...Object.values(picCache), ...Object.values(venuePics)].filter(p => p?.src).sort((a, b) => a.title.localeCompare(b.title, 'de'));
   $('credits-list').innerHTML = `<p>Spielerfotos stammen von Wikimedia Commons und stehen unter freien Lizenzen. Vereinswappen kommen von OpenLigaDB beziehungsweise ESPN.</p>${list.length
     ? `<ul>${list.map(p => `<li><b>${esc(p.title)}</b>: Foto von ${esc(p.artist)}, ${p.licenseUrl ? `<a href="${esc(p.licenseUrl)}" target="_blank" rel="noopener">${esc(p.license)}</a>` : esc(p.license)}, <a href="${esc(p.page)}" target="_blank" rel="noopener">Datei bei Wikimedia Commons</a></li>`).join('')}</ul>`
     : '<p>Auf diesem Gerät wurden noch keine Fotos geladen.</p>'}`;
@@ -2877,8 +2907,48 @@ async function renderTransfers(force = false) {
   } catch (e) { body.innerHTML = failBox('Die Transferdaten von ESPN kommen gerade nicht an.', e.message, 'data-tr-retry'); }
 }
 
-/* ---------- Vereins-Wrapped: die Saison deines Vereins als Story ---------- */
+/* ---------- Vereins-Wrapped: die Saison deines Vereins als Story, mit Stadion- und Spielerfotos ---------- */
 const story = { id:null, slides:[], i:0, timer:0 };
+const venuePics = (() => { try { return JSON.parse(store.get('venuePics') ?? '{}') ?? {}; } catch { return {}; } })();
+// Stadionfoto aus Wikidata (Verein → Stadion → Bild) mit Bildnachweis von Commons; nur freie Lizenzen.
+async function venuePhoto(id) {
+  const key = `${data.league}:${id}`;
+  if (key in venuePics) return venuePics[key];
+  try {
+    const k = `${data.league}:${data.season}`;
+    teamWiki[k] ??= get(`/getavailableteams/${data.league}/${data.season}`).then(l => Object.fromEntries(l.map(t => [t.teamId, t.wikidataId]))).catch(() => ({}));
+    let q = (await teamWiki[k])[id];
+    if (!/^Q\d+$/.test(q ?? '')) {
+      const s = await fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(data.teams[id].teamName)}&language=de&type=item&limit=3&format=json&origin=*`).then(r => r.json());
+      q = (s.search ?? []).find(x => /fußball|football|sport/i.test(x.description ?? ''))?.id;
+    }
+    if (!q) return venuePics[key] = null;
+    const ent = async qid => (await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=claims&format=json&origin=*`).then(r => r.json())).entities?.[qid];
+    const venue = claimOf((await ent(q))?.claims?.P115)?.mainsnak.datavalue?.value.id;
+    const file = venue && claimOf((await ent(venue))?.claims?.P18)?.mainsnak.datavalue?.value;
+    if (!file) return venuePics[key] = null;
+    const c = new URLSearchParams({ action:'query', format:'json', origin:'*', titles:`File:${file}`, prop:'imageinfo', iiprop:'url|extmetadata', iiurlwidth:'900' });
+    const info = Object.values((await fetch(`https://commons.wikimedia.org/w/api.php?${c}`).then(r => r.json())).query?.pages ?? {})[0]?.imageinfo?.[0], m = info?.extmetadata ?? {};
+    const license = m.LicenseShortName?.value ?? '';
+    venuePics[key] = info?.thumburl && FREE_LICENSE.test(license) && m.NonFree?.value !== 'true'
+      ? { src:info.thumburl, title:file.replace(/\.\w+$/, '').replace(/_/g, ' '), artist:plainText(m.Artist?.value) || 'unbekannt', license, licenseUrl:m.LicenseUrl?.value ?? '', page:info.descriptionurl ?? '' } : null;
+    store.set('venuePics', JSON.stringify(venuePics));
+    return venuePics[key];
+  } catch { return null; }
+}
+// Torschützen des Vereins aus den Torereignissen von OpenLigaDB
+function clubScorers(id) {
+  const count = new Map();
+  for (const m of teamGames(id).filter(isDone)) {
+    let s1 = 0;
+    for (const g of (m.goals ?? []).slice().sort((a, b) => (a.goalID ?? 0) - (b.goalID ?? 0))) {
+      const team1 = g.scoreTeam1 > s1; s1 = g.scoreTeam1;
+      if (team1 !== (m.team1.teamId === id) || g.isOwnGoal || !g.goalGetterName) continue;
+      count.set(g.goalGetterName, (count.get(g.goalGetterName) ?? 0) + 1);
+    }
+  }
+  return [...count].sort((a, b) => b[1] - a[1]);
+}
 function wrappedSlides(id) {
   const t = data.teams[id], row = data.table.find(r => r.teamInfoId === id), place = data.positions[id];
   const games = formOf(id, Infinity), hist = placeHistory().map(h => h.get(id)).filter(Boolean);
@@ -2886,24 +2956,24 @@ function wrappedSlides(id) {
   const best = [...games].sort((a, b) => (b.own - b.other) - (a.own - a.other) || b.own - a.own)[0];
   const worst = [...games].sort((a, b) => (a.own - a.other) - (b.own - b.other) || b.other - a.other)[0];
   const wild = [...games].sort((a, b) => (b.own + b.other) - (a.own + a.other))[0];
-  const streak = (test) => { let max = 0, cur = 0; for (const g of games) { cur = test(g) ? cur + 1 : 0; max = Math.max(max, cur); } return max; };
+  const streak = test => { let max = 0, cur = 0; for (const g of games) { cur = test(g) ? cur + 1 : 0; max = Math.max(max, cur); } return max; };
   const unbeaten = streak(g => g.letter !== 'N'), wins = streak(g => g.letter === 'S');
   const home = record(id, 'home'), away = record(id, 'away');
   const gf = games.reduce((a, g) => a + g.own, 0), ga = games.reduce((a, g) => a + g.other, 0);
   const tips = games.map(g => { const tp = tippOf(g.m); if (!tp) return null; const r = endResult(g.m); return tippPoints(tp, r.pointsTeam1, r.pointsTeam2); }).filter(p => p != null);
-  const vs = g => `${g.home ? 'gegen' : 'bei'} ${short(g.rival)}`;
-  const s = [
-    { big:short(t), small:`Deine Saison ${data.season}/${String(data.season + 1).slice(2)}`, line:LEAGUE_NAME[data.league], crest:true },
-    place ? { kicker:'Stand jetzt', big:`Platz ${place}`, line:`${row?.points ?? 0} Punkte aus ${games.length} Spielen${hist.length > 1 ? ` · bester Platz ${Math.min(...hist)}, schlechtester ${Math.max(...hist)}` : ''}` } : null,
-    { kicker:'Der schönste Tag', big:`${best.own}:${best.other}`, line:`${vs(best)}, ${dayName(best.m)}` },
-    worst.own < worst.other ? { kicker:'Der bitterste Tag', big:`${worst.own}:${worst.other}`, line:`${vs(worst)}, ${dayName(worst.m)}` } : null,
-    { kicker:'Spektakel', big:`${wild.own + wild.other} Tore`, line:`in einem Spiel: ${wild.own}:${wild.other} ${vs(wild)}` },
+  const scorers = clubScorers(id), vs = g => `${g.home ? 'gegen' : 'bei'} ${short(g.rival)}`;
+  return [
+    { type:'intro', big:short(t), small:`Saison ${data.season}/${String(data.season + 1).slice(2)}`, line:LEAGUE_NAME[data.league] },
+    place ? { kicker:'Stand jetzt', big:`Platz ${place}`, line:`${row?.points ?? 0} Punkte aus ${games.length} Spielen${hist.length > 1 ? ` · bester Platz ${Math.min(...hist)}, schlechtester ${Math.max(...hist)}` : ''}`, spark:hist } : null,
+    scorers[0] ? { type:'player', kicker:'Euer Torjäger', big:scorers[0][0], line:`${scorers[0][1]} ${scorers[0][1] === 1 ? 'Tor' : 'Tore'}${scorers[1] ? ` · dahinter ${scorers[1][0]} (${scorers[1][1]})` : ''}`, name:scorers[0][0] } : null,
+    { type:'match', kicker:'Der schönste Tag', g:best, line:`${vs(best)}, ${dayName(best.m)}` },
+    worst.own < worst.other ? { type:'match', kicker:'Der bitterste Tag', g:worst, line:`${vs(worst)}, ${dayName(worst.m)}`, sad:true } : null,
+    wild !== best && wild !== worst ? { type:'match', kicker:`Spektakel: ${wild.own + wild.other} Tore`, g:wild, line:`${vs(wild)}, ${dayName(wild.m)}` } : null,
     { kicker:'Tore', big:`${gf}:${ga}`, line:`${(gf / games.length).toFixed(1).replace('.', ',')} Tore pro Spiel · zu Hause ${home.pts} Punkte, auswärts ${away.pts}` },
     unbeaten >= 2 ? { kicker:'Längste Serie', big:`${unbeaten} Spiele`, line:`ohne Niederlage${wins >= 2 ? ` · ${wins} Siege am Stück` : ''}` } : null,
     tips.length ? { kicker:'Deine Tipps', big:`${tips.reduce((a, b) => a + b, 0)} Punkte`, line:`aus ${tips.length} Spielen deines Vereins · ${tips.filter(p => p === 3).length} Volltreffer` } : null,
-    { kicker:'Das war’s', big:'Weiter geht’s!', line:'Teile deine Saison-Story mit Freunden.', end:true }
+    { type:'end', kicker:'Die ganze Saison', big:'Weiter geht’s!', line:'Teile deine Saison-Story mit Freunden.', games }
   ].filter(Boolean);
-  return s;
 }
 function openWrapped(id) {
   id = Number(id) || favId() || data.table[0]?.teamInfoId;
@@ -2913,16 +2983,29 @@ function openWrapped(id) {
   $('wrapped').showModal();
   renderStory();
 }
+const sparkSvg = h => { if (h.length < 2) return ''; const n = Math.max(18, ...h), W = 300, H = 70, x = i => i / (h.length - 1) * W, y = p => 6 + (p - 1) / (n - 1) * (H - 12);
+  return `<svg class="st-spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${h.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p).toFixed(1)}`).join(' ')}"/><circle cx="${x(h.length - 1)}" cy="${y(h.at(-1))}" r="5"/></svg>`; };
 function renderStory() {
   clearTimeout(story.timer);
-  const t = data.teams[story.id], { color, text } = clubColor(t), sl = story.slides[story.i];
-  $('wrapped-body').style.setProperty('--club', color); $('wrapped-body').style.setProperty('--on-club', text);
-  $('wrapped-body').innerHTML = `<div class="st-bars">${story.slides.map((_, k) => `<i class="${k < story.i ? 'done' : k === story.i ? 'now' : ''}"></i>`).join('')}</div>
-    <div class="st-slide" aria-live="polite">${sl.crest ? `<span class="st-crest">${crest(t)}</span>` : ''}${sl.kicker ? `<span class="st-kicker">${esc(sl.kicker)}</span>` : ''}
-      <b class="st-big">${esc(sl.big)}</b>${sl.small ? `<span class="st-small">${esc(sl.small)}</span>` : ''}<span class="st-line">${esc(sl.line)}</span>
-      ${sl.end ? `<div class="st-acts"><button class="pk-go" data-share-img="story"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Story teilen</button><button class="round" data-story-restart>Nochmal</button></div>` : ''}</div>
+  const id = story.id, t = data.teams[id], { color, text } = clubColor(t), sl = story.slides[story.i], body = $('wrapped-body'), my = story.i;
+  body.style.setProperty('--club', color); body.style.setProperty('--on-club', text);
+  let inner = '';
+  if (sl.type === 'intro') inner = `<span class="st-crest">${crest(t)}</span><span class="st-kicker">Deine Saison-Story</span><b class="st-big">${esc(sl.big)}</b><span class="st-small">${esc(sl.small)}</span><span class="st-line">${esc(sl.line)}</span>`;
+  else if (sl.type === 'match') { const g = sl.g, us = crest(t), them = crest(g.rival);
+    inner = `<span class="st-kicker">${esc(sl.kicker)}</span><div class="st-duel"><span class="st-c">${g.home ? us : them}</span><b class="st-score">${g.home ? `${g.own}:${g.other}` : `${g.other}:${g.own}`}</b><span class="st-c">${g.home ? them : us}</span></div><span class="st-line">${esc(sl.line)}</span>`; }
+  else if (sl.type === 'player') inner = `<span class="st-kicker">${esc(sl.kicker)}</span><span class="st-photo" data-st-pic>${crest(t)}</span><b class="st-big st-name">${esc(sl.big)}</b><span class="st-line">${esc(sl.line)}</span>`;
+  else if (sl.type === 'end') inner = `<span class="st-kicker">${esc(sl.kicker)}</span><div class="st-season">${sl.games.map(g => `<i class="${g.letter}" title="${g.own}:${g.other} ${g.home ? 'gegen' : 'bei'} ${esc(short(g.rival))}">${crest(g.rival)}<b>${g.own}:${g.other}</b></i>`).join('')}</div>
+    <b class="st-big">${esc(sl.big)}</b><span class="st-line">${esc(sl.line)}</span><div class="st-acts"><button class="pk-go" data-share-img="story"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Story teilen</button><button class="round" data-story-restart>Nochmal</button></div>`;
+  else inner = `<span class="st-kicker">${esc(sl.kicker)}</span><b class="st-big">${esc(sl.big)}</b>${sl.spark ? sparkSvg(sl.spark) : ''}<span class="st-line">${esc(sl.line)}</span>`;
+  body.className = `st st-t-${sl.type ?? 'stat'} ${sl.sad ? 'st-sad' : ''}`;
+  body.innerHTML = `<div class="st-bg" id="st-bg"></div><span class="st-mark" aria-hidden="true">${crest(t)}</span>
+    <div class="st-bars">${story.slides.map((_, k) => `<i class="${k < story.i ? 'done' : k === story.i ? 'now' : ''}"></i>`).join('')}</div>
+    <div class="st-slide" aria-live="polite">${inner}</div><span class="st-credit" id="st-credit"></span>
     <button class="st-nav prev" data-story-prev aria-label="Zurück"></button><button class="st-nav next" data-story-next aria-label="Weiter"></button>`;
-  if (!sl.end && !matchMedia('(prefers-reduced-motion: reduce)').matches) story.timer = setTimeout(() => { if ($('wrapped').open) storyStep(1); }, 5200);
+  // Bilder nachladen: Stadion auf der ersten Folie, Spielerfoto auf der Torjäger-Folie
+  if (sl.type === 'intro' || sl.type === 'end') venuePhoto(id).then(p => { if (!p || story.i !== my || !$('st-bg')) return; $('st-bg').style.backgroundImage = `url("${p.src}")`; $('st-bg').classList.add('on'); $('st-credit').textContent = `Foto: ${p.artist}, ${p.license}, Wikimedia Commons`; });
+  if (sl.type === 'player') personPic(sl.name, t.teamName).then(p => { const el = body.querySelector('[data-st-pic]'); if (!p || story.i !== my || !el) return; el.innerHTML = `<img src="${esc(p.src)}" alt="${esc(p.title)}">`; el.classList.add('has'); const nm = body.querySelector('.st-name'); if (nm) nm.textContent = p.title; $('st-credit').textContent = `Foto: ${p.artist}, ${p.license}, Wikimedia Commons`; });
+  if (sl.type !== 'end' && !matchMedia('(prefers-reduced-motion: reduce)').matches) story.timer = setTimeout(() => { if ($('wrapped').open) storyStep(1); }, 5600);
 }
 function storyStep(d) { story.i = Math.max(0, Math.min(story.slides.length - 1, story.i + d)); renderStory(); }
 
