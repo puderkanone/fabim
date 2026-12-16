@@ -1079,9 +1079,9 @@
     .panel-head .seg button { padding:7px 9px; font-size:14px; }
     .scorer-list li { grid-template-columns:34px minmax(0,1fr) auto; gap:8px; }
   }
+  /* Großer Bildschirm: die Tabelle bekommt immer genug Höhe und scrollt bei Bedarf in sich; darunter folgen Zahlen und Verlauf. */
   @media (min-width:1100px) {
-    #tabelle { position:sticky; top:16px; height:calc(100vh - 32px); }
-    #table { flex:1; min-height:0; }
+    #table { max-height:calc(100vh - 120px); min-height:min(640px, 75vh); }
   }
   @media (max-width:1099px) {
     .layout { grid-template-columns:minmax(0,1fr); }
