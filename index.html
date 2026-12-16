@@ -227,6 +227,9 @@
   .nw-card { display:grid; grid-template-rows:auto auto 1fr; gap:6px; color:var(--ink); text-decoration:none; scroll-snap-align:start; }
   .nw-card img, .nw-noimg { width:100%; aspect-ratio:16 / 9; object-fit:cover; border-radius:6px; background:var(--soft); }
   .nw-card b { font-size:15px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .nw-text { align-content:start; grid-template-rows:auto auto auto; padding:12px 14px; border:1.5px solid var(--line); border-radius:6px; background:var(--soft); min-height:150px; }
+  .nw-text:hover { border-color:var(--ink); }
+  .nw-teaser { color:var(--muted); font-size:13px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
   .nw-card:hover b { text-decoration:underline; text-underline-offset:3px; }
   .nw-meta { color:var(--muted); font-size:12.5px; }
   dialog#news-all { width:min(640px, 96vw); max-height:92dvh; padding:20px 22px 22px; border:2px solid var(--ink); border-radius:8px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
@@ -1210,8 +1213,8 @@
       <li>Live-Stand aller Spiele des Tages, Tore mit Torschütze und Minute</li>
       <li>Ohne Spiele heute: der ganze nächste Spieltag mit Countdown und Siegchance</li>
       <li>Hinweis, wenn in einem anderen Wettbewerb gerade gespielt wird</li>
-      <li><b>Transfers</b>: Gerüchte und Berichte aus den Nachrichten, dazu die bei ESPN eingetragenen Wechsel</li>
-      <li><b>Top-Nachrichten</b> zum gewählten Wettbewerb (ESPN, englisch), mit Link zum Artikel; Filter „Mein Verein“</li></ul>
+      <li><b>Transfers</b>: Gerüchte und Berichte (kicker), dazu die bei ESPN eingetragenen Wechsel</li>
+      <li><b>Top-Nachrichten</b> zum gewählten Wettbewerb auf Deutsch (kicker), mit Link zum Artikel; Filter „Mein Verein“</li></ul>
       <button data-feat-go="live">Zur Heute-Leiste ›</button></section>
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-table"/></svg></i>Tabelle</h3><ul>
       <li>Aktueller Stand, nur Heim- oder nur Auswärtsspiele, Form der letzten fünf Spiele; Hin- und Rückrunde unter „Mehr …“</li>
@@ -2545,44 +2548,71 @@ function raceHtml() {
     <div class="race-pick" aria-label="Verein hervorheben">${ids.map(id => `<button class="cup-chip ${id === raceSel ? 'on' : ''}" data-race-id="${id}" aria-pressed="${id === raceSel}">${crest(data.teams[id])}${esc(short(data.teams[id]))}</button>`).join('')}</div>`;
 }
 
-/* ---------- Top-Nachrichten (ESPN, nur Überschrift und Anreißer, Link zum Original) ---------- */
+/* ---------- Top-Nachrichten auf Deutsch (kicker-RSS, nur Überschrift und Anreißer, Link zum Original) ---------- */
+const KICKER = { bl1:'bundesliga', bl2:'2-bundesliga', cl:'champions-league', dfb:'dfb-pokal' };
+const kickerCache = new Map();
 let newsList = [], newsLeague = null, newsMine = false;
 const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 60 ? `vor ${Math.max(1, m)} Min.` : m < 1440 ? `vor ${Math.round(m / 60)} Std.` : m < 2880 ? 'gestern' : `vor ${Math.round(m / 1440)} Tagen`; };
-const newsClubs = a => (a.categories ?? []).filter(c => c.type === 'team').map(c => teamFromEspn({ displayName:c.description ?? '', id:c.teamId })).filter(Boolean);
-const newsLink = a => a.links?.web?.href ?? a.links?.mobile?.href ?? '';
+// Vereine aus den Stichwörtern des Artikels (nur eindeutige Treffer).
+function newsClubs(a) {
+  const teams = Object.values(data?.teams ?? {});
+  return [...new Set((a.cats ?? []).map(c => { const n = norm(c); return teams.find(t => norm(t.teamName) === n || (norm(t.shortName).length > 3 && n === norm(t.shortName))); }).filter(Boolean))];
+}
+const newsLink = a => a.link ?? '';
+function kicker(feed, maxAge = 600e3) {
+  const hit = kickerCache.get(feed);
+  if (hit && Date.now() - hit.time < maxAge) return hit.promise;
+  const promise = fetch(`https://newsfeed.kicker.de/news/${feed}`, { signal:AbortSignal.timeout(10000) })
+    .then(r => { if (!r.ok) throw new Error(`kicker antwortet mit ${r.status}`); return r.text(); })
+    .then(xml => {
+      const doc = new DOMParser().parseFromString(xml, 'application/xml');
+      return [...doc.querySelectorAll('item')].map(it => ({
+        headline:it.querySelector('title')?.textContent.trim() ?? '',
+        link:(it.querySelector('link')?.textContent.trim() ?? '').replace(/#omrss$/, ''),
+        description:it.querySelector('description')?.textContent.trim() ?? '',
+        published:it.querySelector('pubDate')?.textContent ?? '',
+        cats:[...it.querySelectorAll('category')].map(c => c.textContent.trim())
+      })).filter(x => x.headline && /^https:\/\/www\.kicker\.de\//.test(x.link));
+    });
+  kickerCache.set(feed, { time:Date.now(), promise });
+  promise.catch(() => kickerCache.delete(feed));
+  return promise;
+}
 async function renderNews(force = false) {
   const box = $('news'), league = data.league;
   if (data.archive) { box.hidden = true; return; }
   try {
-    const j = await espn(`${ESPN_LEAGUE[league]}/news?limit=25`, force ? 0 : 600e3);
+    const list = await kicker(KICKER[league], force ? 0 : 600e3);
     if (data.league !== league) return;
-    newsList = (j.articles ?? []).filter(a => a.headline && newsLink(a) && a.type !== 'Media').slice(0, 25);
-    newsLeague = league;
+    newsList = list.slice(0, 25); newsLeague = league;
   } catch (e) {
     if (data.league !== league) return;
-    box.innerHTML = `<div class="news-head"><h2 id="news-title">Top-Nachrichten</h2></div>${failBox('Die Nachrichten von ESPN kommen gerade nicht an.', e.message, 'data-news-retry')}`;
+    box.innerHTML = `<div class="news-head"><h2 id="news-title">Top-Nachrichten</h2></div>${failBox('Die Nachrichten von kicker kommen gerade nicht an.', e.message, 'data-news-retry')}`;
     box.hidden = false; return;
   }
   if (!newsList.length) { box.hidden = true; return; }
-  const card = a => { const img = a.images?.find(i => i.url)?.url, clubs = newsClubs(a);
-    return `<a class="nw-card" href="${esc(newsLink(a))}" target="_blank" rel="noopener">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : '<span class="nw-noimg"></span>'}
-      <span class="nw-meta">${ago(a.published)}${clubs[0] ? ` · ${esc(short(clubs[0]))}` : ''}</span><b lang="en">${esc(a.headline)}</b></a>`; };
-  box.innerHTML = `<div class="news-head"><h2 id="news-title">Top-Nachrichten</h2><span class="nw-src">${LEAGUE_NAME[league]} · von ESPN, englisch</span><button class="tipp-act" data-news-all>Alle ${newsList.length} ›</button></div>
+  const card = a => {
+    const clubs = newsClubs(a);
+    return `<a class="nw-card nw-text" href="${esc(a.link)}" target="_blank" rel="noopener"><span class="nw-meta">${ago(a.published)}${clubs[0] ? ` · ${esc(short(clubs[0]))}` : ''}</span><b>${esc(a.headline)}</b>${a.description ? `<span class="nw-teaser">${esc(a.description)}</span>` : ''}</a>`;
+  };
+  box.innerHTML = `<div class="news-head"><h2 id="news-title">Top-Nachrichten</h2><span class="nw-src">${LEAGUE_NAME[league]} · von kicker</span><button class="tipp-act" data-news-all>Alle ${newsList.length} ›</button></div>
     <div class="nw-strip">${newsList.slice(0, 8).map(card).join('')}</div>`;
   box.hidden = false;
 }
 function openNewsAll() {
   if (!newsList.length) return;
   const fav = favId(), list = newsMine && fav ? newsList.filter(a => newsClubs(a).some(t => t.teamId === fav)) : newsList;
-  $('news-all-body').innerHTML = `<p class="search-hint">${LEAGUE_NAME[newsLeague]}: Überschrift und Anreißer von ESPN (englisch). Ein Tipp öffnet den ganzen Artikel bei ESPN.</p>
+  const item = a => `<li><a href="${esc(a.link)}" target="_blank" rel="noopener"><span><small>${ago(a.published)}${newsClubs(a).length ? ` · ${newsClubs(a).map(t => esc(short(t))).join(', ')}` : ''}</small><b>${esc(a.headline)}</b>${a.description ? `<span>${esc(a.description)}</span>` : ''}</span></a></li>`;
+  $('news-all-body').innerHTML = `<p class="search-hint">${LEAGUE_NAME[newsLeague]}: Überschrift und Anreißer von kicker. Ein Tipp öffnet den ganzen Artikel bei kicker.</p>
     ${fav && data.teams[fav] ? `<button class="tipp-act ${newsMine ? 'strong' : ''}" data-news-mine aria-pressed="${newsMine}">Nur ${esc(short(data.teams[fav]))}</button>` : ''}
-    <ul class="nw-list">${list.length ? list.map(a => `<li><a href="${esc(newsLink(a))}" target="_blank" rel="noopener">${a.images?.[0]?.url ? `<img src="${esc(a.images[0].url)}" alt="" loading="lazy">` : ''}<span><small>${ago(a.published)}${newsClubs(a).length ? ` · ${newsClubs(a).map(t => esc(short(t))).join(', ')}` : ''}</small><b lang="en">${esc(a.headline)}</b>${a.description ? `<span lang="en">${esc(a.description)}</span>` : ''}</span></a></li>`).join('') : '<li class="sr-wait">Gerade keine Nachrichten zu deinem Verein.</li>'}</ul>`;
+    <ul class="nw-list">${list.length ? list.map(item).join('') : '<li class="sr-wait">Gerade keine Nachrichten zu deinem Verein.</li>'}</ul>`;
   if (!$('news-all').open) $('news-all').showModal();
 }
 
 /* ---------- Transfers: Berichte aus den ESPN-Nachrichten, Wechsel aus ESPN-Transaktionen ---------- */
 let trTab = 'rumors', trMine = false;
-const TR_WORDS = /\b(transfer|sign(s|ed|ing)?|loan|deal|bid|target(s|ed)?|move|moves|swap|fee|contract|join(s|ed)?|rumou?rs?|interest(ed)?|talks|pursuit|eye(s|ing)?|wants?|approach)\b/i;
+const TR_WORDS = /(wechsel|transfer|leihe|leihweise|verpflicht|vertrag|zugang|abgang|ablöse|interesse|gerücht|kandidat|umworben|unterschreib|kaufoption|verlässt|abschied|neuzugang|wintertransfer)/i;
+const TR_RUMOR = /(gerücht|interesse|kandidat|umworben|offenbar|angeblich|im gespräch|liebäugel|\bsoll\b|\bsollen\b|könnte)/i;
 const TR_TYPE = { Loan:'Leihe', Free:'ablösefrei', Fee:'Kauf', Transfer:'Kauf', 'Loan Return':'Leihende', Released:'Vertrag aufgelöst', Retired:'Karriereende', Undisclosed:'Ablöse geheim' };
 function openTransfers() { if (!data) return; if (!$('transfers').open) $('transfers').showModal(); renderTransfers(); }
 async function renderTransfers(force = false) {
@@ -2593,13 +2623,16 @@ async function renderTransfers(force = false) {
   body.innerHTML = '<p class="wait">Wird geladen …</p>';
   try {
     if (trTab === 'rumors') {
-      const [a, b] = await Promise.all([espn(`${slug}/news?limit=50`, force ? 0 : 600e3), espn('all/news?limit=50', force ? 0 : 600e3).catch(() => ({ articles:[] }))]);
-      const known = new Set(), list = [...(a.articles ?? []), ...(b.articles ?? [])].filter(x => {
-        const link = newsLink(x); if (!x.headline || !link || known.has(link)) return false; known.add(link);
-        return TR_WORDS.test(`${x.headline} ${x.description ?? ''}`) && (a.articles?.includes(x) || newsClubs(x).length);
-      }).map(x => ({ x, clubs:newsClubs(x) })).filter(({ clubs }) => mine(clubs)).sort((p, q) => new Date(q.x.published) - new Date(p.x.published)).slice(0, 30);
-      body.innerHTML = `<p class="search-hint">Berichte und Gerüchte aus den ESPN-Nachrichten (englisch). Gerüchte sind keine fertigen Wechsel. Ein Tipp öffnet den Artikel bei ESPN.</p>${mineBtn}
-        <ul class="nw-list">${list.length ? list.map(({ x, clubs }) => `<li><a href="${esc(newsLink(x))}" target="_blank" rel="noopener">${x.images?.[0]?.url ? `<img src="${esc(x.images[0].url)}" alt="" loading="lazy">` : ''}<span><small><span class="tr-tag ${/rumou?r|target|interest|eye|want|talks|bid/i.test(x.headline) ? 'rumor' : ''}">${/rumou?r|target|interest|eye|want|talks|bid/i.test(x.headline) ? 'Gerücht' : 'Bericht'}</span> ${ago(x.published)}${clubs.length ? ` · ${clubs.map(t => esc(short(t))).join(', ')}` : ''}</small><b lang="en">${esc(x.headline)}</b>${x.description ? `<span lang="en">${esc(x.description)}</span>` : ''}</span></a></li>`).join('') : `<li class="sr-wait">${trMine ? 'Gerade nichts zu deinem Verein.' : 'Gerade keine Transfer-Berichte.'}</li>`}</ul>`;
+      const feeds = [...new Set([KICKER[league], 'fussball', 'aktuell'])];
+      const all = (await Promise.all(feeds.map(f => kicker(f, force ? 0 : 600e3).catch(() => [])))).flat();
+      const known = new Set();
+      const list = all.filter(x => { if (known.has(x.link)) return false; known.add(x.link); return TR_WORDS.test(`${x.headline} ${x.description}`); })
+        .map(x => ({ x, clubs:newsClubs(x) })).filter(({ clubs }) => mine(clubs))
+        .sort((p, q) => new Date(q.x.published) - new Date(p.x.published)).slice(0, 30);
+      const rumor = x => TR_RUMOR.test(`${x.headline} ${x.description}`);
+      const item = ({ x, clubs }) => `<li><a href="${esc(x.link)}" target="_blank" rel="noopener"><span><small><span class="tr-tag ${rumor(x) ? 'rumor' : ''}">${rumor(x) ? 'Gerücht' : 'Bericht'}</span> ${ago(x.published)}${clubs.length ? ` · ${clubs.map(t => esc(short(t))).join(', ')}` : ''}</small><b>${esc(x.headline)}</b>${x.description ? `<span>${esc(x.description)}</span>` : ''}</span></a></li>`;
+      body.innerHTML = `<p class="search-hint">Berichte und Gerüchte zu Wechseln, aus den Meldungen von kicker. Gerüchte sind keine fertigen Wechsel. Ein Tipp öffnet den Artikel.</p>${mineBtn}
+        <ul class="nw-list">${list.length ? list.map(item).join('') : `<li class="sr-wait">${trMine ? 'Gerade nichts zu deinem Verein.' : 'Gerade keine Transfer-Meldungen.'}</li>`}</ul>`;
     } else {
       if (league === 'cl' || league === 'dfb') { body.innerHTML = '<p class="search-hint">Wechsel gibt es für die 1. und 2. Bundesliga. Wähle oben eine der beiden Ligen.</p>'; return; }
       const year = new Date().getFullYear();
