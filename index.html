@@ -205,6 +205,23 @@
   #tr-title span { color:var(--accent); }
   .tr-tabs { margin:14px 0 6px; }
   .tr-tag { display:inline-block; margin-right:4px; padding:1px 6px; border-radius:3px; background:var(--soft); color:var(--ink); font-weight:800; font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+  .pic { display:grid; place-items:center; flex:none; width:52px; height:52px; border-radius:50%; overflow:hidden; background:var(--card); border:1.5px solid var(--line); }
+  .pic img { width:100%; height:100%; object-fit:cover; object-position:50% 20%; }
+  .pic .crest { width:30px; height:30px; }
+  .pic i { font:italic 900 16px/1 var(--f); color:var(--muted); }
+  .pic.photo { border-color:var(--ink); }
+  .nw-pics { display:flex; align-items:center; }
+  .nw-pics .pic + .pic { margin-left:-10px; width:36px; height:36px; }
+  .nw-pics .pic.club .crest { width:22px; height:22px; }
+  .nw-list a.with-pic { grid-template-columns:52px minmax(0, 1fr); align-items:start; }
+  .tr-list li { grid-template-columns:44px minmax(0, 1fr) auto; grid-template-areas:"pic main kind" "pic date kind"; row-gap:2px; }
+  .tr-list li > .pic { grid-area:pic; align-self:center; }
+  .tr-list .tr-date { grid-area:date; }
+  .tr-list .tr-main { grid-area:main; min-width:0; }
+  .tr-list .tr-kind { grid-area:kind; max-width:6.5em; }
+  .tr-list .pic { width:44px; height:44px; }
+  .pic-note { margin:12px 0 0; color:var(--muted); font-size:12px; }
+  .tr-tag.done { background:color-mix(in oklch, var(--win) 20%, var(--card)); color:var(--win); }
   .tr-tag.rumor { background:var(--accent-soft); color:var(--accent); }
   .tr-list { margin:12px 0 0; padding:0; list-style:none; }
   .tr-list li { display:grid; grid-template-columns:4.6em minmax(0, 1fr) auto; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
@@ -256,6 +273,7 @@
   .badges small { color:var(--muted); font-size:11.5px; line-height:1.25; }
   .news { position:fixed; left:16px; bottom:calc(18px + env(safe-area-inset-bottom)); z-index:45; width:min(360px, calc(100vw - 32px)); padding:14px 44px 12px 16px; border:2px solid var(--ink); border-radius:8px; background:var(--card); color:var(--ink); box-shadow:5px 5px 0 var(--shade); font-size:14px; }
   .news b { font:italic 900 18px/1 var(--f); text-transform:uppercase; color:var(--accent); }
+  .news.update p { margin:6px 0 10px; }
   .news ul { margin:8px 0 0; padding-left:18px; display:grid; gap:4px; }
   .news .round { position:absolute; top:8px; right:8px; height:30px; padding:0 9px; }
   .tipp-stat { display:flex; gap:2px; flex-basis:100%; height:8px; margin-top:6px; border-radius:4px; overflow:hidden; background:var(--line); }
@@ -275,6 +293,16 @@
   .day-slider label b { color:var(--ink); font:italic 900 18px/1 var(--f); }
   .day-slider input { flex:1 1 160px; min-width:0; accent-color:var(--accent); height:28px; }
   .lg-short { display:none; }
+  @media print {
+    :root { --paper:#fff; --card:#fff; --soft:#f2f2f2; --ink:#000; --muted:#444; --line:#bbb; --shade:transparent; }
+    body { background:#fff; }
+    .top-tools, .season-pick, .live-band, .mine, .promos, .news-box, .panel-switch, .to-top, .news, .day-slider, .img-share, .mode-more, .panel-head .seg, .hint, .tipp-sum, .tipp, .day-acts, .days, #race, dialog, .offline, .wish-banner { display:none !important; }
+    .layout { display:block; }
+    body[data-panel] #tabelle, body[data-panel] #spiele { display:block !important; }
+    .panel { box-shadow:none; border:0; padding:0; margin-bottom:20px; }
+    #table { max-height:none !important; min-height:0 !important; overflow:visible; }
+    .game { break-inside:avoid; }
+  }
   .season-pick { display:inline-flex; align-items:center; gap:8px; margin-top:10px; font:800 12px/1 var(--f); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
   .season-pick[hidden], .seg.modes[hidden] { display:none; }
   .season-pick select { height:34px; padding:0 8px; border:2px solid var(--ink); border-radius:6px; background:var(--card); color:var(--ink); font:700 14px/1 var(--f); letter-spacing:0; text-transform:none; }
@@ -1289,7 +1317,7 @@
 </dialog>
 <dialog id="transfers" aria-labelledby="tr-title">
   <div class="nt-head"><h2 id="tr-title">Trans<span>fers</span></h2><button class="round" data-transfers-close aria-label="Schließen">×</button></div>
-  <div class="seg small tr-tabs" role="group" aria-label="Ansicht"><button data-tr-tab="rumors">Gerüchte & Berichte</button><button data-tr-tab="done">Wechsel</button></div>
+  <div class="seg small tr-tabs" role="group" aria-label="Ansicht"><button data-tr-tab="rumors">Gerüchte</button><button data-tr-tab="done">Bestätigt</button></div>
   <div id="tr-body"></div>
 </dialog>
 <dialog id="news-all" aria-labelledby="news-all-title">
@@ -2539,7 +2567,7 @@ function raceHtml() {
   const line = id => hist.map((h, i) => `${i ? 'L' : 'M'}${x(i + 1).toFixed(1)} ${y(h.get(id)).toFixed(1)}`).join(' ');
   const order = [...ids].sort((a, b) => (a === raceSel) - (b === raceSel));
   return `<h3 class="race-h">Verlauf aller Vereine</h3>
-    <svg class="race ${raceSel ? 'has-sel' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Platzierung aller Vereine nach jedem Spieltag">
+    <svg class="race ${raceSel ? 'has-sel' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Platzierung aller Vereine nach jedem Spieltag. ' + ids.map(id => { const p = hist.map(h => h.get(id)); return short(data.teams[id]) + ': jetzt Platz ' + p.at(-1) + ', bester ' + Math.min(...p) + ', schlechtester ' + Math.max(...p); }).join('; '))}">
       ${[1, Math.round(n / 2), n].map(p => `<text x="${L - 6}" y="${y(p) + 4}" text-anchor="end">${p}.</text>`).join('')}
       ${[1, ...Array.from({ length:last }, (_, i) => i + 1).filter(d => d % 5 === 0), last].filter((d, i, a) => a.indexOf(d) === i).map(d => `<text x="${x(d)}" y="${H - 6}" text-anchor="middle">${d}.</text>`).join('')}
       ${order.map(id => `<path class="race-line ${id === raceSel ? 'sel' : ''}" d="${line(id)}" style="--c:${clubColor(data.teams[id]).color}"/>`).join('')}
@@ -2559,6 +2587,49 @@ function newsClubs(a) {
   return [...new Set((a.cats ?? []).map(c => { const n = norm(c); return teams.find(t => norm(t.teamName) === n || (norm(t.shortName).length > 3 && n === norm(t.shortName))); }).filter(Boolean))];
 }
 const newsLink = a => a.link ?? '';
+
+/* ---------- Spielerfotos von Wikipedia (frei lizenziert), sonst Vereinswappen ---------- */
+const picCache = (() => { try { return JSON.parse(store.get('pics') ?? '{}') ?? {}; } catch { return {}; } })();
+let picQueue = Promise.resolve();
+const NOT_PERSON = /^(bundesliga|2\. bundesliga|3\. liga|fußball|champions league|europa league|conference league|dfb-pokal|transfers?|wintertransfers?|nationalmannschaft|dfb|uefa|fifa|wm|em|frauen|international|premier league|la liga|laliga|serie a|ligue 1|regionalliga|bundesliga-|wintertransfer)/i;
+// Personen unter den Stichwörtern eines kicker-Artikels (keine Vereine, keine Wettbewerbe).
+function personsOf(a) {
+  const clubs = new Set(newsClubs(a).flatMap(t => [norm(t.teamName), norm(t.shortName)]));
+  return (a.cats ?? []).filter(c => !NOT_PERSON.test(c) && !clubs.has(norm(c)) && !/\d/.test(c) && /^\p{Lu}/u.test(c) && c.length > 2 && !/(FC|SV|VfB|VfL|TSG|RB|SC|SpVgg|Borussia|Eintracht|Union|Werder|Fortuna|Hertha|Schalke|Bayern|Real|Atlético|Inter|AC |Juventus|Manchester|Liverpool|Arsenal|Chelsea|Tottenham|Paris|Olympique)/.test(c));
+}
+// Ein Abruf pro Name, nacheinander (Wikipedia bremst sonst); Ergebnis bleibt auf dem Gerät gemerkt.
+function personPic(name, hint = '') {
+  const key = norm(`${name}|${hint}`);
+  if (key in picCache) return Promise.resolve(picCache[key]);
+  picQueue = picQueue.then(async () => {
+    if (key in picCache) return picCache[key];
+    let pic = null;
+    try {
+      const p = new URLSearchParams({ action:'query', format:'json', origin:'*', generator:'search', gsrsearch:`${name} Fußball ${hint}`.trim(), gsrlimit:'3', prop:'pageimages|description', pithumbsize:'160', redirects:'1' });
+      const r = await fetch(`https://de.wikipedia.org/w/api.php?${p}`, { headers:{ 'Api-User-Agent':'fabim-fussball/1.0 (https://puderkanone.github.io/fabim/)' }, signal:AbortSignal.timeout(8000) });
+      if (!r.ok) return null;
+      const j = await r.json(), sur = norm(name.split(' ').at(-1));
+      const hit = Object.values(j.query?.pages ?? {}).sort((x, y) => x.index - y.index)
+        .find(pg => norm(pg.title).includes(sur) && /fußball(spieler|trainer|funktionär)/i.test(pg.description ?? '') && pg.thumbnail?.source);
+      pic = hit ? { src:hit.thumbnail.source, title:hit.title } : null;
+    } catch { return null; }
+    picCache[key] = pic;
+    const keys = Object.keys(picCache); if (keys.length > 400) keys.slice(0, 100).forEach(k => delete picCache[k]);
+    store.set('pics', JSON.stringify(picCache));
+    await new Promise(res => setTimeout(res, 250));
+    return pic;
+  });
+  return picQueue;
+}
+// Platzhalter: Wappen oder Initialen; das Foto wird nachgeladen.
+const picSlot = (name, hint, club) => `<span class="pic" ${name ? `data-pic="${esc(name)}" data-pic-hint="${esc(hint ?? '')}"` : ''}>${club ? crest(club) : `<i>${esc((name ?? '?').split(' ').map(w => w[0]).join('').slice(0, 2))}</i>`}</span>`;
+async function fillPics(root, limit = 24) {
+  for (const el of [...(root?.querySelectorAll('[data-pic]') ?? [])].slice(0, limit)) {
+    const pic = await personPic(el.dataset.pic, el.dataset.picHint);
+    if (pic && el.isConnected) { el.innerHTML = `<img src="${esc(pic.src)}" alt="${esc(pic.title)}" loading="lazy" decoding="async">`; el.title = `${pic.title} (Foto: Wikipedia)`; el.classList.add('photo'); }
+    el.removeAttribute('data-pic');
+  }
+}
 function kicker(feed, maxAge = 600e3) {
   const hit = kickerCache.get(feed);
   if (hit && Date.now() - hit.time < maxAge) return hit.promise;
@@ -2593,25 +2664,29 @@ async function renderNews(force = false) {
   if (!newsList.length) { box.hidden = true; return; }
   const card = a => {
     const clubs = newsClubs(a);
-    return `<a class="nw-card nw-text" href="${esc(a.link)}" target="_blank" rel="noopener"><span class="nw-meta">${ago(a.published)}${clubs[0] ? ` · ${esc(short(clubs[0]))}` : ''}</span><b>${esc(a.headline)}</b>${a.description ? `<span class="nw-teaser">${esc(a.description)}</span>` : ''}</a>`;
+    const person = personsOf(a)[0];
+    return `<a class="nw-card nw-text" href="${esc(a.link)}" target="_blank" rel="noopener"><span class="nw-pics">${person || clubs[0] ? picSlot(person, clubs[0]?.teamName, clubs[0]) : ''}${clubs.slice(person ? 0 : 1, 3).map(c => `<span class="pic club">${crest(c)}</span>`).join('')}</span><span class="nw-meta">${ago(a.published)}${clubs[0] ? ` · ${esc(short(clubs[0]))}` : ''}</span><b>${esc(a.headline)}</b>${a.description ? `<span class="nw-teaser">${esc(a.description)}</span>` : ''}</a>`;
   };
   box.innerHTML = `<div class="news-head"><h2 id="news-title">Top-Nachrichten</h2><span class="nw-src">${LEAGUE_NAME[league]} · von kicker</span><button class="tipp-act" data-news-all>Alle ${newsList.length} ›</button></div>
     <div class="nw-strip">${newsList.slice(0, 8).map(card).join('')}</div>`;
   box.hidden = false;
+  fillPics(box);
 }
 function openNewsAll() {
   if (!newsList.length) return;
   const fav = favId(), list = newsMine && fav ? newsList.filter(a => newsClubs(a).some(t => t.teamId === fav)) : newsList;
-  const item = a => `<li><a href="${esc(a.link)}" target="_blank" rel="noopener"><span><small>${ago(a.published)}${newsClubs(a).length ? ` · ${newsClubs(a).map(t => esc(short(t))).join(', ')}` : ''}</small><b>${esc(a.headline)}</b>${a.description ? `<span>${esc(a.description)}</span>` : ''}</span></a></li>`;
+  const item = a => `<li><a class="with-pic" href="${esc(a.link)}" target="_blank" rel="noopener">${picSlot(personsOf(a)[0], newsClubs(a)[0]?.teamName, newsClubs(a)[0])}<span><small>${ago(a.published)}${newsClubs(a).length ? ` · ${newsClubs(a).map(t => esc(short(t))).join(', ')}` : ''}</small><b>${esc(a.headline)}</b>${a.description ? `<span>${esc(a.description)}</span>` : ''}</span></a></li>`;
   $('news-all-body').innerHTML = `<p class="search-hint">${LEAGUE_NAME[newsLeague]}: Überschrift und Anreißer von kicker. Ein Tipp öffnet den ganzen Artikel bei kicker.</p>
     ${fav && data.teams[fav] ? `<button class="tipp-act ${newsMine ? 'strong' : ''}" data-news-mine aria-pressed="${newsMine}">Nur ${esc(short(data.teams[fav]))}</button>` : ''}
     <ul class="nw-list">${list.length ? list.map(item).join('') : '<li class="sr-wait">Gerade keine Nachrichten zu deinem Verein.</li>'}</ul>`;
   if (!$('news-all').open) $('news-all').showModal();
+  fillPics($('news-all-body'));
 }
 
 /* ---------- Transfers: Berichte aus den ESPN-Nachrichten, Wechsel aus ESPN-Transaktionen ---------- */
 let trTab = 'rumors', trMine = false;
 const TR_WORDS = /(wechsel|transfer|leihe|leihweise|verpflicht|vertrag|zugang|abgang|ablöse|interesse|gerücht|kandidat|umworben|unterschreib|kaufoption|verlässt|abschied|neuzugang|wintertransfer)/i;
+const TR_DONE = /(wechselt (zu|nach|in|an)|verpflichtet|unterschreibt|unterschrieben|unterschrieb|leiht .{1,40} aus|ausgeliehen|offiziell|ist perfekt|perfekt:|neuzugang|holt |kehrt zurück|transfer fix|verkauft)/i;
 const TR_RUMOR = /(gerücht|interesse|kandidat|umworben|offenbar|angeblich|im gespräch|liebäugel|\bsoll\b|\bsollen\b|könnte)/i;
 const TR_TYPE = { Loan:'Leihe', Free:'ablösefrei', Fee:'Kauf', Transfer:'Kauf', 'Loan Return':'Leihende', Released:'Vertrag aufgelöst', Retired:'Karriereende', Undisclosed:'Ablöse geheim' };
 function openTransfers() { if (!data) return; if (!$('transfers').open) $('transfers').showModal(); renderTransfers(); }
@@ -2622,29 +2697,38 @@ async function renderTransfers(force = false) {
   const mine = clubs => !trMine || !fav || clubs.some(t => t?.teamId === fav);
   body.innerHTML = '<p class="wait">Wird geladen …</p>';
   try {
+    // Alle Wechsel-Meldungen von kicker, getrennt in bestätigt und Gerücht/Bericht.
+    const feeds = [...new Set([KICKER[league], 'fussball', 'aktuell'])];
+    const all = (await Promise.all(feeds.map(f => kicker(f, force ? 0 : 600e3).catch(() => [])))).flat();
+    const known = new Set();
+    const list = all.filter(x => { if (known.has(x.link)) return false; known.add(x.link); return TR_WORDS.test(`${x.headline} ${x.description}`); })
+      .map(x => ({ x, clubs:newsClubs(x), done:TR_DONE.test(`${x.headline} ${x.description}`) && !TR_RUMOR.test(x.headline) }))
+      .filter(({ clubs }) => mine(clubs)).sort((p, q) => new Date(q.x.published) - new Date(p.x.published));
+    const tag = e => e.done ? '<span class="tr-tag done">Bestätigt</span>' : TR_RUMOR.test(`${e.x.headline} ${e.x.description}`) ? '<span class="tr-tag rumor">Gerücht</span>' : '<span class="tr-tag">Bericht</span>';
+    const item = e => `<li><a class="with-pic" href="${esc(e.x.link)}" target="_blank" rel="noopener">${picSlot(personsOf(e.x)[0], e.clubs[0]?.teamName, e.clubs[0])}<span><small>${tag(e)} ${ago(e.x.published)}${e.clubs.length ? ` · ${e.clubs.map(t => esc(short(t))).join(', ')}` : ''}</small><b>${esc(e.x.headline)}</b>${e.x.description ? `<span>${esc(e.x.description)}</span>` : ''}</span></a></li>`;
     if (trTab === 'rumors') {
-      const feeds = [...new Set([KICKER[league], 'fussball', 'aktuell'])];
-      const all = (await Promise.all(feeds.map(f => kicker(f, force ? 0 : 600e3).catch(() => [])))).flat();
-      const known = new Set();
-      const list = all.filter(x => { if (known.has(x.link)) return false; known.add(x.link); return TR_WORDS.test(`${x.headline} ${x.description}`); })
-        .map(x => ({ x, clubs:newsClubs(x) })).filter(({ clubs }) => mine(clubs))
-        .sort((p, q) => new Date(q.x.published) - new Date(p.x.published)).slice(0, 30);
-      const rumor = x => TR_RUMOR.test(`${x.headline} ${x.description}`);
-      const item = ({ x, clubs }) => `<li><a href="${esc(x.link)}" target="_blank" rel="noopener"><span><small><span class="tr-tag ${rumor(x) ? 'rumor' : ''}">${rumor(x) ? 'Gerücht' : 'Bericht'}</span> ${ago(x.published)}${clubs.length ? ` · ${clubs.map(t => esc(short(t))).join(', ')}` : ''}</small><b>${esc(x.headline)}</b>${x.description ? `<span>${esc(x.description)}</span>` : ''}</span></a></li>`;
-      body.innerHTML = `<p class="search-hint">Berichte und Gerüchte zu Wechseln, aus den Meldungen von kicker. Gerüchte sind keine fertigen Wechsel. Ein Tipp öffnet den Artikel.</p>${mineBtn}
-        <ul class="nw-list">${list.length ? list.map(item).join('') : `<li class="sr-wait">${trMine ? 'Gerade nichts zu deinem Verein.' : 'Gerade keine Transfer-Meldungen.'}</li>`}</ul>`;
+      const rest = list.filter(e => !e.done).slice(0, 30);
+      body.innerHTML = `<p class="search-hint">Gerüchte und Berichte zu Wechseln aus den Meldungen von kicker. Gerüchte sind keine fertigen Wechsel. Ein Tipp öffnet den Artikel.</p>${mineBtn}
+        <ul class="nw-list">${rest.length ? rest.map(item).join('') : `<li class="sr-wait">${trMine ? 'Gerade nichts zu deinem Verein.' : 'Gerade keine Gerüchte.'}</li>`}</ul><p class="pic-note">Spielerfotos: Wikipedia / Wikimedia Commons</p>`;
     } else {
-      if (league === 'cl' || league === 'dfb') { body.innerHTML = '<p class="search-hint">Wechsel gibt es für die 1. und 2. Bundesliga. Wähle oben eine der beiden Ligen.</p>'; return; }
-      const year = new Date().getFullYear();
-      let rows = [], from = year;
-      for (const y of [year, year - 1, year - 2]) { const j = await espn(`${slug}/transactions?season=${y}&limit=300`, force ? 0 : 3600e3); if (j.transactions?.length) { rows = j.transactions; from = y; break; } }
-      const items = rows.map(t => ({ t, a:teamFromEspn(t.from), b:teamFromEspn(t.to) })).filter(({ a, b }) => mine([a, b])).sort((p, q) => new Date(q.t.date) - new Date(p.t.date));
-      const club = (team, raw) => team ? `<button class="st-club" data-club="${team.teamId}">${crest(team)}<span>${esc(short(team))}</span></button>` : `<span class="tr-other">${esc(({ Unattached:'vereinslos', Retired:'Karriereende' })[raw?.displayName] ?? raw?.displayName ?? '–')}</span>`;
-      body.innerHTML = `<p class="search-hint">Die zuletzt bei ESPN eingetragenen Wechsel (${from}${from < year ? `, neuere hat ESPN noch nicht` : ''}). Vereine antippen für das Vereinsfenster.</p>${mineBtn}
-        <ul class="tr-list">${items.length ? items.map(({ t, a, b }) => `<li><span class="tr-date">${new Date(t.date).toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit', year:'2-digit' })}</span>
-          <span class="tr-main"><b>${esc(t.athlete?.displayName ?? '?')}</b><span class="tr-way">${club(a, t.from)}<svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg>${club(b, t.to)}</span></span>
-          <span class="tr-kind">${esc(TR_TYPE[t.type] ?? t.type ?? '')}${t.amount ? `<small>${esc(t.displayAmount ?? '')}</small>` : ''}</span></li>`).join('') : '<li class="sr-wait">Keine Wechsel gefunden.</li>'}</ul>`;
+      const done = list.filter(e => e.done).slice(0, 30);
+      // Ältere, bei ESPN eingetragene Wechsel nur als Zusatz (ESPN ist dort oft ein Jahr hinterher).
+      let older = '';
+      if (league === 'bl1' || league === 'bl2') {
+        const year = new Date().getFullYear();
+        let rows = [], from = year;
+        for (const y of [year, year - 1]) { const j = await espn(`${slug}/transactions?season=${y}&limit=300`, force ? 0 : 3600e3).catch(() => null); if (j?.transactions?.length) { rows = j.transactions; from = y; break; } }
+        const items = rows.map(t => ({ t, a:teamFromEspn(t.from), b:teamFromEspn(t.to) })).filter(({ a, b }) => mine([a, b])).sort((p, q) => new Date(q.t.date) - new Date(p.t.date));
+        const club = (team, raw) => team ? `<button class="st-club" data-club="${team.teamId}">${crest(team)}<span>${esc(short(team))}</span></button>` : `<span class="tr-other">${esc(({ Unattached:'vereinslos', Retired:'Karriereende' })[raw?.displayName] ?? raw?.displayName ?? '–')}</span>`;
+        if (items.length) older = `<details class="cup-early" ${done.length ? '' : 'open'}><summary>Ältere Wechsel <small>bei ESPN eingetragen, Stand ${from}</small></summary>
+          <ul class="tr-list">${items.map(({ t, a, b }) => `<li>${picSlot(t.athlete?.displayName, (b ?? a)?.teamName ?? '', b ?? a)}<span class="tr-date">${new Date(t.date).toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit', year:'2-digit' })}</span>
+            <span class="tr-main"><b>${esc(t.athlete?.displayName ?? '?')}</b><span class="tr-way">${club(a, t.from)}<svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg>${club(b, t.to)}</span></span>
+            <span class="tr-kind">${esc(TR_TYPE[t.type] ?? t.type ?? '')}${t.amount ? `<small>${esc(t.displayAmount ?? '')}</small>` : ''}</span></li>`).join('')}</ul></details>`;
+      }
+      body.innerHTML = `<p class="search-hint">Fertige Wechsel aus den Meldungen von kicker (wechselt, verpflichtet, unterschreibt, ausgeliehen). Ein Tipp öffnet den Artikel.</p>${mineBtn}
+        <ul class="nw-list">${done.length ? done.map(item).join('') : `<li class="sr-wait">${trMine ? 'Gerade kein bestätigter Wechsel deines Vereins.' : 'Gerade keine bestätigten Wechsel in den Meldungen.'}</li>`}</ul>${older}<p class="pic-note">Spielerfotos: Wikipedia / Wikimedia Commons</p>`;
     }
+    fillPics(body, 30);
   } catch (e) { body.innerHTML = failBox('Die Transferdaten von ESPN kommen gerade nicht an.', e.message, 'data-tr-retry'); }
 }
 
@@ -2744,8 +2828,8 @@ const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => b
   <ul class="badges">${BADGES.map(([id, icon, name, how]) => `<li class="${badges[id] ? 'got' : ''}" title="${esc(how)}${badges[id] ? ` · seit ${new Date(badges[id]).toLocaleDateString('de-DE')}` : ''}"><span aria-hidden="true">${icon}</span><b>${esc(name)}</b><small>${esc(how)}</small></li>`).join('')}</ul>`;
 
 /* ---------- Was ist neu: einmal pro Version ---------- */
-const VERSION = '2026-12-15b';
-const NEWS = ['Erfolge sammeln: in „Deine Woche“', 'Tabelle für Hinrunde, Rückrunde und Form (unter „Mehr …“)', 'Tore nach Spielminuten und Verlauf aller Vereine'];
+const VERSION = '2026-12-16a';
+const NEWS = ['Nachrichten und Transfer-Gerüchte jetzt auf Deutsch (kicker)', 'Transfers: bestätigte Wechsel und Gerüchte getrennt, mit Spielerfotos', 'Tabelle auf großen Bildschirmen wieder vollständig, Knopf „Aktuell“'];
 function showNews() {
   const seen = store.get('seenVersion');
   store.set('seenVersion', VERSION);
@@ -4316,6 +4400,7 @@ document.addEventListener('click', e => {
   else if ('dsNow' in d) { tableDay = null; renderTable(); }
   else if ('shareText' in d) shareDayText();
   else if ('newsClose' in d) document.querySelector('.news')?.remove();
+  else if ('reloadPage' in d) location.reload();
   else if ('newsRetry' in d) renderNews(true);
   else if ('transfersOpen' in d) openTransfers();
   else if ('transfersClose' in d) $('transfers').close();
@@ -4443,6 +4528,24 @@ $('sim').addEventListener('close', () => { pkStop(); pk.game = null; });
 $('toast').addEventListener('click', e => { e.currentTarget.hidden = true; });
 setInterval(() => { if (!data?.archive) load(); }, 60000);
 addEventListener('load', () => setTimeout(showNews, 1500));
+// Gibt es eine neuere Fassung der Seite? Dann Hinweis zum Neuladen statt tagelang die alte zu zeigen.
+let versionShown = false;
+async function checkVersion() {
+  if (versionShown || location.protocol !== 'https:') return;
+  try {
+    const html = await (await fetch(location.pathname + '?v=' + Date.now(), { cache:'no-store' })).text();
+    const live = /const VERSION = '([^']+)'/.exec(html)?.[1];
+    if (!live || live === VERSION) return;
+    versionShown = true;
+    const box = document.createElement('aside');
+    box.className = 'news update'; box.setAttribute('role', 'status');
+    box.innerHTML = '<b>Neue Version da</b><p>Die Seite wurde verbessert. Einmal neu laden, dann siehst du alles Neue.</p><button class="tipp-act strong" data-reload-page>Jetzt neu laden</button><button class="round" data-news-close aria-label="Hinweis schließen">×</button>';
+    document.querySelector('.news')?.remove();
+    document.body.append(box);
+  } catch {}
+}
+setInterval(checkVersion, 600000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 $('season-pick').addEventListener('change', e => { viewSeason = Number(e.target.value); day = null; if ($('sheet').open) $('sheet').close(); setStatus('Lädt …'); load(); });
 setInterval(() => { if (!document.hidden && needsLive()) liveSync(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && data) liveSync(); });

@@ -13,8 +13,9 @@ self.addEventListener('activate', e => {
 });
 
 const DATA_HOSTS = /(^|\.)(openligadb\.de|espn\.com|espncdn\.com|wikimedia\.org|googleapis\.com|gstatic\.com)$/;
-function fresh(request, cacheName) {
-  return fetch(request).then(res => {
+function fresh(request, cacheName, revalidate = false) {
+  // Eigene Seite: beim Server nachfragen, ob es Neues gibt (kein Warten auf den 10-Minuten-Zwischenspeicher).
+  return fetch(revalidate ? new Request(request, { cache:'no-cache' }) : request).then(res => {
     if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(cacheName).then(c => c.put(request, copy)); }
     return res;
   }).catch(() => caches.match(request).then(hit => hit || (request.mode === 'navigate' ? caches.match('./') : Response.error())));
@@ -23,6 +24,6 @@ self.addEventListener('fetch', e => {
   const { request } = e;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin === location.origin) e.respondWith(fresh(request, PAGE));
+  if (url.origin === location.origin) e.respondWith(fresh(request, PAGE, request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html')));
   else if (DATA_HOSTS.test(url.hostname)) e.respondWith(fresh(request, DATA));
 });
