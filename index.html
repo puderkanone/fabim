@@ -214,6 +214,34 @@
   .cmp-table td { text-align:center !important; font-weight:600; }
   .cmp-table th { text-align:center !important; }
   .cmp-table td.better { font-weight:900; color:var(--accent); }
+  dialog#map, dialog#torwand { width:min(640px, 96vw); max-height:92dvh; padding:20px 22px 22px; border:2px solid var(--ink); border-radius:8px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
+  dialog#map::backdrop, dialog#torwand::backdrop { background:oklch(0.1 0.01 260 / .55); }
+  #map-title span, #tw-title span { color:var(--accent); }
+  .map-wrap { position:relative; margin-top:12px; border:2px solid var(--ink); border-radius:8px; overflow:hidden; }
+  .map-tiles { position:relative; aspect-ratio:1; }
+  .map-tiles img { position:absolute; width:33.334%; height:33.334%; }
+  .map-pin { position:absolute; transform:translate(-50%, -50%); display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:#fff; border:2px solid #1b1f2e; box-shadow:0 1px 4px oklch(0 0 0 / .4); z-index:1; }
+  .map-pin:hover, .map-pin:focus-visible { z-index:3; transform:translate(-50%, -50%) scale(1.25); }
+  .map-pin .crest { width:20px; height:20px; }
+  .map-me { position:absolute; transform:translate(-50%, -50%); width:16px; height:16px; border-radius:50%; background:var(--accent); border:3px solid #fff; box-shadow:0 0 0 2px var(--accent); z-index:2; }
+  .map-osm { position:absolute; right:0; bottom:0; padding:2px 6px; background:oklch(1 0 0 / .85); color:#333; font-size:11px; }
+  .map-osm a { color:inherit; }
+  .map-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0 4px; }
+  .map-list { margin:0; padding:0; list-style:none; }
+  .pk-more { margin:-4px 0 10px; }
+  .tw-top { display:flex; justify-content:space-between; font-size:14px; color:var(--muted); margin-bottom:8px; }
+  .tw-top b { color:var(--ink); }
+  .tw-wall { display:block; width:100%; padding:0; position:relative; aspect-ratio:3 / 2; border-radius:6px; background:linear-gradient(#2d7a3e, #23602f); border:6px solid #f2f2f2; box-shadow:inset 0 0 0 2px oklch(0 0 0 / .2); cursor:crosshair; touch-action:manipulation; overflow:hidden; }
+  .tw-hole { position:absolute; width:18%; aspect-ratio:1; transform:translate(-50%, -50%); border-radius:50%; background:#0c1410; box-shadow:inset 0 4px 10px #000, 0 0 0 4px #f2f2f2; }
+  .tw-hole.target { box-shadow:inset 0 4px 10px #000, 0 0 0 4px var(--accent); }
+  .tw-aim { position:absolute; width:26px; height:26px; transform:translate(-50%, -50%); border:3px solid #fff; border-radius:50%; box-shadow:0 0 0 2px #000; pointer-events:none; }
+  .tw-ball { position:absolute; left:50%; top:112%; width:22px; height:22px; transform:translate(-50%, -50%); border-radius:50%; background:#fff; box-shadow:0 2px 4px #000; transition:left .5s cubic-bezier(.2, .8, .2, 1), top .5s cubic-bezier(.2, .8, .2, 1), opacity .3s .5s; }
+  .tw-ball.in { opacity:0; }
+  .tw-hint { min-height:1.5em; margin:10px 0 6px; font-weight:800; text-align:center; }
+  .tw-log { display:flex; justify-content:center; gap:6px; }
+  .tw-log i { width:14px; height:14px; border-radius:50%; border:2px solid var(--line); }
+  .tw-log i.hit { background:var(--win); border-color:var(--win); }
+  .tw-log i.miss { background:var(--loss); border-color:var(--loss); }
   .kf-open { margin-left:auto; padding:6px 12px; border:1.5px solid oklch(1 0 0 / .4); border-radius:4px; color:var(--paper); font-weight:800; font-size:13px; }
   :root[data-theme="dark"] .kf-open { color:var(--ink); }
   .kf-open:hover { background:oklch(1 0 0 / .12); }
@@ -1310,6 +1338,8 @@
       <li><b>Transfers</b>: Gerüchte und Berichte (kicker), dazu die bei ESPN eingetragenen Wechsel</li>
       <li><b>Schlag die Prognose</b>: deine Tipp-Punkte gegen die Rechnung der Seite</li>
       <li><b>Ewige Duelle</b> (Vereinsfenster → Vergleich) und <b>Spieler-Vergleich</b> (Spielerfenster)</li>
+      <li><b>Stadion-Karte</b>: alle Stadien der Liga mit Plätzen und Entfernung von dir (Funktionsliste → Extras)</li>
+      <li><b>Torwand</b>: sechs Schüsse auf die zwei Löcher, mit Bestwert (im Elfmeter-Fenster)</li>
       <li><b>Konferenz</b>: alle Spiele des Tages groß auf einem Bildschirm, mit Ton bei Toren und Vollbild (Knopf in der Heute-Leiste)</li>
       <li><b>Saison-Story</b>: die Saison deines Vereins als Story zum Durchwischen und Teilen</li>
       <li><b>Top-Nachrichten</b> zum gewählten Wettbewerb auf Deutsch (kicker), mit Link zum Artikel; Filter „Mein Verein“</li></ul>
@@ -1361,7 +1391,7 @@
       <li><b>Als Bild teilen</b>: Tabelle, Spieltag oder Quiz-Ergebnis als Bild fürs Handy</li>
       <li><b>Kalender</b>: ein Spiel oder alle Spiele deines Vereins in den Handy-Kalender</li>
       <li>Helles und dunkles Design</li></ul>
-      <button data-feat-go="backup">Daten sichern ›</button> <button data-feat-go="week">Deine Woche ›</button> <button data-feat-go="search">Suchen ›</button> <button data-feat-go="install">Als App installieren ›</button> <button data-feat-go="theme">Design wechseln ›</button></section>
+      <button data-map-open>Stadion-Karte ›</button> <button data-torwand-open>Torwand ›</button> <button data-feat-go="backup">Daten sichern ›</button> <button data-feat-go="week">Deine Woche ›</button> <button data-feat-go="search">Suchen ›</button> <button data-feat-go="install">Als App installieren ›</button> <button data-feat-go="theme">Design wechseln ›</button></section>
   </div>
   <details class="credits" id="credits"><summary>Bildnachweise</summary><div id="credits-list"></div></details>
 </dialog>
@@ -1386,6 +1416,8 @@
   <input type="file" id="backup-file" accept="application/json,.json" hidden>
   <div id="backup-msg" role="status"></div>
 </dialog>
+<dialog id="map" aria-labelledby="map-title"><div class="nt-head"><h2 id="map-title">Stadion-<span>Karte</span></h2><button class="round" data-map-close aria-label="Schließen">×</button></div><div id="map-body"></div></dialog>
+<dialog id="torwand" aria-labelledby="tw-title"><div class="nt-head"><h2 id="tw-title">Tor<span>wand</span></h2><button class="round" data-tw-close aria-label="Schließen">×</button></div><p class="qz-lead">Sechs Schüsse: drei aufs Loch unten links, drei aufs Loch oben rechts. Erst die Richtung stoppen, dann die Höhe.</p><div id="torwand-body"></div></dialog>
 <dialog id="wrapped" aria-label="Saison-Story"><div id="wrapped-body" class="st"></div><button class="round icon st-close" data-wrapped-close aria-label="Schließen"><svg><use href="#cross"/></svg></button></dialog>
 <dialog id="konf" aria-labelledby="konf-title"><div id="konf-body"></div></dialog>
 <dialog id="transfers" aria-labelledby="tr-title">
@@ -2991,6 +3023,111 @@ async function playerCompare(otherId) {
   } catch (e) { $('pl-cmp-res').innerHTML = failBox('Der Vergleich ließ sich gerade nicht laden.', e.message, 'data-retry'); }
 }
 
+/* ---------- Stadion-Karte: Kartenbilder von OpenStreetMap, Stadien aus Wikidata ---------- */
+const stadiumCache = {};
+let mapSort = 'cap', myPos = null;
+async function stadiumsOf(league, yr) {
+  const key = `${league}:${yr}`;
+  if (stadiumCache[key]) return stadiumCache[key];
+  return stadiumCache[key] = (async () => {
+    const teams = await get(`/getavailableteams/${league}/${yr}`);
+    const pick = l => (l ?? []).find(x => x.rank === 'preferred') ?? (l ?? []).find(x => x.rank !== 'deprecated');
+    const wdGet = ids => ids.length ? fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=claims|labels&languages=de&format=json&origin=*`).then(r => r.json()) : { entities:{} };
+    // Vereine ohne Wikidata-Nummer über den Namen suchen
+    for (const t of teams.filter(t => !t.wikidataId)) {
+      try {
+        const s = await fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(t.teamName)}&language=de&type=item&limit=3&format=json&origin=*`).then(r => r.json());
+        t.wikidataId = (s.search ?? []).find(x => /fußball|football|sport/i.test(x.description ?? ''))?.id ?? null;
+      } catch {}
+    }
+    const ids = teams.map(t => t.wikidataId).filter(id => /^Q\d+$/.test(id ?? ''));
+    const clubs = await wdGet(ids);
+    const venueOf = Object.fromEntries(ids.map(q => [q, pick(clubs.entities?.[q]?.claims?.P115)?.mainsnak.datavalue?.value.id]));
+    const venues = await wdGet([...new Set(Object.values(venueOf).filter(Boolean))]);
+    return teams.map(t => {
+      const v = venues.entities?.[venueOf[t.wikidataId]], co = pick(v?.claims?.P625)?.mainsnak.datavalue?.value;
+      return co ? { id:t.teamId, name:v.labels?.de?.value ?? '', lat:co.latitude, lon:co.longitude, cap:Number(pick(v.claims?.P1083)?.mainsnak.datavalue?.value.amount) || null } : null;
+    }).filter(Boolean);
+  })().catch(e => { delete stadiumCache[key]; throw e; });
+}
+const km = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dl = r(b.lat - a.lat), dn = r(b.lon - a.lon); return 2 * R * Math.asin(Math.sqrt(Math.sin(dl / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dn / 2) ** 2)); };
+// Web-Mercator auf Zoom 6: Deutschland passt in 3 × 3 Kacheln (x 32–34, y 20–22).
+const Z = 6, TX = 32, TY = 20, N = 3;
+const tileXY = (lat, lon) => { const n = 2 ** Z, x = (lon + 180) / 360 * n, s = Math.sin(lat * Math.PI / 180), y = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n; return [(x - TX) / N * 100, (y - TY) / N * 100]; };
+async function openMap() {
+  if (!data) return;
+  $('map').showModal();
+  const body = $('map-body');
+  if (!['bl1', 'bl2'].includes(data.league)) { body.innerHTML = '<p class="search-hint">Die Stadion-Karte gibt es für die 1. und 2. Bundesliga.</p>'; return; }
+  body.innerHTML = '<p class="wait">Stadien werden gesucht …</p>';
+  try { renderMap(await stadiumsOf(data.league, data.season)); }
+  catch (e) { body.innerHTML = failBox('Die Stadiondaten kommen gerade nicht an.', e.message, 'data-map-retry'); }
+}
+function renderMap(list) {
+  const rows = list.map(s => ({ ...s, team:data.teams[s.id], dist:myPos ? km(myPos, s) : null })).filter(s => s.team);
+  rows.sort((a, b) => mapSort === 'dist' && myPos ? a.dist - b.dist : (b.cap ?? 0) - (a.cap ?? 0));
+  const tiles = [];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) tiles.push(`<img src="https://tile.openstreetmap.org/${Z}/${TX + x}/${TY + y}.png" alt="" style="left:${x / N * 100}%;top:${y / N * 100}%" loading="lazy">`);
+  const pins = rows.map(s => { const [x, y] = tileXY(s.lat, s.lon); return `<button class="map-pin" data-club="${s.id}" style="left:${x}%;top:${y}%" title="${esc(s.team.teamName)}: ${esc(s.name)}">${crest(s.team)}</button>`; }).join('');
+  const me = myPos ? (() => { const [x, y] = tileXY(myPos.lat, myPos.lon); return `<span class="map-me" style="left:${x}%;top:${y}%" title="Du"></span>`; })() : '';
+  $('map-body').innerHTML = `<div class="map-wrap"><div class="map-tiles">${tiles.join('')}${pins}${me}</div><span class="map-osm">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a></span></div>
+    <div class="map-tools"><span class="seg small"><button data-map-sort="cap" aria-pressed="${mapSort === 'cap'}">Nach Plätzen</button><button data-map-sort="dist" aria-pressed="${mapSort === 'dist'}">Nach Entfernung</button></span>${myPos ? '' : '<button class="tipp-act" data-map-locate>Mein Standort</button>'}</div>
+    <ol class="map-list">${rows.map(s => `<li><button class="sr-item" data-club="${s.id}">${crest(s.team)}<span><b>${esc(s.name)}</b><small>${esc(s.team.teamName)}${s.cap ? ` · ${s.cap.toLocaleString('de-DE')} Plätze` : ''}${s.dist != null ? ` · ${Math.round(s.dist)} km von dir` : ''}</small></span></button></li>`).join('')}</ol>
+    <p class="note">Stadien, Plätze und Lage: Wikidata. Dein Standort wird nur in deinem Browser verwendet.</p>`;
+}
+
+/* ---------- Torwand: zwei Löcher, sechs Schüsse ---------- */
+const tw = { shot:0, score:0, phase:'x', x:0, y:0, raf:0, t0:0, log:[] };
+const TW_HOLES = [{ x:28, y:68 }, { x:72, y:32 }], TW_R = 9;   // in Prozent der Wand, unten links und oben rechts
+function openTorwand() { Object.assign(tw, { shot:0, score:0, log:[] }); $('torwand').showModal(); twNext(); }
+function twNext() {
+  cancelAnimationFrame(tw.raf);
+  if (tw.shot >= 6) return twEnd();
+  tw.phase = 'x'; tw.t0 = performance.now();
+  twRender();
+  const loop = now => {
+    const t = (now - tw.t0) / 1000, k = (Math.sin(t * 2.3) + 1) / 2;
+    if (tw.phase === 'x') tw.x = 6 + k * 88; else if (tw.phase === 'y') tw.y = 8 + k * 84;
+    const c = $('tw-aim'); if (c) { c.style.left = `${tw.x}%`; c.style.top = `${tw.phase === 'x' ? 50 : tw.y}%`; }
+    if (tw.phase !== 'fly') tw.raf = requestAnimationFrame(loop);
+  };
+  tw.raf = requestAnimationFrame(loop);
+}
+function twTap() {
+  if (tw.phase === 'x') { tw.phase = 'y'; tw.t0 = performance.now(); $('tw-hint').textContent = 'Jetzt die Höhe stoppen!'; return; }
+  if (tw.phase !== 'y') return;
+  tw.phase = 'fly'; cancelAnimationFrame(tw.raf);
+  const hole = TW_HOLES[tw.shot < 3 ? 0 : 1], g = () => (Math.random() - .5) * 5;
+  const bx = tw.x + g(), by = tw.y + g(), hit = Math.hypot(bx - hole.x, (by - hole.y) * 0.66) <= TW_R;
+  tw.shot++; if (hit) tw.score++; tw.log.push(hit);
+  try { wakeAudio(); hit ? cheer(false) : kickSound(); } catch {}
+  const ball = $('tw-ball');
+  if (ball) { ball.style.left = `${bx}%`; ball.style.top = `${by}%`; ball.classList.add(hit ? 'in' : 'out'); }
+  $('tw-hint').textContent = hit ? 'Drin!' : 'Daneben.';
+  setTimeout(() => { if ($('torwand').open) twNext(); }, 1200);
+}
+function twRender() {
+  const hole = tw.shot < 3 ? 'unten links' : 'oben rechts';
+  $('torwand-body').innerHTML = `<div class="tw-top"><span>Schuss <b>${tw.shot + 1}</b> von 6 · Ziel: Loch ${hole}</span><span><b>${tw.score}</b> Treffer</span></div>
+    <button class="tw-wall" data-tw-tap aria-label="Tippen zum Stoppen">
+      ${TW_HOLES.map((h, i) => `<span class="tw-hole ${i === (tw.shot < 3 ? 0 : 1) ? 'target' : ''}" style="left:${h.x}%;top:${h.y}%"></span>`).join('')}
+      <span class="tw-aim" id="tw-aim"></span><span class="tw-ball" id="tw-ball"></span></button>
+    <p class="tw-hint" id="tw-hint" role="status">Tippe, um die Richtung zu stoppen.</p>
+    <div class="tw-log">${Array.from({ length:6 }, (_, i) => `<i class="${tw.log[i] === true ? 'hit' : tw.log[i] === false ? 'miss' : ''}"></i>`).join('')}</div>`;
+}
+function twEnd() {
+  const best = Math.max(tw.score, Number(store.get('torwand') ?? 0));
+  const newBest = tw.score > Number(store.get('torwand') ?? 0) && tw.score > 0;
+  store.set('torwand', String(best));
+  $('torwand-body').innerHTML = `<div class="qz-end ${tw.score >= 4 ? 'top' : ''}"><b>${tw.score} von 6</b><span>${tw.score === 6 ? 'Perfekt! Alle sechs drin.' : tw.score >= 4 ? 'Stark geschossen!' : tw.score >= 2 ? 'Ordentlich.' : 'Die Torwand ist gemein.'}${newBest ? ' Neuer Bestwert!' : ''}</span></div>
+    <p class="qz-best">Dein Bestwert: <b>${best} von 6</b></p><div class="pk-again"><button class="pk-go" data-tw-again>Nochmal ›</button></div>`;
+}
+
+function locateMe() {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(p => { myPos = { lat:p.coords.latitude, lon:p.coords.longitude }; mapSort = 'dist'; stadiumsOf(data.league, data.season).then(renderMap); },
+    () => showNote('Kein Standort', 'Der Browser hat den Standort nicht freigegeben.'), { timeout:10000, maximumAge:600000 });
+}
 /* ---------- Spieltag als Text, z. B. für WhatsApp ---------- */
 async function shareDayText() {
   if (!data) return;
@@ -4469,7 +4606,8 @@ function pkRender() {
     body.innerHTML = `<div class="pk-setup">
       <div class="sim-pick"><label>Dein Verein<select data-pk-team="home">${opts(pk.home)}</select></label><span class="vs">gegen</span><label>Gegner<select data-pk-team="away">${opts(pk.away)}</select></label></div>
       <div class="pk-levels" role="group" aria-label="Schwierigkeit">${Object.entries(PK_LEVEL).map(([k, v]) => `<button data-pk-level="${k}" aria-pressed="${pk.level === k}">${v.name}</button>`).join('')}</div>
-      <div class="pk-again"><button class="pk-go" data-pk-start>Zum Punkt ›</button><button class="pk-cup-btn" data-pk-cup><span class="pk-cup-t"><svg class="ico" aria-hidden="true"><use href="#i-trophy"/></svg>Pokal spielen</span><small>3 Runden, immer stärkere Gegner</small></button></div>
+      <p class="pk-more"><button class="tipp-act" data-torwand-open>Lieber an die Torwand? ›</button></p>
+    <div class="pk-again"><button class="pk-go" data-pk-start>Zum Punkt ›</button><button class="pk-cup-btn" data-pk-cup><span class="pk-cup-t"><svg class="ico" aria-hidden="true"><use href="#i-trophy"/></svg>Pokal spielen</span><small>3 Runden, immer stärkere Gegner</small></button></div>
       <ol class="pk-how">
         <li><b>Schießen:</b> Tippe ins Tor, wohin du zielst. Dann stoppst du den Kraftbalken im grünen Bereich. Zu fest geht er drüber, zu schwach hält der Torwart leichter.</li>
         <li><b>Halten:</b> Der Schütze läuft an. Tippe links, Mitte oder rechts, bevor er schießt. Sein Blick verrät manchmal die Ecke, aber nicht immer.</li>
@@ -4670,6 +4808,15 @@ document.addEventListener('click', e => {
   else if ('newsRetry' in d) renderNews(true);
   else if (d.cmpPlayer) playerCompare(d.cmpPlayer);
   else if (d.wrapped) openWrapped(d.wrapped);
+  else if ('mapOpen' in d) openMap();
+  else if ('mapClose' in d) $('map').close();
+  else if ('mapRetry' in d) openMap();
+  else if (d.mapSort) { mapSort = d.mapSort; if (mapSort === 'dist' && !myPos) locateMe(); else stadiumsOf(data.league, data.season).then(renderMap); }
+  else if ('mapLocate' in d) locateMe();
+  else if ('torwandOpen' in d) openTorwand();
+  else if ('twClose' in d) { cancelAnimationFrame(tw.raf); $('torwand').close(); }
+  else if ('twAgain' in d) openTorwand();
+  else if ('twTap' in d) twTap();
   else if ('wrappedClose' in d) { clearTimeout(story.timer); $('wrapped').close(); }
   else if ('storyNext' in d) storyStep(1);
   else if ('storyPrev' in d) storyStep(-1);
@@ -4787,6 +4934,7 @@ addEventListener('scroll', () => { const off = scrollY < 1400; if ($('to-top').h
 $('friends').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('friends').addEventListener('input', e => { if (e.target.id === 'fr-name') { tippName = e.target.value.replace(/\s+/g, ' ').trim().slice(0, 24); store.set('tippName', tippName); } });
 $('wrapped').addEventListener('close', () => clearTimeout(story.timer));
+$('torwand').addEventListener('close', () => cancelAnimationFrame(tw.raf));
 $('wrapped').addEventListener('keydown', e => { if (e.key === 'ArrowRight') storyStep(1); if (e.key === 'ArrowLeft') storyStep(-1); });
 document.addEventListener('input', e => { if (e.target.id === 'pl-cmp-q') cmpSearch(e.target.value); });
 $('transfers').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
