@@ -1,14 +1,26 @@
 {
   "name": "Bundesliga-Tafel (USB-C)",
-  "version": "1.0",
+  "version": "Build 3",
   "new_install_prompt_erase": true,
   "builds": [
     {
       "chipFamily": "ESP32",
       "parts": [
         {
-          "path": "tafel-cyd-usbc.bin",
-          "offset": 0
+          "path": "cyd-usbc/bootloader.bin",
+          "offset": 4096
+        },
+        {
+          "path": "cyd-usbc/partitions.bin",
+          "offset": 32768
+        },
+        {
+          "path": "boot_app0.bin",
+          "offset": 57344
+        },
+        {
+          "path": "cyd-usbc/firmware.bin",
+          "offset": 65536
         }
       ]
     }
