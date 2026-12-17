@@ -1,5 +1,8 @@
-# Baut das Programm der ESP32-Bundesliga-Tafel bei jeder Änderung (kostenlos auf GitHub, ohne Installation am PC).
-# Die fertigen Abbilder landen in esp32/firmware/ und werden über GitHub Pages für den Web-Installer bereitgestellt.
+# Baut das Programm der ESP32-Bundesliga-Tafel (kostenlos auf GitHub, ohne Installation am PC).
+# Ergebnis in esp32/firmware/ (über GitHub Pages erreichbar):
+#   <variante>/bootloader.bin, partitions.bin, firmware.bin  – für den Web-Installer; firmware.bin auch für Updates über WLAN
+#   manifest-<variante>.json – für ESP Web Tools;  version.json – fragt die Tafel einmal am Tag ab
+# Veröffentlicht wird nur, wenn sich Programm oder dieser Ablauf geändert haben (damit die Git-Historie nicht unnötig wächst).
 # Schlägt der Bau fehl, liegt das Protokoll in esp32/firmware/build-log.txt.
 name: ESP32-Tafel bauen
 on:
@@ -13,9 +16,30 @@ concurrency:
   group: esp32-build
   cancel-in-progress: true
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.src.outputs.changed }}
+      src: ${{ steps.src.outputs.src }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hat sich etwas geändert?
+        id: src
+        run: |
+          SRC="$(git rev-parse HEAD:esp32/bundesliga-tafel | cut -c1-12)-$(git rev-parse HEAD:.github/workflows/esp32.yml | cut -c1-7)"
+          echo "src=$SRC" >> "$GITHUB_OUTPUT"
+          if grep -q "\"src\": \"$SRC\"" esp32/firmware/version.json 2>/dev/null; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"; echo "Schon gebaut und veröffentlicht: $SRC"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
   build:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      PLATFORMIO_BUILD_FLAGS: -DFW_BUILD=${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,29 +57,43 @@ jobs:
           set -o pipefail
           mkdir -p ../firmware
           pio run -e cyd -e cyd-usbc -e cyd-st7789 2>&1 | tee ../firmware/build-log.txt
-      - name: Ein-Datei-Abbilder für den Web-Installer
+      - name: Dateien für Web-Installer und Updates
         working-directory: esp32/bundesliga-tafel
         run: |
-          BOOT0=$(find ~/.platformio/packages/framework-arduinoespressif32 -name boot_app0.bin | head -1)
-          ESPTOOL=$(find ~/.platformio/packages/tool-esptoolpy -name esptool.py | head -1)
+          BUILD=${{ github.run_number }}
+          cp "$(find ~/.platformio/packages/framework-arduinoespressif32 -name boot_app0.bin | head -1)" ../firmware/boot_app0.bin
           for e in cyd cyd-usbc cyd-st7789; do
-            B=.pio/build/$e
-            python "$ESPTOOL" --chip esp32 merge_bin -o ../firmware/tafel-$e.bin --flash_mode dio --flash_freq 40m --flash_size 4MB \
-              0x1000 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 "$BOOT0" 0x10000 $B/firmware.bin
+            grep -q -a "Bundesliga-Tafel Build $BUILD" .pio/build/$e/firmware.bin || { echo "Versionsnummer $BUILD fehlt in $e"; exit 1; }
+            mkdir -p ../firmware/$e
+            cp .pio/build/$e/bootloader.bin .pio/build/$e/partitions.bin .pio/build/$e/firmware.bin ../firmware/$e/
           done
-          echo "Gebaut am $(date -u +%Y-%m-%dT%H:%MZ) aus ${GITHUB_SHA::7}" > ../firmware/build-log.txt
-          ls -la ../firmware
+          python3 - "$BUILD" "${GITHUB_SHA::7}" "${{ needs.check.outputs.src }}" <<'PY'
+          import json, sys, datetime
+          build, sha, src = int(sys.argv[1]), sys.argv[2], sys.argv[3]
+          names = {"cyd": "Original (Micro-USB)", "cyd-usbc": "USB-C", "cyd-st7789": "USB-C mit ST7789"}
+          for env, label in names.items():
+              parts = [{"path": f"{env}/bootloader.bin", "offset": 0x1000}, {"path": f"{env}/partitions.bin", "offset": 0x8000},
+                       {"path": "boot_app0.bin", "offset": 0xE000}, {"path": f"{env}/firmware.bin", "offset": 0x10000}]
+              with open(f"../firmware/manifest-{env}.json", "w") as f:
+                  json.dump({"name": f"Bundesliga-Tafel ({label})", "version": f"Build {build}", "new_install_prompt_erase": True,
+                             "builds": [{"chipFamily": "ESP32", "parts": parts}]}, f, indent=2)
+          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+          with open("../firmware/version.json", "w") as f:
+              json.dump({"build": build, "sha": sha, "src": src, "date": now}, f, indent=2)
+          PY
+          echo "Gebaut am $(date -u +%Y-%m-%dT%H:%MZ) aus ${GITHUB_SHA::7}, Build $BUILD" > ../firmware/build-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: esp32-firmware
           path: esp32/firmware/
-      - name: Ergebnis veröffentlichen (auch bei Fehlern, dann mit Protokoll)
+      - name: Ergebnis veröffentlichen (bei Fehlern nur das Protokoll)
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${{ job.status }}" = "success" ]; then git rm -q --ignore-unmatch esp32/firmware/tafel-*.bin; fi
           git add esp32/firmware/
           git diff --cached --quiet && exit 0
-          git commit -m "ESP32-Tafel: Bau ${{ job.status }} (${GITHUB_SHA::7})"
+          git commit -m "ESP32-Tafel: Bau ${{ job.status }} (Build ${{ github.run_number }}, ${GITHUB_SHA::7})"
           for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 8; done

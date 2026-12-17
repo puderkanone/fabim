@@ -4,20 +4,24 @@
 // Bei einem Tor des eigenen Vereins: großer Hinweis, RGB-LED in Vereinsfarbe und Torjubel aus dem Lautsprecher.
 // Daten: OpenLigaDB (frei, ohne Konto). Einrichtung (WLAN, Liga, Verein) über ein eigenes WLAN „Bundesliga-Tafel“.
 //
-// Bedienung: rechts antippen = nächste Ansicht, links antippen = vorherige.
+// Bedienung: rechts antippen = nächste Ansicht, links antippen = vorherige, lange drücken = Gerätetest.
+// Ohne WLAN ausprobieren: beim Start den Bildschirm antippen (Demo-Modus).
 // Einstellungen zurücksetzen: beim Einschalten die BOOT-Taste 3 Sekunden gedrückt halten.
+// Neue Versionen spielt die Tafel selbst über WLAN ein (abschaltbar in der Einrichtung).
 
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WiFiManager.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
+#include <HTTPUpdate.h>
 #include <ArduinoJson.h>
 #include <Preferences.h>
 #include <SPI.h>
 #include <TFT_eSPI.h>
 #include <XPT2046_Touchscreen.h>
 #include <time.h>
+#include <sys/time.h>
 #include <initializer_list>
 #include "certs.h"
 
@@ -32,6 +36,20 @@
 #define LED_B 17
 #define SPEAKER 26
 #define BOOT_BTN 0
+
+// ---------- Version (setzt der Bau auf GitHub; selbst gebaut = „dev“) ----------
+#ifndef FW_BUILD
+#define FW_BUILD 0
+#endif
+#ifndef FW_VARIANT
+#define FW_VARIANT 1
+#endif
+#define STR2(x) #x
+#define STR(x) STR2(x)
+const char FW_TAG[] = "Bundesliga-Tafel Build " STR(FW_BUILD);   // prüft der Bau auf GitHub
+const char *VARIANT = FW_VARIANT == 2 ? "cyd-usbc" : FW_VARIANT == 3 ? "cyd-st7789" : "cyd";
+#define FW_BASE "https://puderkanone.github.io/fabim/esp32/firmware/"
+String versionText() { return FW_BUILD ? String(FW_BUILD) : String("dev"); }
 
 // ---------- Farben ----------
 #define C_BG     0x0841   // fast schwarz
@@ -51,6 +69,12 @@ String league = "bl1";     // bl1 oder bl2
 String favName = "";       // z. B. „Dortmund“
 bool soundOn = true;
 bool insecure = false;     // nur per Schalter in den Einstellungen (dann steht oben rechts ein „!“)
+bool autoUpdate = true;    // einmal am Tag nach einer neuen Version sehen (immer mit Zertifikatsprüfung)
+bool demo = false;         // Demo-Modus ohne WLAN
+unsigned long demoRestartAt = 0;
+String updateState = "", touchMsg = "";
+int calX0 = 200, calX1 = 3800, calY0 = 240, calY1 = 3800;   // Touch-Kalibrierung: Rohwerte an den Bildschirmrändern
+int calStep = 0, ledStep = 0;
 
 struct Match {
   uint32_t id;
@@ -74,7 +98,7 @@ char lastChange[32] = "";
 int favId = 0;
 String status = "";
 
-enum Screen { S_DAY, S_TABLE1, S_TABLE2, S_FAV, S_COUNT };
+enum Screen { S_DAY, S_TABLE1, S_TABLE2, S_FAV, S_COUNT, S_TEST };   // S_TEST nur per langem Druck
 int screen = S_DAY;
 bool dirty = true;
 unsigned long lastCheck = 0, lastTable = 0, lastGroup = 0, lastAuto = 0, touchPause = 0, overlayUntil = 0;
@@ -204,6 +228,10 @@ bool refreshGroup() {
 }
 
 void showGoal(const Match &m, bool homeScored);
+// nach Anstoß sortieren
+void sortMatches() {
+  for (int i = 1; i < matchCount; i++) for (int j = i; j > 0 && matches[j].kickoff < matches[j - 1].kickoff; j--) { Match t = matches[j]; matches[j] = matches[j - 1]; matches[j - 1] = t; }
+}
 
 bool refreshMatches() {
   JsonDocument filter;
@@ -242,8 +270,7 @@ bool refreshMatches() {
     if (!favId && favName.length() && (lower(ascii(m["team1"]["teamName"] | "")).indexOf(lower(favName)) >= 0)) favId = x.homeId;
     if (!favId && favName.length() && (lower(ascii(m["team2"]["teamName"] | "")).indexOf(lower(favName)) >= 0)) favId = x.awayId;
   }
-  // nach Anstoß sortieren
-  for (int i = 1; i < matchCount; i++) for (int j = i; j > 0 && matches[j].kickoff < matches[j - 1].kickoff; j--) { Match t = matches[j]; matches[j] = matches[j - 1]; matches[j - 1] = t; }
+  sortMatches();
 
   // Tore seit dem letzten Abruf erkennen
   for (int i = 0; i < matchCount; i++) for (int k = 0; k < oldCount; k++) {
@@ -294,6 +321,7 @@ void header(const String &title, const String &right) {
   tft.setTextDatum(TR_DATUM); tft.drawString(right, 314, 7, 2);
 }
 String standText() {
+  if (demo) return "DEMO " + clockText(time(nullptr));
   if (status.length()) return status;
   return (insecure ? "! " : "") + String("Stand ") + clockText(time(nullptr));
 }
@@ -377,8 +405,146 @@ void drawFav() {
   }
 }
 
+// ---------- Update über WLAN ----------
+int updPct = -1;
+void updateScreen(const String &line, int pct) {
+  if (pct < 0 || updPct < 0) {
+    tft.fillScreen(C_BG); header("Update", "Version " + versionText());
+    tft.setTextDatum(MC_DATUM); tft.setTextColor(C_INK, C_BG); tft.drawString(line, 160, 96, 2);
+    tft.setTextColor(C_MUTED, C_BG); tft.drawString("Bitte nicht ausschalten", 160, 180, 2);
+    tft.drawRect(30, 128, 260, 24, C_MUTED);
+  }
+  if (pct >= 0) tft.fillRect(32, 130, 256 * pct / 100, 20, C_ACCENT);
+  updPct = pct;
+}
+// Sieht nach, ob es eine neuere Version gibt, und spielt sie ein (danach startet die Tafel neu).
+// Immer mit Zertifikatsprüfung, auch wenn sie für die Fußballdaten abgeschaltet ist.
+void checkUpdate(bool byHand) {
+  if (demo || WiFi.status() != WL_CONNECTED) { updateState = "kein WLAN"; return; }
+  WiFiClientSecure client; client.setCACert(ROOT_CA);
+  HTTPClient http; http.useHTTP10(true); http.setTimeout(10000);
+  if (!http.begin(client, String(FW_BASE) + "version.json?t=" + String(millis()))) { updateState = "keine Verbindung"; return; }
+  int code = http.GET();
+  if (code != 200) { http.end(); updateState = "Pruefung: Fehler " + String(code); return; }
+  JsonDocument doc;
+  DeserializationError err = deserializeJson(doc, http.getStream());
+  http.end();
+  if (err) { updateState = "Pruefung: Daten"; return; }
+  int latest = doc["build"] | 0;
+  if (latest <= FW_BUILD) { updateState = "aktuell (neueste: " + String(latest) + ")"; return; }
+  if (!FW_BUILD && !byHand) { updateState = "selbst gebaut, Update von Hand"; return; }
+  updPct = -1;
+  updateScreen("Neue Version " + String(latest) + " wird geladen ...", -1);
+  led(0, 0, 1);
+  httpUpdate.onProgress([](int done, int total) {
+    int pct = total > 0 ? (int)(100LL * done / total) : 0;
+    if (pct != updPct) updateScreen("", pct);
+  });
+  httpUpdate.rebootOnUpdate(true);
+  WiFiClientSecure fw; fw.setCACert(ROOT_CA);
+  t_httpUpdate_return r = httpUpdate.update(fw, String(FW_BASE) + VARIANT + "/firmware.bin?v=" + String(latest));
+  led(0, 0, 0);
+  updateState = r == HTTP_UPDATE_FAILED ? "Fehler: " + httpUpdate.getLastErrorString() : String("aktuell");
+  dirty = true;
+}
+
+// ---------- Gerätetest (lange drücken) ----------
+String uptimeText() { unsigned long m = millis() / 60000; return String(m / 60) + " Std " + String(m % 60) + " Min"; }
+const char *TEST_BTN[] = { "LED", "Ton", "Touch", "Update", "Zurueck" };
+void drawTest() {
+  tft.fillScreen(C_BG);
+  header("Geraetetest", "Version " + versionText());
+  int y = 33;
+  auto line = [&](const char *k, const String &v) {
+    tft.setTextDatum(TL_DATUM);
+    tft.setTextColor(C_MUTED, C_BG); tft.drawString(k, 8, y, 2);
+    tft.setTextColor(C_INK, C_BG); tft.drawString(v, 84, y, 2);
+    y += 19;
+  };
+  line("Variante", String(VARIANT));
+  if (demo) line("WLAN", "aus (Demo-Modus)");
+  else {
+    long r = WiFi.RSSI();
+    line("WLAN", WiFi.SSID() + "  " + String(r) + " dBm  " + (r > -60 ? "gut" : r > -72 ? "mittel" : "schwach"));
+    line("Adresse", WiFi.localIP().toString());
+  }
+  line("Speicher", String(ESP.getFreeHeap() / 1024) + " KB frei");
+  line("Laufzeit", uptimeText());
+  line("Daten", demo ? String("Beispieldaten") : status.length() ? status : matchCount ? String("OpenLigaDB ok") : String("noch keine"));
+  line("Update", updateState.length() ? updateState : autoUpdate ? String("automatisch") : String("aus"));
+  tft.setTextDatum(TL_DATUM); tft.setTextColor(C_MUTED, C_BG);
+  tft.drawString(touchMsg.length() ? touchMsg : String("Irgendwo antippen: Punkt zeigt die Touch-Stelle"), 8, 172, 2);
+  for (int i = 0; i < 5; i++) {
+    int x = 2 + i * 64; uint16_t c = i == 4 ? C_ACCENT : C_LINE;
+    tft.fillRoundRect(x, 196, 60, 40, 5, c);
+    tft.setTextDatum(MC_DATUM); tft.setTextColor(C_INK, c); tft.drawString(TEST_BTN[i], x + 30, 216, 2);
+  }
+}
+void drawCross(int x, int y) { tft.drawFastHLine(x - 12, y, 25, C_ACCENT); tft.drawFastVLine(x, y - 12, 25, C_ACCENT); tft.drawCircle(x, y, 5, C_INK); }
+void calScreen() {
+  tft.fillScreen(C_BG);
+  tft.setTextDatum(MC_DATUM); tft.setTextColor(C_INK, C_BG);
+  tft.drawString(calStep == 1 ? "Kreuz oben links genau antippen" : "Jetzt das Kreuz unten rechts", 160, 120, 2);
+  if (calStep == 1) drawCross(20, 20); else drawCross(300, 220);
+}
+
+// ---------- Demo ohne WLAN (zum Ausprobieren der Hardware) ----------
+const char *DEMO_TEAMS[] = { "Bayern", "Leverkusen", "Dortmund", "Leipzig", "Stuttgart", "Frankfurt", "Freiburg", "Wolfsburg", "Gladbach",
+                             "Mainz", "Bremen", "Union Berlin", "Augsburg", "Hoffenheim", "St. Pauli", "Heidenheim", "Koeln", "HSV" };
+const int DEMO_PTS[] = { 35, 31, 29, 27, 25, 24, 22, 21, 20, 19, 17, 16, 15, 14, 12, 11, 9, 7 };
+const int DEMO_DIFF[] = { 24, 15, 12, 9, 6, 5, 2, 1, 0, -1, -3, -4, -6, -7, -9, -11, -14, -19 };
+unsigned long demoNextGoal = 0;
+int demoStep = 0;
+void startDemo(bool byTap) {
+  demo = true;
+  if (!byTap) demoRestartAt = millis() + 30UL * 60000;   // kein WLAN gefunden: in 30 Minuten noch einmal versuchen
+  setenv("TZ", "CET-1CEST,M3.5.0,M10.5.0/3", 1); tzset();
+  time_t now = parseUtc("2026-12-19T14:47:00Z");          // ein Samstag, 15:47 Uhr
+  struct timeval tv = { now, 0 }; settimeofday(&tv, nullptr);
+  // Der eigene Verein kommt zuerst, damit er gerade live spielt
+  int fav = -1;
+  for (int i = 0; i < 18 && fav < 0; i++) if (favName.length() && lower(String(DEMO_TEAMS[i])).indexOf(lower(favName)) >= 0) fav = i;
+  if (fav < 0) fav = 2;
+  int order[18], n = 0;
+  order[n++] = fav; for (int i = 0; i < 18; i++) if (i != fav) order[n++] = i;
+  favId = fav + 1;
+  strlcpy(groupName, "15. Spieltag", sizeof groupName);
+  // Anstoß in Minuten ab „jetzt“: live, live, Freitagabend, live, live, live, Samstagabend, Sonntag, Sonntag
+  const long start[] = { -17, -17, -(19 * 60 + 17), -17, -17, -17, 163, 24 * 60 - 17, 26 * 60 - 17 };
+  const int g1[] = { 0, 1, 2, 2, 0, 1, -1, -1, -1 }, g2[] = { 0, 0, 1, 2, 1, 1, -1, -1, -1 };
+  matchCount = 9;
+  for (int i = 0; i < 9; i++) {
+    Match &m = matches[i]; memset(&m, 0, sizeof m);
+    m.id = i + 1; m.homeId = order[2 * i] + 1; m.awayId = order[2 * i + 1] + 1;
+    strlcpy(m.home, DEMO_TEAMS[order[2 * i]], sizeof m.home); strlcpy(m.away, DEMO_TEAMS[order[2 * i + 1]], sizeof m.away);
+    m.kickoff = now + start[i] * 60; m.g1 = g1[i]; m.g2 = g2[i]; m.finished = start[i] < -180;
+  }
+  sortMatches();
+  rowCount = 18;
+  for (int i = 0; i < 18; i++) { Row &r = rows[i]; strlcpy(r.name, DEMO_TEAMS[i], sizeof r.name); r.id = i + 1; r.pts = DEMO_PTS[i]; r.played = 14; r.diff = DEMO_DIFF[i]; }
+  status = ""; demoNextGoal = millis() + 12000; dirty = true;
+}
+// Alle 25 Sekunden fällt ein Tor, das erste für den eigenen Verein: so lassen sich Anzeige, LED und Ton prüfen.
+void demoTick(unsigned long now) {
+  if (demoRestartAt && now > demoRestartAt) ESP.restart();
+  if (overlayUntil || now < demoNextGoal) return;
+  demoNextGoal = now + 25000;
+  int live[12], n = 0;
+  for (int i = 0; i < matchCount; i++) if (isLive(matches[i])) live[n++] = i;
+  if (!n) return;
+  Match *m = nullptr; bool home = true;
+  if (demoStep == 0) for (int i = 0; i < matchCount; i++) if (matches[i].id == 1) m = &matches[i];
+  if (!m) { m = &matches[live[demoStep % n]]; home = demoStep % 3 != 1; }
+  demoStep++;
+  if (home) m->g1++; else m->g2++;
+  snprintf(m->scorer, sizeof m->scorer, "Nr. %d", 7 + (demoStep * 5) % 23);
+  m->minute = (int)((time(nullptr) - m->kickoff) / 60);
+  showGoal(*m, home);
+}
+
 void draw() {
   if (screen == S_DAY) drawDay();
+  else if (screen == S_TEST) drawTest();
   else if (screen == S_TABLE1) drawTable(0);
   else if (screen == S_TABLE2) drawTable(1);
   else drawFav();
@@ -406,6 +572,7 @@ WiFiManager wm;
 WiFiManagerParameter pLeague("liga", "Liga (bl1 oder bl2)", "bl1", 4);
 WiFiManagerParameter pFav("verein", "Mein Verein (z. B. Dortmund)", "", 30);
 WiFiManagerParameter pSound("ton", "Ton bei Toren (1 = an, 0 = aus)", "1", 2);
+WiFiManagerParameter pAuto("auto", "Neue Versionen automatisch einspielen (1 = an, 0 = aus)", "1", 2);
 WiFiManagerParameter pInsecure("unsicher", "Nur bei Problemen: HTTPS ohne Zertifikatsprüfung (1 = ja, 0 = nein)", "0", 2);
 
 void saveParams() {
@@ -414,6 +581,8 @@ void saveParams() {
   favName = String(pFav.getValue()); favName.trim();
   soundOn = String(pSound.getValue()) != "0";
   insecure = String(pInsecure.getValue()) == "1";
+  autoUpdate = String(pAuto.getValue()) != "0";
+  prefs.putBool("auto", autoUpdate);
   prefs.putString("liga", league); prefs.putString("verein", favName); prefs.putBool("ton", soundOn); prefs.putBool("unsicher", insecure);
   favId = 0;
 }
@@ -443,23 +612,34 @@ void setup() {
   favName = prefs.getString("verein", "");
   soundOn = prefs.getBool("ton", true);
   insecure = prefs.getBool("unsicher", false);
+  autoUpdate = prefs.getBool("auto", true);
+  pAuto.setValue(autoUpdate ? "1" : "0", 2);
+  calX0 = prefs.getInt("tx0", 200); calX1 = prefs.getInt("tx1", 3800); calY0 = prefs.getInt("ty0", 240); calY1 = prefs.getInt("ty1", 3800);
   pInsecure.setValue(insecure ? "1" : "0", 2);
   pLeague.setValue(league.c_str(), 4); pFav.setValue(favName.c_str(), 30); pSound.setValue(soundOn ? "1" : "0", 2);
 
-  tft.fillScreen(C_BG); header("Bundesliga-Tafel", "");
-  tft.setTextColor(C_INK, C_BG); tft.setTextDatum(MC_DATUM); tft.drawString("WLAN wird verbunden ...", 160, 130, 2);
+  Serial.println(FW_TAG);
+  tft.fillScreen(C_BG); header("Bundesliga-Tafel", "Version " + versionText());
+  tft.setTextColor(C_INK, C_BG); tft.setTextDatum(MC_DATUM); tft.drawString("WLAN wird verbunden ...", 160, 110, 2);
+  tft.setTextColor(C_MUTED, C_BG); tft.drawString("Ohne WLAN ausprobieren: jetzt antippen", 160, 150, 2);
 
   // BOOT-Taste beim Start gehalten: alles zurücksetzen
   unsigned long t0 = millis(); bool reset = false;
   while (digitalRead(BOOT_BTN) == LOW) { if (millis() - t0 > 3000) { reset = true; break; } delay(20); }
-  if (reset) { wm.resetSettings(); prefs.clear(); tft.drawString("Einstellungen geloescht", 160, 160, 2); delay(1500); }
+  if (reset) { wm.resetSettings(); prefs.clear(); tft.setTextColor(C_ACCENT, C_BG); tft.drawString("Einstellungen geloescht", 160, 190, 2); delay(1500); }
 
-  wm.addParameter(&pLeague); wm.addParameter(&pFav); wm.addParameter(&pSound); wm.addParameter(&pInsecure);
+  // 2,5 Sekunden auf Antippen warten: Demo ohne WLAN (zweimal prüfen, damit ein Störsignal nicht reicht)
+  for (int i = 0; i < 125 && !reset; i++) {
+    if (ts.touched()) { delay(60); if (ts.touched()) { startDemo(true); while (ts.touched()) delay(10); return; } }
+    delay(20);
+  }
+
+  wm.addParameter(&pLeague); wm.addParameter(&pFav); wm.addParameter(&pSound); wm.addParameter(&pAuto); wm.addParameter(&pInsecure);
   wm.setSaveParamsCallback(saveParams);
   wm.setAPCallback(portalScreen);
   wm.setConfigPortalTimeout(600);
   wm.setTitle("Bundesliga-Tafel");
-  if (!wm.autoConnect("Bundesliga-Tafel")) { ESP.restart(); }
+  if (!wm.autoConnect("Bundesliga-Tafel")) { startDemo(false); return; }   // kein WLAN: Demo, später neuer Versuch
 
   configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "pool.ntp.org", "time.google.com");
   tft.fillScreen(C_BG); header("Bundesliga-Tafel", ""); tft.setTextColor(C_INK, C_BG); tft.setTextDatum(MC_DATUM);
@@ -468,22 +648,72 @@ void setup() {
   dirty = true;
 }
 
-void handleTouch() {
-  static unsigned long last = 0;
-  if (!ts.touched() || millis() - last < 350) return;
-  last = millis();
-  TS_Point p = ts.getPoint();
-  int x = map(p.x, 200, 3800, 0, 320);
+int touchX(const TS_Point &p) { return constrain(map(p.x, calX0, calX1, 0, 320), 0, 319); }
+int touchY(const TS_Point &p) { return constrain(map(p.y, calY0, calY1, 0, 240), 0, 239); }
+TS_Point calA;
+
+void onTap(int x, int y, const TS_Point &raw) {
+  touchPause = millis();
+  if (calStep == 1) { calA = raw; calStep = 2; calScreen(); beep(1200, 50); return; }
+  if (calStep == 2) {
+    calStep = 0;
+    int dx = raw.x - calA.x, dy = raw.y - calA.y;
+    if (abs(dx) > 800 && abs(dy) > 600) {
+      calX0 = calA.x - dx * 20 / 280; calX1 = raw.x + dx * 20 / 280;
+      calY0 = calA.y - dy * 20 / 200; calY1 = raw.y + dy * 20 / 200;
+      prefs.putInt("tx0", calX0); prefs.putInt("tx1", calX1); prefs.putInt("ty0", calY0); prefs.putInt("ty1", calY1);
+      touchMsg = "Touch kalibriert und gespeichert";
+    } else touchMsg = "Kalibrierung ungueltig, bitte wiederholen";
+    dirty = true; return;
+  }
   if (overlayUntil) { overlayUntil = 0; led(0, 0, 0); dirty = true; return; }
+  if (screen == S_TEST) {
+    if (y < 190) {   // Touch-Stelle anzeigen
+      tft.fillCircle(x, y, 4, C_LIVE);
+      tft.fillRect(0, 170, 320, 20, C_BG); tft.setTextDatum(TL_DATUM); tft.setTextColor(C_INK, C_BG);
+      tft.drawString("Touch x " + String(x) + "  y " + String(y) + "   (roh " + String(raw.x) + " / " + String(raw.y) + ")", 8, 172, 2);
+      return;
+    }
+    int b = x / 64;
+    if (b == 0) { ledStep = (ledStep + 1) % 5; led(ledStep == 1 || ledStep == 4, ledStep == 2 || ledStep == 4, ledStep == 3 || ledStep == 4);
+                  static const char *names[] = { "aus", "rot", "gruen", "blau", "weiss" }; touchMsg = String("LED: ") + names[ledStep]; }
+    else if (b == 1) { bool on = soundOn; soundOn = true; goalSound(true); soundOn = on; touchMsg = "Ton: Torjubel"; }
+    else if (b == 2) { calStep = 1; calScreen(); return; }
+    else if (b == 3) { updateState = "wird geprueft ..."; drawTest(); checkUpdate(true); }
+    else { screen = S_DAY; led(0, 0, 0); ledStep = 0; touchMsg = ""; }
+    dirty = true; return;
+  }
   screen = (screen + (x < 160 ? S_COUNT - 1 : 1)) % S_COUNT;
-  touchPause = millis(); dirty = true;
+  dirty = true;
+}
+void onLongPress() {
+  if (calStep || screen == S_TEST) return;
+  overlayUntil = 0; screen = S_TEST; touchMsg = ""; touchPause = millis(); dirty = true; beep(1400, 60);
+}
+// Erkennt Tippen (beim Loslassen) und langes Drücken (1,2 s). Kurze Aussetzer des Touch-Signals zählen nicht als Loslassen.
+void handleTouch() {
+  static bool down = false, longDone = false;
+  static unsigned long since = 0, seen = 0;
+  static TS_Point last;
+  if (ts.touched()) {
+    last = ts.getPoint(); seen = millis();
+    if (!down) { down = true; longDone = false; since = seen; }
+    if (!longDone && !calStep && seen - since > 1200) { longDone = true; onLongPress(); }
+    return;
+  }
+  if (down && millis() - seen > 80) {
+    down = false;
+    if (!longDone) onTap(touchX(last), touchY(last), last);
+  }
 }
 
 void loop() {
   updateSound();
   handleTouch();
+  if (calStep) { delay(10); return; }   // Kalibrierung: Bildschirm nicht überschreiben
   unsigned long now = millis();
-  if (WiFi.status() == WL_CONNECTED && timeReady()) {
+  if (demo) demoTick(now);
+  else if (WiFi.status() == WL_CONNECTED && timeReady()) {
     if (!groupId || now - lastGroup > 15UL * 60000) { lastGroup = now; if (refreshGroup()) dirty = true; }
     // Während Live-Spielen alle 30 s nachsehen, sonst alle 15 Minuten
     unsigned long every = anyLive() ? 30000UL : 15UL * 60000;
@@ -492,6 +722,11 @@ void loop() {
       if (!matchCount || changed()) { if (refreshMatches()) dirty = true; }
     }
     if (!rowCount || now - lastTable > (anyLive() ? 3UL : 30UL) * 60000) { lastTable = now; if (refreshTable()) dirty = true; }
+    // Neue Version: kurz nach dem Start und dann einmal am Tag, nie während Live-Spielen oder eines Tor-Hinweises
+    static unsigned long lastUpd = 0; static bool updChecked = false;
+    if (autoUpdate && !anyLive() && !overlayUntil && ((!updChecked && now > 90000) || (updChecked && now - lastUpd > 24UL * 3600000))) {
+      updChecked = true; lastUpd = now; checkUpdate(false);
+    }
   } else if (WiFi.status() != WL_CONNECTED) { status = "WLAN weg"; }
 
   if (overlayUntil) {
@@ -499,7 +734,8 @@ void loop() {
     else { delay(20); return; }
   }
   // Ansichten wechseln automatisch alle 20 s (nach Antippen 60 s Pause)
-  if (now - lastAuto > 20000 && now - touchPause > 60000) { lastAuto = now; screen = (screen + 1) % S_COUNT; dirty = true; }
+  if (screen == S_TEST && now - touchPause > 300000) { screen = S_DAY; led(0, 0, 0); dirty = true; }   // Gerätetest nach 5 Minuten verlassen
+  if (screen != S_TEST && now - lastAuto > 20000 && now - touchPause > 60000) { lastAuto = now; screen = (screen + 1) % S_COUNT; dirty = true; }
   static int lastMinute = -1;
   int minute = (int)(time(nullptr) / 60);
   if (minute != lastMinute) { lastMinute = minute; dirty = true; }   // Uhrzeit und Countdown aktuell halten
