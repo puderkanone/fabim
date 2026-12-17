@@ -9,7 +9,11 @@ Ein kleines Touch-Display für den Schreibtisch, passend zur Website <https://pu
 - Daten von **OpenLigaDB** (frei, ohne Konto, verschlüsselt über HTTPS mit Zertifikatsprüfung)
 - WLAN, Liga und Verein stellst du **am Handy** ein, ohne Programmieren und ohne Passwort im Code
 
-> Stand: Der Code ist fertig geschrieben, aber noch **nicht auf echter Hardware getestet** und auf diesem PC noch nicht kompiliert (es fehlte PlatformIO). Falls beim Kompilieren etwas hakt: Fehlermeldung an Claude geben.
+> Stand: Der Code wird bei jeder Änderung automatisch auf GitHub kompiliert (Workflow „ESP32-Tafel bauen“). Auf echter Hardware ist er noch **nicht getestet**.
+
+## Am einfachsten: mit einem Klick im Browser installieren
+
+Seite **<https://puderkanone.github.io/fabim/esp32/>** in Chrome oder Edge am PC öffnen, Display per USB anstecken, Variante wählen, „Installieren“. Ganz ohne VS Code oder PlatformIO.
 
 ## Was du brauchst
 
@@ -23,7 +27,7 @@ Ein kleines Touch-Display für den Schreibtisch, passend zur Website <https://pu
 
 Die Einkaufsliste mit Links steht auch in Obsidian unter „2026-12-17 ESP32-Projektideen“.
 
-## Aufspielen (einmalig, ca. 20 Minuten)
+## Selbst kompilieren und aufspielen (für Bastler, ca. 20 Minuten)
 
 1. **Visual Studio Code** installieren: <https://code.visualstudio.com/>
 2. In VS Code links auf „Erweiterungen“ und **PlatformIO IDE** installieren. VS Code danach neu starten.
@@ -33,7 +37,9 @@ Die Einkaufsliste mit Links steht auch in Obsidian unter „2026-12-17 ESP32-Pro
 6. Unten in der blauen Leiste auf **→ (Upload)** klicken. Beim ersten Mal lädt PlatformIO alles Nötige herunter, das dauert ein paar Minuten.
 7. Falls „Failed to connect“ erscheint: beim Hochladen kurz die **BOOT**-Taste auf dem Board gedrückt halten.
 
-**Farben sehen komisch aus** (invertiert, Schwarz statt Weiß)? Dann hast du die neuere USB-C-Version. In VS Code unten links auf `env:cyd` klicken, **`env:cyd-usbc`** wählen und erneut hochladen.
+**Anzeige sieht komisch aus?** Es gibt drei Varianten des Displays. In VS Code unten links auf `env:cyd` klicken und die nächste wählen:
+- `cyd-usbc`, wenn die Farben invertiert aussehen (Schwarz statt Weiß),
+- `cyd-st7789`, wenn die Anzeige leer oder verschoben bleibt (USB-C-Boards mit ST7789-Chip).
 
 ## Einrichten am Handy
 
@@ -44,6 +50,7 @@ Die Einkaufsliste mit Links steht auch in Obsidian unter „2026-12-17 ESP32-Pro
    - **Liga**: `bl1` (1. Bundesliga) oder `bl2` (2. Bundesliga)
    - **Mein Verein**: ein Teil des Namens, z. B. `Dortmund`, `Bayern`, `HSV`
    - **Ton bei Toren**: `1` an, `0` aus
+   - **HTTPS ohne Zertifikatsprüfung**: `0` lassen. Nur auf `1`, wenn dauerhaft „HTTPS-Fehler“ oben rechts steht (dann zeigt die Tafel ein „!“).
 5. Speichern. Die Tafel verbindet sich und zeigt den Spieltag.
 
 Das WLAN-Passwort liegt nur im Speicher des ESP32, nirgends im Code oder auf GitHub.
@@ -55,7 +62,8 @@ Das WLAN-Passwort liegt nur im Speicher des ESP32, nirgends im Code oder auf Git
 - **Rechts antippen**: nächste Ansicht, **links antippen**: vorherige
 - Ohne Antippen wechseln die Ansichten alle 20 Sekunden.
 - Bei einem Tor: Hinweis antippen, um ihn wegzuklicken.
-- Oben rechts steht „Stand hh:mm“. Ein „!“ davor heißt: Das Zertifikat konnte nicht geprüft werden, die Daten kommen ungeprüft.
+- Oben rechts steht „Stand hh:mm“. Ein „!“ davor heißt: Die Zertifikatsprüfung ist in den Einstellungen abgeschaltet.
+- „Uhrzeit fehlt“: Die Tafel wartet noch auf die Internetzeit (nötig für die Zertifikatsprüfung). „HTTPS-Fehler“: Verbindung oder Zertifikat stimmt nicht.
 
 ## Wie oft wird abgefragt?
 
@@ -65,7 +73,8 @@ Das WLAN-Passwort liegt nur im Speicher des ESP32, nirgends im Code oder auf Git
 
 ## Dateien
 
-- `platformio.ini`: Board, Bibliotheken und Display-Einstellungen (zwei Varianten: `cyd` und `cyd-usbc`)
+- `platformio.ini`: Board, Bibliotheken und Display-Einstellungen (drei Varianten: `cyd`, `cyd-usbc`, `cyd-st7789`)
+- `../firmware/`: fertig gebaute Abbilder für den Web-Installer (legt GitHub automatisch an)
 - `src/main.cpp`: das Programm
 - `src/certs.h`: Stammzertifikate von Let's Encrypt (ISRG Root X1/X2) für die HTTPS-Prüfung
 
