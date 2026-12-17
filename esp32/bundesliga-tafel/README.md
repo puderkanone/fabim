@@ -1,0 +1,77 @@
+# Bundesliga-Tafel für das ESP32 „Cheap Yellow Display“
+
+Ein kleines Touch-Display für den Schreibtisch, passend zur Website <https://puderkanone.github.io/fabim/>:
+
+- **Spieltag**: alle Spiele mit Anstoßzeit, Live-Stand (grün) und Endstand
+- **Tabelle**: zwei Seiten zu je 9 Vereinen, farbige Zonen (Champions League, Europapokal, Relegation, Abstieg)
+- **Mein Verein**: Platz, Punkte, aktuelles oder nächstes Spiel mit Countdown
+- **Tor-Alarm**: großer Hinweis auf dem Display, RGB-LED in Vereinsfarbe, Torjubel aus dem Lautsprecher
+- Daten von **OpenLigaDB** (frei, ohne Konto, verschlüsselt über HTTPS mit Zertifikatsprüfung)
+- WLAN, Liga und Verein stellst du **am Handy** ein, ohne Programmieren und ohne Passwort im Code
+
+> Stand: Der Code ist fertig geschrieben, aber noch **nicht auf echter Hardware getestet** und auf diesem PC noch nicht kompiliert (es fehlte PlatformIO). Falls beim Kompilieren etwas hakt: Fehlermeldung an Claude geben.
+
+## Was du brauchst
+
+| Teil | Hinweis |
+|---|---|
+| ESP32-2432S028R („Cheap Yellow Display“, 2,8 Zoll) | Pflicht |
+| USB-Datenkabel (Micro-USB oder USB-C, je nach Board) | kein reines Ladekabel |
+| USB-Netzteil 5 V, mind. 1 A | z. B. altes Handy-Ladegerät |
+| Mini-Lautsprecher 8 Ω, 1–2 W, JST-Stecker 1,25 mm (2-polig) | für den Torjubel, optional |
+| Gehäuse/Ständer für 2,8-Zoll-CYD | optional |
+
+Die Einkaufsliste mit Links steht auch in Obsidian unter „2026-12-17 ESP32-Projektideen“.
+
+## Aufspielen (einmalig, ca. 20 Minuten)
+
+1. **Visual Studio Code** installieren: <https://code.visualstudio.com/>
+2. In VS Code links auf „Erweiterungen“ und **PlatformIO IDE** installieren. VS Code danach neu starten.
+3. **USB-Treiber**: Die meisten Boards nutzen den Chip **CH340**. Wenn Windows das Board nicht erkennt: Treiber „CH340“ vom Hersteller WCH installieren (<https://www.wch-ic.com/downloads/CH341SER_EXE.html>).
+4. In VS Code **Datei → Ordner öffnen** und diesen Ordner `esp32/bundesliga-tafel` wählen.
+5. Board per USB anstecken.
+6. Unten in der blauen Leiste auf **→ (Upload)** klicken. Beim ersten Mal lädt PlatformIO alles Nötige herunter, das dauert ein paar Minuten.
+7. Falls „Failed to connect“ erscheint: beim Hochladen kurz die **BOOT**-Taste auf dem Board gedrückt halten.
+
+**Farben sehen komisch aus** (invertiert, Schwarz statt Weiß)? Dann hast du die neuere USB-C-Version. In VS Code unten links auf `env:cyd` klicken, **`env:cyd-usbc`** wählen und erneut hochladen.
+
+## Einrichten am Handy
+
+1. Nach dem Aufspielen zeigt die Tafel „Einrichtung“.
+2. Am Handy das WLAN **„Bundesliga-Tafel“** wählen. Die Einrichtungsseite öffnet sich von selbst (sonst im Browser `192.168.4.1` aufrufen).
+3. „Configure WiFi“ antippen, **dein Heim-WLAN** wählen, Passwort eingeben.
+4. Darunter eintragen:
+   - **Liga**: `bl1` (1. Bundesliga) oder `bl2` (2. Bundesliga)
+   - **Mein Verein**: ein Teil des Namens, z. B. `Dortmund`, `Bayern`, `HSV`
+   - **Ton bei Toren**: `1` an, `0` aus
+5. Speichern. Die Tafel verbindet sich und zeigt den Spieltag.
+
+Das WLAN-Passwort liegt nur im Speicher des ESP32, nirgends im Code oder auf GitHub.
+
+**Neu einrichten** (anderes WLAN, anderer Verein): Board vom Strom nehmen, **BOOT-Taste gedrückt halten**, Strom wieder anschließen und 3 Sekunden weiter halten.
+
+## Bedienung
+
+- **Rechts antippen**: nächste Ansicht, **links antippen**: vorherige
+- Ohne Antippen wechseln die Ansichten alle 20 Sekunden.
+- Bei einem Tor: Hinweis antippen, um ihn wegzuklicken.
+- Oben rechts steht „Stand hh:mm“. Ein „!“ davor heißt: Das Zertifikat konnte nicht geprüft werden, die Daten kommen ungeprüft.
+
+## Wie oft wird abgefragt?
+
+- Normal alle 15 Minuten, während Live-Spielen alle 30 Sekunden.
+- Dabei fragt die Tafel zuerst nur „Hat sich am Spieltag etwas geändert?“ (`getlastchangedate`, wenige Bytes) und lädt den Spieltag nur dann neu. Das schont OpenLigaDB.
+- Der Spieltag wird gefiltert eingelesen (nur Namen, Tore, Zeiten), damit der kleine Speicher reicht.
+
+## Dateien
+
+- `platformio.ini`: Board, Bibliotheken und Display-Einstellungen (zwei Varianten: `cyd` und `cyd-usbc`)
+- `src/main.cpp`: das Programm
+- `src/certs.h`: Stammzertifikate von Let's Encrypt (ISRG Root X1/X2) für die HTTPS-Prüfung
+
+## Mit der Arduino-IDE statt PlatformIO
+
+1. Bibliotheken installieren: **TFT_eSPI** (Bodmer), **XPT2046_Touchscreen** (Paul Stoffregen), **ArduinoJson** (Version 7), **WiFiManager** (tzapu).
+2. In der TFT_eSPI-Bibliothek die Datei `User_Setup.h` durch die Werte aus `platformio.ini` ersetzen (alle Zeilen mit `-D…` als `#define …`).
+3. Einen Sketch-Ordner `BundesligaTafel` anlegen, `src/main.cpp` als `BundesligaTafel.ino` und `src/certs.h` hineinkopieren.
+4. Board „ESP32 Dev Module“, Partition Scheme „Huge APP“ wählen, hochladen.
