@@ -1,0 +1,328 @@
+********************************************************************************
+If you like PlatformIO, please:
+- star it on GitHub > https://github.com/platformio/platformio-core
+- follow us on LinkedIn to stay up-to-date on the latest project news > https://www.linkedin.com/company/platformio/
+- try PlatformIO IDE for embedded development > https://platformio.org/platformio-ide
+********************************************************************************
+
+Processing cyd (platform: espressif32; board: esp32dev; framework: arduino)
+--------------------------------------------------------------------------------
+Platform Manager: Installing espressif32
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Platform Manager: espressif32@9.0.0 has been installed!
+Tool Manager: Installing platformio/toolchain-riscv32-esp @ 15.2.0+20251204
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Tool Manager: toolchain-riscv32-esp@15.2.0+20251204 has been installed!
+Tool Manager: Installing platformio/toolchain-xtensa-esp-elf @ 15.2.0+20251204
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Tool Manager: toolchain-xtensa-esp-elf@15.2.0+20251204 has been installed!
+Tool Manager: Installing espressif/tool-xtensa-esp-elf-gdb @ ~12.1.0
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Tool Manager: tool-xtensa-esp-elf-gdb@12.1.0+20221002 has been installed!
+Tool Manager: Installing espressif/tool-riscv32-esp-elf-gdb @ ~12.1.0
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Tool Manager: tool-riscv32-esp-elf-gdb@12.1.0+20221002 has been installed!
+Tool Manager: Installing platformio/framework-arduinoespressif32 @ ~4.40000.0
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Tool Manager: framework-arduinoespressif32@4.40000.0 has been installed!
+Tool Manager: Installing platformio/framework-arduinoespressif32-esp32-libs @ 4.0.0
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Tool Manager: framework-arduinoespressif32-esp32-libs@4.0.0 has been installed!
+Tool Manager: Installing platformio/tool-esptool @ ~2.50400.0
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70%
+Tool Manager: tool-esptool@2.50400.0 has been installed!
+Tool Manager: Installing platformio/tool-scons @ ~4.41101.0
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Tool Manager: tool-scons@4.41101.0 has been installed!
+Library Manager: Installing bodmer/TFT_eSPI @ ^2.5.43
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: TFT_eSPI@2.5.43 has been installed!
+Library Manager: Installing git+https://github.com/PaulStoffregen/XPT2046_Touchscreen.git
+git version 2.56.1
+Cloning into '/home/runner/.platformio/.cache/tmp/pkg-installing-mqr_me0_'...
+Library Manager: XPT2046_Touchscreen@1.4.0+sha.f956c5d has been installed!
+Library Manager: Installing bblanchon/ArduinoJson @ ^7.0.4
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: ArduinoJson@7.4.3 has been installed!
+Library Manager: Installing tzapu/WiFiManager @ ^2.0.17
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: WiFiManager@2.0.17 has been installed!
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32dev.html
+PLATFORM: Espressif 32 (9.0.0) > Espressif ESP32 Dev Module
+HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - framework-arduinoespressif32 @ 4.40000.0 (4.0.0) 
+ - framework-arduinoespressif32-esp32-libs @ 4.0.0 
+ - tool-esptool @ 2.50400.0 (5.4.0) 
+ - tool-riscv32-esp-elf-gdb @ 12.1.0+20221002 
+ - tool-xtensa-esp-elf-gdb @ 12.1.0+20221002 
+ - toolchain-riscv32-esp @ 15.2.0+20251204 
+ - toolchain-xtensa-esp-elf @ 15.2.0+20251204
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 49 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- TFT_eSPI @ 2.5.43
+|-- XPT2046_Touchscreen @ 1.4.0+sha.f956c5d
+|-- ArduinoJson @ 7.4.3
+|-- WiFiManager @ 2.0.17
+|-- HTTPClient @ 4.0.0
+|-- Preferences @ 4.0.0
+|-- SPI @ 4.0.0
+|-- WiFi @ 4.0.0
+|-- NetworkClientSecure @ 4.0.0
+Building in release mode
+Compiling .pio/build/cyd/src/main.cpp.o
+Building .pio/build/cyd/bootloader.bin
+Generating partitions .pio/build/cyd/partitions.bin
+Compiling .pio/build/cyd/lib30b/SPI/SPI.cpp.o
+Compiling .pio/build/cyd/lib7aa/FS/FS.cpp.o
+esptool v5.4.0
+Creating ESP32 image...
+Merged 2 ELF sections.
+Successfully created ESP32 image.
+Compiling .pio/build/cyd/lib7aa/FS/vfs_api.cpp.o
+In file included from src/main.cpp:18:
+.pio/libdeps/cyd/TFT_eSPI/TFT_eSPI.h:973:8: warning: #warning >>>>------>> TOUCH_CS pin not defined, TFT_eSPI touch functions will not be available! [-Wcpp]
+  973 |       #warning >>>>------>> TOUCH_CS pin not defined, TFT_eSPI touch functions will not be available!
+      |        ^~~~~~~
+Archiving .pio/build/cyd/lib30b/libSPI.a
+Indexing .pio/build/cyd/lib30b/libSPI.a
+Compiling .pio/build/cyd/lib864/SPIFFS/SPIFFS.cpp.o
+Compiling .pio/build/cyd/lib620/LittleFS/LittleFS.cpp.o
+src/main.cpp: In function 'bool refreshMatches()':
+src/main.cpp:234:57: warning: possibly dangling reference to a temporary [-Wdangling-reference]
+  234 |     for (JsonObject r : m["matchResults"].as<JsonArray>()) if ((int)(r["resultTypeID"] | 0) == 2) { x.g1 = r["pointsTeam1"] | 0; x.g2 = r["pointsTeam2"] | 0; }
+      |                                                         ^
+src/main.cpp:234:41: note: 'ArduinoJson::V743PB22::detail::MemberProxy<ArduinoJson::V743PB22::JsonObject, ArduinoJson::V743PB22::detail::RamString>' temporary created here
+  234 |     for (JsonObject r : m["matchResults"].as<JsonArray>()) if ((int)(r["resultTypeID"] | 0) == 2) { x.g1 = r["pointsTeam1"] | 0; x.g2 = r["pointsTeam2"] | 0; }
+      |                         ~~~~~~~~~~~~~~~~^
+Archiving .pio/build/cyd/lib7aa/libFS.a
+Indexing .pio/build/cyd/lib7aa/libFS.a
+Compiling .pio/build/cyd/libaf0/TFT_eSPI/TFT_eSPI.cpp.o
+Archiving .pio/build/cyd/lib864/libSPIFFS.a
+Indexing .pio/build/cyd/lib864/libSPIFFS.a
+Compiling .pio/build/cyd/lib7b5/XPT2046_Touchscreen/XPT2046_Touchscreen.cpp.o
+In file included from .pio/libdeps/cyd/TFT_eSPI/TFT_eSPI.cpp:16:
+.pio/libdeps/cyd/TFT_eSPI/TFT_eSPI.h:973:8: warning: #warning >>>>------>> TOUCH_CS pin not defined, TFT_eSPI touch functions will not be available! [-Wcpp]
+  973 |       #warning >>>>------>> TOUCH_CS pin not defined, TFT_eSPI touch functions will not be available!
+      |        ^~~~~~~
+Archiving .pio/build/cyd/lib620/libLittleFS.a
+Indexing .pio/build/cyd/lib620/libLittleFS.a
+Compiling .pio/build/cyd/lib59e/AsyncUDP/AsyncUDP.cpp.o
+Archiving .pio/build/cyd/lib7b5/libXPT2046_Touchscreen.a
+Indexing .pio/build/cyd/lib7b5/libXPT2046_Touchscreen.a
+Compiling .pio/build/cyd/lib487/Network/NetworkClient.cpp.o
+In file included from .pio/libdeps/cyd/TFT_eSPI/TFT_eSPI.cpp:24:
+.pio/libdeps/cyd/TFT_eSPI/Processors/TFT_eSPI_ESP32.c:36:36: error: 'HSPI_HOST' was not declared in this scope; did you mean 'SPI3_HOST'?
+   36 |       spi_host_device_t spi_host = HSPI_HOST;
+      |                                    ^~~~~~~~~
+      |                                    SPI3_HOST
+*** [.pio/build/cyd/libaf0/TFT_eSPI/TFT_eSPI.cpp.o] Error 1
+========================= [FAILED] Took 91.17 seconds =========================
+
+Processing cyd-usbc (platform: espressif32; board: esp32dev; framework: arduino)
+--------------------------------------------------------------------------------
+Library Manager: Installing bodmer/TFT_eSPI @ ^2.5.43
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: TFT_eSPI@2.5.43 has been installed!
+Library Manager: Installing git+https://github.com/PaulStoffregen/XPT2046_Touchscreen.git
+git version 2.56.1
+Cloning into '/home/runner/.platformio/.cache/tmp/pkg-installing-lg4_q9pv'...
+Library Manager: XPT2046_Touchscreen@1.4.0+sha.f956c5d has been installed!
+Library Manager: Installing bblanchon/ArduinoJson @ ^7.0.4
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: ArduinoJson@7.4.3 has been installed!
+Library Manager: Installing tzapu/WiFiManager @ ^2.0.17
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: WiFiManager@2.0.17 has been installed!
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32dev.html
+PLATFORM: Espressif 32 (9.0.0) > Espressif ESP32 Dev Module
+HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - framework-arduinoespressif32 @ 4.40000.0 (4.0.0) 
+ - framework-arduinoespressif32-esp32-libs @ 4.0.0 
+ - tool-esptool @ 2.50400.0 (5.4.0) 
+ - tool-riscv32-esp-elf-gdb @ 12.1.0+20221002 
+ - tool-xtensa-esp-elf-gdb @ 12.1.0+20221002 
+ - toolchain-riscv32-esp @ 15.2.0+20251204 
+ - toolchain-xtensa-esp-elf @ 15.2.0+20251204
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 49 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- TFT_eSPI @ 2.5.43
+|-- XPT2046_Touchscreen @ 1.4.0+sha.f956c5d
+|-- ArduinoJson @ 7.4.3
+|-- WiFiManager @ 2.0.17
+|-- HTTPClient @ 4.0.0
+|-- Preferences @ 4.0.0
+|-- SPI @ 4.0.0
+|-- WiFi @ 4.0.0
+|-- NetworkClientSecure @ 4.0.0
+Building in release mode
+Compiling .pio/build/cyd-usbc/src/main.cpp.o
+Building .pio/build/cyd-usbc/bootloader.bin
+Generating partitions .pio/build/cyd-usbc/partitions.bin
+Compiling .pio/build/cyd-usbc/lib30b/SPI/SPI.cpp.o
+Compiling .pio/build/cyd-usbc/lib7aa/FS/FS.cpp.o
+esptool v5.4.0
+Creating ESP32 image...
+Merged 2 ELF sections.
+Successfully created ESP32 image.
+Compiling .pio/build/cyd-usbc/lib7aa/FS/vfs_api.cpp.o
+In file included from src/main.cpp:18:
+.pio/libdeps/cyd-usbc/TFT_eSPI/TFT_eSPI.h:973:8: warning: #warning >>>>------>> TOUCH_CS pin not defined, TFT_eSPI touch functions will not be available! [-Wcpp]
+  973 |       #warning >>>>------>> TOUCH_CS pin not defined, TFT_eSPI touch functions will not be available!
+      |        ^~~~~~~
+Archiving .pio/build/cyd-usbc/lib30b/libSPI.a
+Indexing .pio/build/cyd-usbc/lib30b/libSPI.a
+Compiling .pio/build/cyd-usbc/lib864/SPIFFS/SPIFFS.cpp.o
+Compiling .pio/build/cyd-usbc/lib620/LittleFS/LittleFS.cpp.o
+src/main.cpp: In function 'bool refreshMatches()':
+src/main.cpp:234:57: warning: possibly dangling reference to a temporary [-Wdangling-reference]
+  234 |     for (JsonObject r : m["matchResults"].as<JsonArray>()) if ((int)(r["resultTypeID"] | 0) == 2) { x.g1 = r["pointsTeam1"] | 0; x.g2 = r["pointsTeam2"] | 0; }
+      |                                                         ^
+src/main.cpp:234:41: note: 'ArduinoJson::V743PB22::detail::MemberProxy<ArduinoJson::V743PB22::JsonObject, ArduinoJson::V743PB22::detail::RamString>' temporary created here
+  234 |     for (JsonObject r : m["matchResults"].as<JsonArray>()) if ((int)(r["resultTypeID"] | 0) == 2) { x.g1 = r["pointsTeam1"] | 0; x.g2 = r["pointsTeam2"] | 0; }
+      |                         ~~~~~~~~~~~~~~~~^
+Archiving .pio/build/cyd-usbc/lib7aa/libFS.a
+Indexing .pio/build/cyd-usbc/lib7aa/libFS.a
+Compiling .pio/build/cyd-usbc/lib831/TFT_eSPI/TFT_eSPI.cpp.o
+Archiving .pio/build/cyd-usbc/lib864/libSPIFFS.a
+Indexing .pio/build/cyd-usbc/lib864/libSPIFFS.a
+Compiling .pio/build/cyd-usbc/libb40/XPT2046_Touchscreen/XPT2046_Touchscreen.cpp.o
+In file included from .pio/libdeps/cyd-usbc/TFT_eSPI/TFT_eSPI.cpp:16:
+.pio/libdeps/cyd-usbc/TFT_eSPI/TFT_eSPI.h:973:8: warning: #warning >>>>------>> TOUCH_CS pin not defined, TFT_eSPI touch functions will not be available! [-Wcpp]
+  973 |       #warning >>>>------>> TOUCH_CS pin not defined, TFT_eSPI touch functions will not be available!
+      |        ^~~~~~~
+Archiving .pio/build/cyd-usbc/lib620/libLittleFS.a
+Indexing .pio/build/cyd-usbc/lib620/libLittleFS.a
+Compiling .pio/build/cyd-usbc/lib59e/AsyncUDP/AsyncUDP.cpp.o
+Archiving .pio/build/cyd-usbc/libb40/libXPT2046_Touchscreen.a
+Indexing .pio/build/cyd-usbc/libb40/libXPT2046_Touchscreen.a
+Compiling .pio/build/cyd-usbc/lib487/Network/NetworkClient.cpp.o
+In file included from .pio/libdeps/cyd-usbc/TFT_eSPI/TFT_eSPI.cpp:24:
+.pio/libdeps/cyd-usbc/TFT_eSPI/Processors/TFT_eSPI_ESP32.c:36:36: error: 'HSPI_HOST' was not declared in this scope; did you mean 'SPI3_HOST'?
+   36 |       spi_host_device_t spi_host = HSPI_HOST;
+      |                                    ^~~~~~~~~
+      |                                    SPI3_HOST
+*** [.pio/build/cyd-usbc/lib831/TFT_eSPI/TFT_eSPI.cpp.o] Error 1
+========================== [FAILED] Took 8.83 seconds ==========================
+
+Processing cyd-st7789 (platform: espressif32; board: esp32dev; framework: arduino)
+--------------------------------------------------------------------------------
+Library Manager: Installing bodmer/TFT_eSPI @ ^2.5.43
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: TFT_eSPI@2.5.43 has been installed!
+Library Manager: Installing git+https://github.com/PaulStoffregen/XPT2046_Touchscreen.git
+git version 2.56.1
+Cloning into '/home/runner/.platformio/.cache/tmp/pkg-installing-omtuojvz'...
+Library Manager: XPT2046_Touchscreen@1.4.0+sha.f956c5d has been installed!
+Library Manager: Installing bblanchon/ArduinoJson @ ^7.0.4
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: ArduinoJson@7.4.3 has been installed!
+Library Manager: Installing tzapu/WiFiManager @ ^2.0.17
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: WiFiManager@2.0.17 has been installed!
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32dev.html
+PLATFORM: Espressif 32 (9.0.0) > Espressif ESP32 Dev Module
+HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - framework-arduinoespressif32 @ 4.40000.0 (4.0.0) 
+ - framework-arduinoespressif32-esp32-libs @ 4.0.0 
+ - tool-esptool @ 2.50400.0 (5.4.0) 
+ - tool-riscv32-esp-elf-gdb @ 12.1.0+20221002 
+ - tool-xtensa-esp-elf-gdb @ 12.1.0+20221002 
+ - toolchain-riscv32-esp @ 15.2.0+20251204 
+ - toolchain-xtensa-esp-elf @ 15.2.0+20251204
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 49 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- TFT_eSPI @ 2.5.43
+|-- XPT2046_Touchscreen @ 1.4.0+sha.f956c5d
+|-- ArduinoJson @ 7.4.3
+|-- WiFiManager @ 2.0.17
+|-- HTTPClient @ 4.0.0
+|-- Preferences @ 4.0.0
+|-- SPI @ 4.0.0
+|-- WiFi @ 4.0.0
+|-- NetworkClientSecure @ 4.0.0
+Building in release mode
+Compiling .pio/build/cyd-st7789/src/main.cpp.o
+Building .pio/build/cyd-st7789/bootloader.bin
+Generating partitions .pio/build/cyd-st7789/partitions.bin
+Compiling .pio/build/cyd-st7789/lib30b/SPI/SPI.cpp.o
+Compiling .pio/build/cyd-st7789/lib7aa/FS/FS.cpp.o
+esptool v5.4.0
+Creating ESP32 image...
+Merged 2 ELF sections.
+Successfully created ESP32 image.
+Compiling .pio/build/cyd-st7789/lib7aa/FS/vfs_api.cpp.o
+In file included from src/main.cpp:18:
+.pio/libdeps/cyd-st7789/TFT_eSPI/TFT_eSPI.h:973:8: warning: #warning >>>>------>> TOUCH_CS pin not defined, TFT_eSPI touch functions will not be available! [-Wcpp]
+  973 |       #warning >>>>------>> TOUCH_CS pin not defined, TFT_eSPI touch functions will not be available!
+      |        ^~~~~~~
+Archiving .pio/build/cyd-st7789/lib30b/libSPI.a
+Indexing .pio/build/cyd-st7789/lib30b/libSPI.a
+Compiling .pio/build/cyd-st7789/lib864/SPIFFS/SPIFFS.cpp.o
+Compiling .pio/build/cyd-st7789/lib620/LittleFS/LittleFS.cpp.o
+src/main.cpp: In function 'bool refreshMatches()':
+src/main.cpp:234:57: warning: possibly dangling reference to a temporary [-Wdangling-reference]
+  234 |     for (JsonObject r : m["matchResults"].as<JsonArray>()) if ((int)(r["resultTypeID"] | 0) == 2) { x.g1 = r["pointsTeam1"] | 0; x.g2 = r["pointsTeam2"] | 0; }
+      |                                                         ^
+src/main.cpp:234:41: note: 'ArduinoJson::V743PB22::detail::MemberProxy<ArduinoJson::V743PB22::JsonObject, ArduinoJson::V743PB22::detail::RamString>' temporary created here
+  234 |     for (JsonObject r : m["matchResults"].as<JsonArray>()) if ((int)(r["resultTypeID"] | 0) == 2) { x.g1 = r["pointsTeam1"] | 0; x.g2 = r["pointsTeam2"] | 0; }
+      |                         ~~~~~~~~~~~~~~~~^
+Archiving .pio/build/cyd-st7789/lib7aa/libFS.a
+Indexing .pio/build/cyd-st7789/lib7aa/libFS.a
+Compiling .pio/build/cyd-st7789/lib77e/TFT_eSPI/TFT_eSPI.cpp.o
+Archiving .pio/build/cyd-st7789/lib864/libSPIFFS.a
+Indexing .pio/build/cyd-st7789/lib864/libSPIFFS.a
+Compiling .pio/build/cyd-st7789/lib08d/XPT2046_Touchscreen/XPT2046_Touchscreen.cpp.o
+In file included from .pio/libdeps/cyd-st7789/TFT_eSPI/TFT_eSPI.cpp:16:
+.pio/libdeps/cyd-st7789/TFT_eSPI/TFT_eSPI.h:973:8: warning: #warning >>>>------>> TOUCH_CS pin not defined, TFT_eSPI touch functions will not be available! [-Wcpp]
+  973 |       #warning >>>>------>> TOUCH_CS pin not defined, TFT_eSPI touch functions will not be available!
+      |        ^~~~~~~
+Archiving .pio/build/cyd-st7789/lib620/libLittleFS.a
+Indexing .pio/build/cyd-st7789/lib620/libLittleFS.a
+Compiling .pio/build/cyd-st7789/lib59e/AsyncUDP/AsyncUDP.cpp.o
+In file included from .pio/libdeps/cyd-st7789/TFT_eSPI/TFT_eSPI.cpp:24:
+.pio/libdeps/cyd-st7789/TFT_eSPI/Processors/TFT_eSPI_ESP32.c:36:36: error: 'HSPI_HOST' was not declared in this scope; did you mean 'SPI3_HOST'?
+   36 |       spi_host_device_t spi_host = HSPI_HOST;
+      |                                    ^~~~~~~~~
+      |                                    SPI3_HOST
+Archiving .pio/build/cyd-st7789/lib08d/libXPT2046_Touchscreen.a
+Indexing .pio/build/cyd-st7789/lib08d/libXPT2046_Touchscreen.a
+Compiling .pio/build/cyd-st7789/lib487/Network/NetworkClient.cpp.o
+*** [.pio/build/cyd-st7789/lib77e/TFT_eSPI/TFT_eSPI.cpp.o] Error 1
+========================== [FAILED] Took 8.86 seconds ==========================
+
+Environment    Status    Duration
+-------------  --------  ------------
+cyd            FAILED    00:01:31.166
+cyd-usbc       FAILED    00:00:08.835
+cyd-st7789     FAILED    00:00:08.865
+==================== 3 failed, 0 succeeded in 00:01:48.865 ====================
