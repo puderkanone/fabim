@@ -3304,6 +3304,7 @@ function twEnd() {
   const best = Math.max(tw.score, Number(store.get('torwand') ?? 0));
   const newBest = tw.score > Number(store.get('torwand') ?? 0) && tw.score > 0;
   store.set('torwand', String(best));
+  checkBadges();
   $('torwand-body').innerHTML = `<div class="qz-end ${tw.score >= 4 ? 'top' : ''}"><b>${tw.score} von 6</b><span>${tw.score === 6 ? 'Perfekt! Alle sechs drin.' : tw.score >= 4 ? 'Stark geschossen!' : tw.score >= 2 ? 'Ordentlich.' : 'Die Torwand ist gemein.'}${newBest ? ' Neuer Bestwert!' : ''}</span></div>
     <p class="qz-best">Dein Bestwert: <b>${best} von 6</b></p><div class="pk-again"><button class="pk-go" data-tw-again>Nochmal ›</button></div>`;
 }
@@ -3465,7 +3466,7 @@ function mgrSaveDraft() {
   team.name = (($('mgr-name')?.value || d.name) ?? '').trim().slice(0, 24) || 'Mein Team';
   team.versions = team.versions.filter(v => v.from < from).concat({ from, ids:[...d.ids] });
   team.meta = Object.fromEntries(Object.entries({ ...team.meta, ...d.meta }).filter(([id]) => team.versions.some(v => v.ids.includes(id))));
-  mgrAll[lg] = team; mgrSave(); mgr.draft = null;
+  mgrAll[lg] = team; mgrSave(); mgr.draft = null; checkBadges();
   renderManager();
 }
 async function mgrShare() {
@@ -3549,7 +3550,9 @@ const BADGES = [
   ['pk', '🥅', 'Vom Punkt', 'Ein Elfmeter-Duell gewonnen'],
   ['cup', '🏆', 'Pokalsieger', 'Den Elfmeter-Pokal gewonnen'],
   ['archive', '🕰️', 'Zeitreisender', 'Eine frühere Saison angesehen'],
-  ['backup', '💾', 'Auf Nummer sicher', 'Eine Datensicherung gespeichert']
+  ['backup', '💾', 'Auf Nummer sicher', 'Eine Datensicherung gespeichert'],
+  ['manager', '📋', 'Trainerbank', 'Ein Manager-Team aufgestellt'],
+  ['torwand', '🎯', 'Torwandkönig', 'An der Torwand mindestens 4 von 6 getroffen']
 ];
 const badges = (() => { try { return JSON.parse(store.get('badges') ?? '{}') ?? {}; } catch { return {}; } })();
 function unlock(id) {
@@ -3575,6 +3578,8 @@ function checkBadges() {
     if (pk.wins) unlock('pk');
     if (pk.cups) unlock('cup');
     if (data.archive) unlock('archive');
+    if (Object.keys(mgrAll).length) unlock('manager');
+    if (Number(store.get('torwand') ?? 0) >= 4) unlock('torwand');
   } catch {}
 }
 const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => badges[b[0]]).length} von ${BADGES.length}</small></h3>
@@ -3664,6 +3669,7 @@ function openWeek() {
       ${w.next ? statRow('Als Nächstes', `<span class="st-many">${esc(short(w.next.team1))} – ${esc(short(w.next.team2))}</span>`, `${dateShort(kickoff(w.next))}`) : ''}
       ${statRow('Deine Tipps', `<span class="st-many">${w.rated.length} ${w.rated.length === 1 ? 'Spiel' : 'Spiele'} gewertet · ${w.full} Volltreffer</span>`, `${w.pts} Pkt.`)}
       ${statRow('Quiz-Bestwert', `<span class="st-many">${w.quiz ? `${w.quiz.played} ${w.quiz.played === 1 ? 'Runde' : 'Runden'} gespielt` : 'noch nicht gespielt'}</span>`, w.quiz ? `${w.quiz.best}/10` : '–')}
+      ${mgrAll[data.league] ? statRow('Manager-Team', `<span class="st-many">${esc(mgrAll[data.league].name)}</span>`, '<button class="tipp-act" data-mgr-open>Ansehen ›</button>') : ''}
       ${statRow('Elfmeter-Duell', `<span class="st-many">${w.pk.duels} Duelle${w.pk.cups ? ` · ${w.pk.cups} Pokale` : ''}</span>`, `${w.pk.wins} Siege`)}
     </ul>
     ${badgesHtml()}
