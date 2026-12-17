@@ -24,6 +24,7 @@ self.addEventListener('fetch', e => {
   const { request } = e;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  if (url.pathname.includes('/esp32/firmware/')) return;   // Firmware-Dateien nicht im Offline-Speicher ablegen
   if (url.origin === location.origin) e.respondWith(fresh(request, PAGE, request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html')));
   else if (DATA_HOSTS.test(url.hostname)) e.respondWith(fresh(request, DATA));
 });

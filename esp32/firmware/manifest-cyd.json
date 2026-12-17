@@ -1,0 +1,16 @@
+{
+  "name": "Bundesliga-Tafel (Original (Micro-USB))",
+  "version": "1.0",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "tafel-cyd.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

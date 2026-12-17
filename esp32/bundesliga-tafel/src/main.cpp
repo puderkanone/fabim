@@ -18,6 +18,7 @@
 #include <TFT_eSPI.h>
 #include <XPT2046_Touchscreen.h>
 #include <time.h>
+#include <initializer_list>
 #include "certs.h"
 
 // ---------- Anschlüsse des CYD ----------
@@ -49,7 +50,7 @@ Preferences prefs;
 String league = "bl1";     // bl1 oder bl2
 String favName = "";       // z. B. „Dortmund“
 bool soundOn = true;
-bool insecure = false;     // nur falls die Zertifikatsprüfung scheitert (wird oben rechts angezeigt)
+bool insecure = false;     // nur per Schalter in den Einstellungen (dann steht oben rechts ein „!“)
 
 struct Match {
   uint32_t id;
@@ -146,11 +147,28 @@ void ledClub(const String &name) {
   else led(1, 0, 0);   // die meisten Vereine sind rot
 }
 
-void beep(int f, int ms) { if (soundOn) { tone(SPEAKER, f, ms); delay(ms + 20); } }
-void goalSound(bool ours) {
+// Töne laufen nebenher (ohne delay), damit Touch und Anzeige nicht hängen.
+struct Note { int f, ms; };
+Note melody[8];
+int melLen = 0, melPos = 0;
+unsigned long melNext = 0;
+void playMelody(std::initializer_list<Note> notes) {
   if (!soundOn) return;
-  if (ours) { int n[] = { 523, 659, 784, 1047, 784, 1047 }; for (int f : n) beep(f, 140); }
-  else { beep(330, 250); beep(262, 400); }
+  melLen = 0; for (const Note &n : notes) if (melLen < 8) melody[melLen++] = n;
+  melPos = 0; melNext = 0;
+}
+void updateSound() {
+  if (!melLen || millis() < melNext) return;
+  if (melPos >= melLen) { noTone(SPEAKER); melLen = 0; return; }
+  noTone(SPEAKER);
+  if (melody[melPos].f) tone(SPEAKER, melody[melPos].f);
+  melNext = millis() + melody[melPos].ms;
+  melPos++;
+}
+void beep(int f, int ms) { playMelody({ { f, ms } }); }
+void goalSound(bool ours) {
+  if (ours) playMelody({ { 523, 140 }, { 659, 140 }, { 784, 140 }, { 1047, 220 }, { 0, 60 }, { 784, 140 }, { 1047, 360 } });
+  else playMelody({ { 330, 250 }, { 262, 420 } });
 }
 
 // ---------- Daten holen ----------
@@ -162,10 +180,10 @@ bool fetchJson(const String &path, JsonDocument &doc, JsonDocument &filter) {
   http.setTimeout(15000);
   if (!http.begin(client, "https://api.openligadb.de" + path)) { status = "keine Verbindung"; return false; }
   int code = http.GET();
-  if (code <= 0 && !insecure) {
-    // Zertifikat nicht prüfbar (z. B. neue Kette): einmal ohne Prüfung versuchen und das anzeigen
-    http.end(); insecure = true;
-    return fetchJson(path, doc, filter);
+  if (code <= 0) {
+    // Ohne gültige Uhrzeit scheitert jede Zertifikatsprüfung; sonst ist es ein echter Verbindungs- oder Zertifikatsfehler.
+    status = timeReady() ? "HTTPS-Fehler " + String(code) : "Uhrzeit fehlt";
+    http.end(); return false;
   }
   if (code != 200) { status = "Fehler " + String(code); http.end(); return false; }
   DeserializationError err = deserializeJson(doc, http.getStream(), DeserializationOption::Filter(filter));
@@ -388,13 +406,15 @@ WiFiManager wm;
 WiFiManagerParameter pLeague("liga", "Liga (bl1 oder bl2)", "bl1", 4);
 WiFiManagerParameter pFav("verein", "Mein Verein (z. B. Dortmund)", "", 30);
 WiFiManagerParameter pSound("ton", "Ton bei Toren (1 = an, 0 = aus)", "1", 2);
+WiFiManagerParameter pInsecure("unsicher", "Nur bei Problemen: HTTPS ohne Zertifikatsprüfung (1 = ja, 0 = nein)", "0", 2);
 
 void saveParams() {
   String l = String(pLeague.getValue()); l.trim(); l.toLowerCase();
   league = l == "bl2" ? "bl2" : "bl1";
   favName = String(pFav.getValue()); favName.trim();
   soundOn = String(pSound.getValue()) != "0";
-  prefs.putString("liga", league); prefs.putString("verein", favName); prefs.putBool("ton", soundOn);
+  insecure = String(pInsecure.getValue()) == "1";
+  prefs.putString("liga", league); prefs.putString("verein", favName); prefs.putBool("ton", soundOn); prefs.putBool("unsicher", insecure);
   favId = 0;
 }
 void portalScreen(WiFiManager *) {
@@ -422,6 +442,8 @@ void setup() {
   league = prefs.getString("liga", "bl1");
   favName = prefs.getString("verein", "");
   soundOn = prefs.getBool("ton", true);
+  insecure = prefs.getBool("unsicher", false);
+  pInsecure.setValue(insecure ? "1" : "0", 2);
   pLeague.setValue(league.c_str(), 4); pFav.setValue(favName.c_str(), 30); pSound.setValue(soundOn ? "1" : "0", 2);
 
   tft.fillScreen(C_BG); header("Bundesliga-Tafel", "");
@@ -432,7 +454,7 @@ void setup() {
   while (digitalRead(BOOT_BTN) == LOW) { if (millis() - t0 > 3000) { reset = true; break; } delay(20); }
   if (reset) { wm.resetSettings(); prefs.clear(); tft.drawString("Einstellungen geloescht", 160, 160, 2); delay(1500); }
 
-  wm.addParameter(&pLeague); wm.addParameter(&pFav); wm.addParameter(&pSound);
+  wm.addParameter(&pLeague); wm.addParameter(&pFav); wm.addParameter(&pSound); wm.addParameter(&pInsecure);
   wm.setSaveParamsCallback(saveParams);
   wm.setAPCallback(portalScreen);
   wm.setConfigPortalTimeout(600);
@@ -458,6 +480,7 @@ void handleTouch() {
 }
 
 void loop() {
+  updateSound();
   handleTouch();
   unsigned long now = millis();
   if (WiFi.status() == WL_CONNECTED && timeReady()) {

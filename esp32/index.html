@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bundesliga-Tafel für den ESP32 installieren</title>
+<meta name="description" content="Die Bundesliga auf einem kleinen Touch-Display: per USB direkt aus dem Browser auf das ESP32 Cheap Yellow Display aufspielen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&display=swap" rel="stylesheet">
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+  :root { --paper:oklch(0.965 0.003 250); --card:#fff; --ink:oklch(0.2 0.01 260); --muted:oklch(0.46 0.01 260); --line:oklch(0.87 0.006 250); --accent:oklch(0.56 0.22 30); --soft:oklch(0.94 0.004 250); --f:"Archivo", "Arial Narrow", sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:500 16px/1.5 var(--f); }
+  main { max-width:860px; margin:0 auto; padding:28px 20px 60px; }
+  h1 { margin:0; font:italic 900 extra-condensed clamp(2.6rem, 8vw, 4.6rem)/.9 var(--f); text-transform:uppercase; }
+  h1 span { color:var(--accent); }
+  h2 { margin:34px 0 10px; font:italic 900 extra-condensed 30px/1 var(--f); text-transform:uppercase; }
+  .lead { font-size:18px; max-width:60ch; color:var(--muted); }
+  .back { display:inline-block; margin-bottom:18px; color:var(--ink); font-weight:800; }
+  .views { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; margin-top:18px; }
+  .screen { aspect-ratio:4 / 3; border:6px solid #222; border-radius:10px; background:#08080a; color:#fff; overflow:hidden; font:600 11px/1.25 var(--f); }
+  .screen header { padding:5px 8px; background:#e8202a; font:italic 900 16px/1 var(--f); display:flex; justify-content:space-between; }
+  .screen header small { font:600 10px/1.4 var(--f); }
+  .screen ul { margin:0; padding:2px 8px; list-style:none; }
+  .screen li { display:grid; grid-template-columns:3.6em 1fr 2.4em 1fr; gap:4px; padding:3px 0; border-bottom:1px solid #222; }
+  .screen li span:nth-child(2) { text-align:right; }
+  .screen li b { text-align:center; }
+  .screen .live { color:#2ee66b; }
+  .screen.goal { display:grid; place-items:center; align-content:center; gap:6px; background:#0a8a2a; text-align:center; }
+  .screen.goal b { font:italic 900 46px/1 var(--f); }
+  .screen.goal span { font:700 16px/1 var(--f); }
+  .card { padding:18px 20px; border:2px solid var(--ink); border-radius:8px; background:var(--card); box-shadow:5px 5px 0 var(--ink); }
+  .variants { display:grid; gap:12px; }
+  .variant { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:6px 16px; align-items:center; padding:14px 16px; border:1.5px solid var(--line); border-radius:8px; background:var(--card); }
+  .variant b { font-size:17px; }
+  .variant small { grid-column:1; color:var(--muted); }
+  esp-web-install-button { grid-row:span 2; }
+  esp-web-install-button button[slot="activate"] { padding:11px 18px; border:0; border-radius:4px; background:var(--accent); color:#fff; font:italic 900 18px/1 var(--f); text-transform:uppercase; cursor:pointer; box-shadow:3px 3px 0 var(--ink); }
+  .warn { padding:12px 14px; border-radius:8px; background:oklch(0.94 0.05 40); }
+  ol li { margin-bottom:6px; }
+  code { padding:1px 5px; border-radius:4px; background:var(--soft); }
+  a { color:inherit; text-underline-offset:3px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">‹ Zur Fußball-Seite</a>
+  <h1>Bundesliga-<span>Tafel</span></h1>
+  <p class="lead">Die Bundesliga auf einem kleinen Touch-Display für den Schreibtisch: Spieltag mit Live-Stand, Tabelle, dein Verein mit Countdown und Tor-Alarm mit Licht und Ton. Für das ESP32 „Cheap Yellow Display“ (ESP32-2432S028R).</p>
+
+  <div class="views" aria-label="So sieht die Tafel aus (Vorschau)">
+    <div class="screen" role="img" aria-label="Ansicht Spieltag"><header>14. Spieltag <small>Stand 15:47</small></header><ul>
+      <li><span class="live">live</span><span>Bayern</span><b class="live">2:1</b><span>Bremen</span></li>
+      <li><span class="live">live</span><span>Leverkusen</span><b class="live">0:0</b><span>Frankfurt</span></li>
+      <li><span>Ende</span><span>Mainz</span><b>1:3</b><span>Koeln</span></li>
+      <li><span>Sa 18:30</span><span>Leipzig</span><b>-:-</b><span>Dortmund</span></li></ul></div>
+    <div class="screen" role="img" aria-label="Ansicht Tabelle"><header>Tabelle 1-9 <small>Stand 15:47</small></header><ul>
+      <li><span>1.</span><span style="text-align:left">Dortmund</span><b></b><span style="text-align:right">30</span></li>
+      <li><span>2.</span><span style="text-align:left">Leverkusen</span><b></b><span style="text-align:right">28</span></li>
+      <li><span>3.</span><span style="text-align:left">Freiburg</span><b></b><span style="text-align:right">27</span></li>
+      <li><span>4.</span><span style="text-align:left">Bayern</span><b></b><span style="text-align:right">26</span></li></ul></div>
+    <div class="screen goal" role="img" aria-label="Tor-Alarm"><b>TOR!</b><span>Bayern 2:1 Bremen</span><small>Kane 63. Min</small></div>
+  </div>
+
+  <h2>Mit einem Klick installieren</h2>
+  <div class="card">
+    <ol>
+      <li>Das Display per <b>USB-Datenkabel</b> an den PC stecken.</li>
+      <li>Diese Seite in <b>Chrome oder Edge am PC</b> öffnen (nicht am Handy, nicht in Firefox oder Safari).</li>
+      <li>Unten deine Variante wählen und auf <b>Installieren</b> klicken, dann den Anschluss auswählen (meist „USB-SERIAL CH340“).</li>
+      <li>Nach etwa einer Minute startet die Tafel. Weiter bei „Einrichten am Handy“.</li>
+    </ol>
+    <div class="variants">
+      <div class="variant"><b>Original (meist Micro-USB)</b><small>Die häufigste Version des Displays.</small>
+        <esp-web-install-button manifest="firmware/manifest-cyd.json"><button slot="activate">Installieren</button><span slot="unsupported">Bitte Chrome oder Edge am PC nutzen.</span><span slot="not-allowed">Nur über https möglich.</span></esp-web-install-button></div>
+      <div class="variant"><b>USB-C</b><small>Wenn bei „Original“ die Farben invertiert aussehen.</small>
+        <esp-web-install-button manifest="firmware/manifest-cyd-usbc.json"><button slot="activate">Installieren</button><span slot="unsupported">Bitte Chrome oder Edge am PC nutzen.</span></esp-web-install-button></div>
+      <div class="variant"><b>USB-C mit ST7789</b><small>Wenn die Anzeige bei den anderen leer oder verschoben bleibt.</small>
+        <esp-web-install-button manifest="firmware/manifest-cyd-st7789.json"><button slot="activate">Installieren</button><span slot="unsupported">Bitte Chrome oder Edge am PC nutzen.</span></esp-web-install-button></div>
+    </div>
+    <p class="warn">Wird das Board nicht erkannt? Dann fehlt der USB-Treiber <b>CH340</b>: <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html" target="_blank" rel="noopener">beim Hersteller WCH herunterladen</a>, installieren, Board neu einstecken. Hilft das nicht: beim Verbinden die <b>BOOT</b>-Taste auf dem Board gedrückt halten.</p>
+  </div>
+
+  <h2>Einrichten am Handy</h2>
+  <ol>
+    <li>Die Tafel zeigt „Einrichtung“. Am Handy das WLAN <b>„Bundesliga-Tafel“</b> wählen.</li>
+    <li>Die Einrichtungsseite öffnet sich von selbst (sonst <code>192.168.4.1</code> aufrufen).</li>
+    <li>„Configure WiFi“, dein Heim-WLAN und Passwort wählen, dazu <b>Liga</b> (<code>bl1</code> oder <code>bl2</code>), <b>Mein Verein</b> (z. B. <code>Dortmund</code>) und <b>Ton</b>.</li>
+    <li>Speichern, fertig. Neu einrichten: beim Einschalten die BOOT-Taste 3 Sekunden halten.</li>
+  </ol>
+
+  <h2>Was du brauchst</h2>
+  <p>ESP32-2432S028R („Cheap Yellow Display“), ein USB-Datenkabel, ein USB-Netzteil und optional einen kleinen 8-Ω-Lautsprecher mit JST-1,25-mm-Stecker für den Torjubel. Programm, Anleitung und Quelltext: <a href="https://github.com/puderkanone/fabim/tree/main/esp32/bundesliga-tafel" target="_blank" rel="noopener">auf GitHub</a>.</p>
+  <p style="color:var(--muted);font-size:14px">Daten: OpenLigaDB. Installation mit ESP Web Tools. Die Vorschau oben ist nachgebaut, auf dem Gerät sieht es ähnlich aus.</p>
+</main>
+</body>
+</html>

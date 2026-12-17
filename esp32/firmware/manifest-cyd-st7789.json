@@ -1,0 +1,16 @@
+{
+  "name": "Bundesliga-Tafel (USB-C mit ST7789)",
+  "version": "1.0",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "tafel-cyd-st7789.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

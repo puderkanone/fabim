@@ -1,0 +1,61 @@
+# Baut das Programm der ESP32-Bundesliga-Tafel bei jeder Änderung (kostenlos auf GitHub, ohne Installation am PC).
+# Die fertigen Abbilder landen in esp32/firmware/ und werden über GitHub Pages für den Web-Installer bereitgestellt.
+# Schlägt der Bau fehl, liegt das Protokoll in esp32/firmware/build-log.txt.
+name: ESP32-Tafel bauen
+on:
+  push:
+    branches: [main]
+    paths: ['esp32/bundesliga-tafel/src/**', 'esp32/bundesliga-tafel/platformio.ini', '.github/workflows/esp32.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: esp32-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('esp32/bundesliga-tafel/platformio.ini') }}
+      - name: PlatformIO installieren
+        run: pip install --upgrade platformio
+      - name: Kompilieren (alle drei Display-Varianten)
+        working-directory: esp32/bundesliga-tafel
+        run: |
+          set -o pipefail
+          mkdir -p ../firmware
+          pio run -e cyd -e cyd-usbc -e cyd-st7789 2>&1 | tee ../firmware/build-log.txt
+      - name: Ein-Datei-Abbilder für den Web-Installer
+        working-directory: esp32/bundesliga-tafel
+        run: |
+          BOOT0=$(find ~/.platformio/packages/framework-arduinoespressif32 -name boot_app0.bin | head -1)
+          ESPTOOL=$(find ~/.platformio/packages/tool-esptoolpy -name esptool.py | head -1)
+          for e in cyd cyd-usbc cyd-st7789; do
+            B=.pio/build/$e
+            python "$ESPTOOL" --chip esp32 merge_bin -o ../firmware/tafel-$e.bin --flash_mode dio --flash_freq 40m --flash_size 4MB \
+              0x1000 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 "$BOOT0" 0x10000 $B/firmware.bin
+          done
+          echo "Gebaut am $(date -u +%Y-%m-%dT%H:%MZ) aus ${GITHUB_SHA::7}" > ../firmware/build-log.txt
+          ls -la ../firmware
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: esp32-firmware
+          path: esp32/firmware/
+      - name: Ergebnis veröffentlichen (auch bei Fehlern, dann mit Protokoll)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add esp32/firmware/
+          git diff --cached --quiet && exit 0
+          git commit -m "ESP32-Tafel: Bau ${{ job.status }} (${GITHUB_SHA::7})"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 8; done
