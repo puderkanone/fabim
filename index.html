@@ -141,6 +141,12 @@
   dialog#search::backdrop, dialog#week::backdrop { background:oklch(0.1 0.01 260 / .55); }
   #week-title span { color:var(--accent); }
   .search-field { display:flex; align-items:center; gap:10px; margin-top:14px; padding:0 14px; height:54px; border:2px solid var(--ink); border-radius:8px; background:var(--card); }
+  .mic { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; color:var(--ink); }
+  .mic:hover { background:var(--soft); }
+  .mic.on { background:var(--accent); color:#fff; animation:pulse 1.2s ease-in-out infinite; }
+  .mic[hidden] { display:none; }
+  .sr-answer { margin:14px 0 4px; padding:14px 16px; border:2px solid var(--ink); border-radius:8px; background:var(--card); }
+  .sr-answer p { margin:0 0 10px; font-size:17px; line-height:1.45; }
   .search-field input { flex:1; min-width:0; height:100%; border:0; background:none; color:var(--ink); font:600 18px/1 var(--f); outline:none; }
   .search-field:focus-within { outline:3px solid var(--accent); outline-offset:2px; }
   .search-hint { margin:8px 0 6px; color:var(--muted); font-size:13px; }
@@ -1320,6 +1326,7 @@
   <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 5.1 5.1"/></symbol>
   <symbol id="i-week" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m8.5 15 2.2 2.2 4.8-4.7"/></symbol>
   <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14m-4-4 4 4-4 4"/><path d="M20 16H6m4 4-4-4 4-4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
   <symbol id="cross" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 <div class="board">
@@ -1414,6 +1421,9 @@
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-phone"/></svg></i>Extras</h3><ul>
       <li><b>Als App</b> auf den Startbildschirm, zeigt ohne Internet den letzten Stand</li>
       <li><b>Teilen</b>: jeder Verein und jedes Spiel hat einen eigenen Link</li>
+      <li><b>Fragen stellen</b>: in der Suche tippen oder sprechen, z. B. „Wie hat Dortmund gespielt?“, die Antwort wird vorgelesen</li>
+      <li><b>App-Kurzbefehle</b>: als App installiert lange aufs Symbol drücken, dann direkt zu Konferenz, Saison-Story, Suche oder Elfmeter</li>
+      <li><b>ESP32-Tafel</b>: die Bundesliga auf einem kleinen Touch-Display für den Schreibtisch, <a href="https://github.com/puderkanone/fabim/tree/main/esp32/bundesliga-tafel" target="_blank" rel="noopener">Programm und Anleitung</a></li>
       <li><b>Daten sichern</b>: Tipps, Verein und Bestwerte als Datei mitnehmen, etwa aufs neue Handy</li>
       <li><b>Suche</b> oben: Verein oder Spieler eintippen, Fenster geht direkt auf</li>
       <li><b>Deine Woche</b>: dein Verein, deine Tipp-Punkte und Bestwerte der letzten 7 Tage, auch als Bild</li>
@@ -1434,8 +1444,8 @@
 </dialog>
 <dialog id="search" aria-labelledby="search-title">
   <div class="nt-head"><h2 id="search-title">Suche</h2><button class="round" data-search-close aria-label="Schließen">×</button></div>
-  <label class="search-field"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="search-q" type="search" placeholder="Verein oder Spieler, z. B. Musiala" autocomplete="off" enterkeyhint="search" aria-describedby="search-hint"></label>
-  <p class="search-hint" id="search-hint">Vereine aus dem gewählten Wettbewerb, Spieler aus der ganzen Fußballwelt (ESPN).</p>
+  <label class="search-field"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="search-q" type="search" placeholder="Verein, Spieler oder Frage" autocomplete="off" enterkeyhint="search" aria-describedby="search-hint"><button class="mic" id="mic" data-mic hidden aria-label="Frage sprechen" title="Frage sprechen"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></button></label>
+  <p class="search-hint" id="search-hint">Vereine und Spieler suchen oder einfach fragen: „Wie hat Dortmund gespielt?“, „Wann spielt Bayern?“, „Wer ist Tabellenführer?“</p>
   <div id="search-results" aria-live="polite"></div>
 </dialog>
 <dialog id="backup" aria-labelledby="backup-title">
@@ -2653,11 +2663,65 @@ function openSearch() {
   $('search-q').value = '';
   $('search-results').innerHTML = '';
   $('search-q').focus();
+  $('mic').hidden = !SR;
 }
-function runSearch(q) {
+/* ---------- Fragen in Alltagssprache (getippt oder gesprochen) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const isQuestion = q => /\?\s*$/.test(q) || /^(wie|wann|wer|was|gegen|hat|spielt|ist|welche|wo)\b/i.test(q.trim());
+function answerQuestion(q) {
+  const n = norm(q), now = new Date();
+  const teams = Object.values(data.teams).sort((a, b) => b.teamName.length - a.teamName.length);
+  const team = teams.find(t => [t.teamName, t.shortName].some(x => x && norm(x).length > 2 && n.includes(norm(x))))
+    ?? teams.find(t => norm(t.teamName).split(/\s+/).some(w => w.length > 4 && n.includes(w)));
+  const lg = LEAGUE_NAME[data.league];
+  if (!team && /tabellenf|spitze|erster|vorne|oben|tabelle/.test(n) && data.table.length && data.league !== 'dfb') {
+    const [a, b, c] = data.table;
+    return `In der ${lg} führt ${a.teamName} mit ${a.points} Punkten, vor ${b.teamName} mit ${b.points} und ${c.teamName} mit ${c.points}.`;
+  }
+  if (!team && /letzter|abstieg|ende der tabelle|schlusslicht/.test(n) && data.table.length && data.league !== 'dfb') {
+    const z = data.table.at(-1);
+    return `Letzter der ${lg} ist ${z.teamName} mit ${z.points} Punkten.`;
+  }
+  if (!team && /heute|live|lauft|gerade/.test(n)) {
+    const today = data.matches.filter(m => berlinDay(kickoff(m)) === berlinDay(now));
+    if (!today.length) { const next = data.matches.filter(m => !isDone(m) && kickoff(m) > now).sort((x, y) => kickoff(x) - kickoff(y))[0];
+      return next ? `Heute spielt in der ${lg} niemand. Weiter geht es ${dateShort(kickoff(next))} um ${clock(kickoff(next))} Uhr mit ${short(next.team1)} gegen ${short(next.team2)}.` : `Heute spielt in der ${lg} niemand.`; }
+    return `Heute in der ${lg}: ` + today.map(m => { const ns = nowState(m); return ns.st === 'pre' ? `${short(m.team1)} gegen ${short(m.team2)} um ${clock(kickoff(m))}` : `${short(m.team1)} ${ns.s1} zu ${ns.s2} ${short(m.team2)}${ns.st === 'live' ? ', läuft' : ''}`; }).join('; ') + '.';
+  }
+  if (!team) return null;
+  const id = team.teamId, games = teamGames(id), place = data.positions[id], row = data.table.find(r => r.teamInfoId === id);
+  const live = games.find(m => nowState(m).st === 'live'), last = games.filter(isDone).at(-1), next = games.find(m => !isDone(m) && kickoff(m) > now);
+  const vs = m => m.team1.teamId === id ? `gegen ${short(m.team2)}` : `bei ${short(m.team1)}`;
+  const tab = place && row ? ` ${short(team)} steht auf Platz ${place} mit ${row.points} Punkten.` : '';
+  if (live) { const ns = nowState(live); return `${short(team)} spielt gerade ${vs(live)}, Stand ${ns.s1} zu ${ns.s2}.${tab}`; }
+  if (/wann|nachst|gegen wen|naechst|spielt/.test(n) && !/gespielt/.test(n)) return next ? `${short(team)} spielt als Nächstes ${dateShort(kickoff(next))} um ${clock(kickoff(next))} Uhr ${vs(next)}.${tab}` : `Für ${short(team)} steht in dieser Saison kein Spiel mehr an.${tab}`;
+  if (last) { const o = outcome(last, id); return `${short(team)} hat zuletzt ${vs(last)} ${o.own} zu ${o.other} ${o.letter === 'S' ? 'gewonnen' : o.letter === 'U' ? 'unentschieden gespielt' : 'verloren'}.${tab}${next ? ` Nächstes Spiel: ${dateShort(kickoff(next))} ${vs(next)}.` : ''}`; }
+  return `${short(team)} hat in dieser Saison noch nicht gespielt.${tab}`;
+}
+function speak(text) {
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 1.02; speechSynthesis.speak(u); } catch {}
+}
+let listening = null;
+function listen() {
+  if (!SR || listening) return;
+  const r = new SR(); listening = r;
+  r.lang = 'de-DE'; r.interimResults = true; r.maxAlternatives = 1;
+  $('mic').classList.add('on');
+  r.onresult = e => { const t = [...e.results].map(x => x[0].transcript).join(''); $('search-q').value = t; if (e.results[e.results.length - 1].isFinal) runSearch(t, true); };
+  r.onerror = e => { if (e.error === 'not-allowed') $('search-results').innerHTML = '<p class="sr-wait">Das Mikrofon ist nicht freigegeben. Du kannst die Frage auch eintippen.</p>'; };
+  r.onend = () => { listening = null; $('mic').classList.remove('on'); };
+  r.start();
+}
+function runSearch(q, spoken = false) {
   const box = $('search-results'), want = norm(q).trim(), seq = ++searchSeq;
   clearTimeout(searchTimer);
   if (want.length < 2) { box.innerHTML = ''; return; }
+  if (isQuestion(q) || spoken) {
+    const ans = answerQuestion(q) ?? 'Das habe ich nicht verstanden. Frag zum Beispiel: „Wie hat Dortmund gespielt?“, „Wann spielt Bayern?“ oder „Wer ist Tabellenführer?“';
+    box.innerHTML = `<div class="sr-answer" role="status"><p>${esc(ans)}</p><button class="tipp-act" data-speak="${esc(ans)}">Vorlesen</button></div>`;
+    if (spoken) speak(ans);
+    return;
+  }
   const clubs = Object.values(data.teams).filter(t => norm(`${t.teamName} ${t.shortName}`).includes(want)).slice(0, 8);
   const clubHtml = clubs.length ? `<h3 class="sr-h">Vereine · ${LEAGUE_NAME[data.league]}</h3><ul class="sr-list">${clubs.map(t => `<li><button class="sr-item" data-search-club="${t.teamId}">${crest(t)}<span><b>${esc(t.teamName)}</b><small>${data.positions[t.teamId] ? `Platz ${data.positions[t.teamId]}` : LEAGUE_NAME[data.league]}</small></span></button></li>`).join('')}</ul>` : '';
   box.innerHTML = `${clubHtml}<h3 class="sr-h">Spieler</h3><p class="sr-wait">Suche läuft …</p>`;
@@ -4850,6 +4914,12 @@ async function load() {
     else syncHash();
     checkBadges();
     renderNews();
+    // App-Kurzbefehle (lange auf das App-Symbol drücken): ?app=konf | story | search | elfer
+    if (!window.appShortcutDone) {
+      window.appShortcutDone = true;
+      const app = new URLSearchParams(location.search).get('app');
+      if (app === 'konf') openKonf(); else if (app === 'story') openWrapped(0); else if (app === 'search') openSearch(); else if (app === 'elfer') openSim();
+    }
     if (tippInvite?.league === league) { const inv = tippInvite; tippInvite = null; openFriends(inv); }
     if (fromLink?.league === league) {
       const p = fromLink; fromLink = null;
@@ -4877,6 +4947,8 @@ document.addEventListener('click', e => {
   else if ('featOpen' in d) { renderCredits(); $('features').showModal(); }
   else if (d.player) { if (data) openSheet({ type:'player', id:Number(d.player), name:d.name, league:data.league }, true); }
   else if ('searchOpen' in d) openSearch();
+  else if ('mic' in d) listen();
+  else if (d.speak) speak(d.speak);
   else if ('searchClose' in d) $('search').close();
   else if (d.searchPlayer) { $('search').close(); if (data) openSheet({ type:'player', id:Number(d.searchPlayer), name:d.name, league:data.league }); }
   else if (d.searchClub) { $('search').close(); if (data?.teams[d.searchClub]) openSheet({ type:'club', id:Number(d.searchClub) }); }
@@ -5026,8 +5098,9 @@ $('mode-more').addEventListener('change', e => { tableMode = e.target.value || '
 $('ds-range').addEventListener('input', e => { const v = Number(e.target.value); tableDay = v >= Number(e.target.max) ? null : v; renderTable(); });
 $('backup-file').addEventListener('change', e => { const f = e.target.files?.[0]; if (f) readBackup(f); e.target.value = ''; });
 $('backup').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
-$('search-q').addEventListener('input', e => runSearch(e.target.value));
-$('search').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'search-q') { e.preventDefault(); $('search-results').querySelector('.sr-item')?.click(); } });
+$('search-q').addEventListener('input', e => { if (!isQuestion(e.target.value)) runSearch(e.target.value); });
+$('search').addEventListener('close', () => { try { listening?.abort(); speechSynthesis.cancel(); } catch {} });
+$('search').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'search-q') { e.preventDefault(); if (isQuestion(e.target.value)) runSearch(e.target.value); else $('search-results').querySelector('.sr-item')?.click(); } });
 for (const dlg of ['search', 'week']) $(dlg).addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('quiz').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 // Antworten auch mit den Tasten 1 bis 4.

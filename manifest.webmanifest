@@ -1,7 +1,7 @@
 {
   "name": "Fußball – Bundesliga und Champions League",
   "short_name": "Fußball",
-  "description": "Live-Stand, Tabelle, Prognose, Tippspiel und Simulator für 1. und 2. Bundesliga und Champions League.",
+  "description": "Live-Stand, Tabelle, Prognose, Tippspiel, Nachrichten, Transfers und Spiele für 1. und 2. Bundesliga, Champions League und DFB-Pokal.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
@@ -9,8 +9,73 @@
   "background_color": "#f4f5f8",
   "theme_color": "#f4f5f8",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Konferenz",
+      "short_name": "Konferenz",
+      "description": "Alle Spiele des Tages groß",
+      "url": "./?app=konf",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Mein Verein",
+      "short_name": "Mein Verein",
+      "description": "Saison-Story deines Vereins",
+      "url": "./?app=story",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Suche",
+      "short_name": "Suche",
+      "description": "Verein oder Spieler suchen, Frage stellen",
+      "url": "./?app=search",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Elfmeter-Duell",
+      "short_name": "Elfmeter",
+      "description": "Selbst schießen und halten",
+      "url": "./?app=elfer",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
