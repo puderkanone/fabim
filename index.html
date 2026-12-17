@@ -220,6 +220,41 @@
   .cmp-table td { text-align:center !important; font-weight:600; }
   .cmp-table th { text-align:center !important; }
   .cmp-table td.better { font-weight:900; color:var(--accent); }
+  dialog#manager { width:min(680px, 96vw); max-height:94dvh; padding:20px 22px 22px; border:2px solid var(--ink); border-radius:8px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
+  dialog#manager::backdrop { background:oklch(0.1 0.01 260 / .55); }
+  #mgr-title span { color:var(--accent); }
+  .mgr-rules { margin:0 0 16px; padding-left:18px; display:grid; gap:4px; font-size:14px; color:var(--muted); }
+  .mgr-head { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:10px; margin:12px 0; }
+  .mgr-head .st-kicker { display:block; color:var(--muted); }
+  .mgr-total { display:block; font:italic 900 extra-condensed 56px/1 var(--f); color:var(--accent); }
+  .mgr-total small { font:700 16px/1 var(--f); color:var(--muted); }
+  .mgr-sub { color:var(--muted); font-size:13px; }
+  .mgr-acts { display:flex; gap:8px; }
+  .mgr-pitch { display:grid; gap:10px; padding:16px 8px; border-radius:8px; background:repeating-linear-gradient(0deg, #2f8a45 0 32px, #2b7f40 32px 64px); }
+  .mgr-line { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin:0; padding:0; list-style:none; }
+  .mgr-line { flex-wrap:nowrap; }
+  .mgr-line li { display:grid; justify-items:center; gap:2px; width:min(74px, 23%); text-align:center; color:#fff; }
+  .mgr-shirt { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:#fff; box-shadow:0 2px 6px oklch(0 0 0 / .35); }
+  .mgr-shirt .crest { width:28px; height:28px; }
+  .mgr-line b { font-size:12px; line-height:1.15; text-shadow:0 1px 2px #000; overflow-wrap:anywhere; }
+  .mgr-line small { font:800 11px/1 var(--f); padding:2px 6px; border-radius:3px; background:oklch(0 0 0 / .45); }
+  .mgr-days { display:flex; flex-wrap:wrap; gap:6px; }
+  .mgr-days span { display:grid; justify-items:center; min-width:48px; padding:6px 8px; border-radius:6px; background:var(--soft); }
+  .mgr-days small { color:var(--muted); font-size:11px; }
+  .mgr-days b { font:italic 900 20px/1 var(--f); }
+  .mgr-picked { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; margin:12px 0; }
+  .mgr-picked h4 { margin:0 0 6px; font:italic 900 15px/1 var(--f); text-transform:uppercase; }
+  .mgr-picked h4 small { color:var(--muted); font:700 12px/1 var(--f); }
+  .mgr-picked .cup-chip { margin:0 4px 4px 0; font-size:12.5px; }
+  .mgr-filter .seg { width:100%; }
+  .mgr-filter .seg button { flex:1; padding:7px 4px; font-size:13px; }
+  .mgr-filter { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  .mgr-filter select, .mgr-filter input { height:38px; padding:0 10px; border:2px solid var(--ink); border-radius:6px; background:var(--card); color:var(--ink); font:600 14px/1 var(--f); min-width:0; }
+  .mgr-filter input { flex:1 1 120px; }
+  .mgr-list { max-height:42dvh; overflow:auto; margin:0; padding:0; list-style:none; border-top:1px solid var(--line); }
+  .mgr-list li { display:grid; grid-template-columns:28px minmax(0, 1fr) auto; align-items:center; gap:10px; padding:7px 2px; border-bottom:1px solid var(--line); }
+  .mgr-list .crest { width:24px; height:24px; }
+  .mgr-list small { display:block; color:var(--muted); font-size:12px; }
   dialog#map, dialog#torwand { width:min(640px, 96vw); max-height:92dvh; padding:20px 22px 22px; border:2px solid var(--ink); border-radius:8px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--shade); }
   dialog#map::backdrop, dialog#torwand::backdrop { background:oklch(0.1 0.01 260 / .55); }
   #map-title span, #tw-title span { color:var(--accent); }
@@ -1092,7 +1127,7 @@
   .sim-open { display:grid; grid-template-columns:minmax(0, 1fr) auto; grid-template-areas:"t go" "s go"; align-items:center; column-gap:16px; row-gap:6px; width:100%; padding:16px 20px; border:2px solid var(--ink); border-radius:8px; background:var(--ink); color:var(--paper); text-align:left; box-shadow:5px 5px 0 var(--accent); transition:transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s cubic-bezier(.2, .8, .2, 1); }
   .sim-open:hover { transform:translate(-2px, -2px); box-shadow:7px 7px 0 var(--accent); }
   .sim-open b { grid-area:t; font:italic 900 extra-condensed 46px/.95 var(--f); text-transform:uppercase; }
-  .promos .sim-open { grid-row:span 3; }
+  .promos .sim-open { grid-row:span 5; }
   .sim-open span:not(.go) { grid-area:s; font-size:15px; opacity:.85; }
   .sim-open .go { grid-area:go; padding:8px 16px; border-radius:4px; background:var(--accent); color:#fff; font:italic 900 22px/1 var(--f); white-space:nowrap; }
   @media (max-width:560px) {
@@ -1421,6 +1456,7 @@
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-phone"/></svg></i>Extras</h3><ul>
       <li><b>Als App</b> auf den Startbildschirm, zeigt ohne Internet den letzten Stand</li>
       <li><b>Teilen</b>: jeder Verein und jedes Spiel hat einen eigenen Link</li>
+      <li><b>Manager-Spiel</b>: eigene Elf aus echten Spielern, Punkte aus den echten Spielen, Rangliste mit Freunden per Link</li>
       <li><b>Fragen stellen</b>: in der Suche tippen oder sprechen, z. B. „Wie hat Dortmund gespielt?“, die Antwort wird vorgelesen</li>
       <li><b>App-Kurzbefehle</b>: als App installiert lange aufs Symbol drücken, dann direkt zu Konferenz, Saison-Story, Suche oder Elfmeter</li>
       <li><b>ESP32-Tafel</b>: die Bundesliga auf einem kleinen Touch-Display für den Schreibtisch, <a href="https://github.com/puderkanone/fabim/tree/main/esp32/bundesliga-tafel" target="_blank" rel="noopener">Programm und Anleitung</a></li>
@@ -1455,6 +1491,7 @@
   <input type="file" id="backup-file" accept="application/json,.json" hidden>
   <div id="backup-msg" role="status"></div>
 </dialog>
+<dialog id="manager" aria-labelledby="mgr-title"><div class="nt-head"><h2 id="mgr-title">Manager-<span>Spiel</span></h2><button class="round" data-mgr-close aria-label="Schließen">×</button></div><div id="mgr-body"></div></dialog>
 <dialog id="map" aria-labelledby="map-title"><div class="nt-head"><h2 id="map-title">Stadion-<span>Karte</span></h2><button class="round" data-map-close aria-label="Schließen">×</button></div><div id="map-body"></div></dialog>
 <dialog id="torwand" aria-labelledby="tw-title"><div class="nt-head"><h2 id="tw-title">Tor<span>wand</span></h2><button class="round" data-tw-close aria-label="Schließen">×</button></div><p class="qz-lead">Sechs Schüsse: drei aufs Loch unten links, drei aufs Loch oben rechts. Erst die Richtung stoppen, dann die Höhe.</p><div id="torwand-body"></div></dialog>
 <dialog id="wrapped" aria-label="Saison-Story"><div id="wrapped-body" class="st"></div><button class="round icon st-close" data-wrapped-close aria-label="Schließen"><svg><use href="#cross"/></svg></button></dialog>
@@ -1483,6 +1520,7 @@
   <button class="feat-open" data-quiz-open><svg class="ico" aria-hidden="true"><use href="#i-quiz"/></svg><b>Fußball-Quiz</b><span>10 Fragen aus der echten Saison</span><span class="go" aria-hidden="true">›</span></button>
   <button class="feat-open" data-transfers-open><svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg><b>Transfers</b><span>Wer wohin wechselt, wer wo dran ist</span><span class="go" aria-hidden="true">›</span></button>
   <button class="feat-open" data-wrapped="0"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><b>Saison-Story</b><span>Die Saison deines Vereins zum Durchwischen</span><span class="go" aria-hidden="true">›</span></button>
+  <button class="feat-open" data-mgr-open><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg><b>Manager-Spiel</b><span>Deine Elf aus echten Spielern sammelt Punkte</span><span class="go" aria-hidden="true">›</span></button>
   <button class="feat-open" data-feat-open><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><b>Was die Seite alles kann</b><span>Alle Funktionen auf einen Blick</span><span class="go" aria-hidden="true">›</span></button>
   </div>
   <section class="news-box" id="news" aria-labelledby="news-title" hidden></section>
@@ -3275,6 +3313,178 @@ function locateMe() {
   navigator.geolocation.getCurrentPosition(p => { myPos = { lat:p.coords.latitude, lon:p.coords.longitude }; mapSort = 'dist'; stadiumsOf(data.league, data.season).then(renderMap); },
     () => showNote('Kein Standort', 'Der Browser hat den Standort nicht freigegeben.'), { timeout:10000, maximumAge:600000 });
 }
+/* ---------- Manager-Spiel: eigene Elf aus echten Spielern, Punkte aus den echten Spielen (ESPN) ---------- */
+const MGR_SLOTS = { TW:1, ABW:4, MF:4, ST:2 }, MGR_MAX_CLUB = 3;
+const MGR_ROLE_NAME = { TW:'Torwart', ABW:'Abwehr', MF:'Mittelfeld', ST:'Sturm' };
+const mgrAll = (() => { try { return JSON.parse(store.get('manager') ?? '{}') ?? {}; } catch { return {}; } })();
+const mgrFriends = (() => { try { return JSON.parse(store.get('mgrFriends') ?? '{}') ?? {}; } catch { return {}; } })();
+const mgrSave = () => { store.set('manager', JSON.stringify(mgrAll)); store.set('mgrFriends', JSON.stringify(mgrFriends)); };
+const mgr = { pool:null, poolLeague:null, draft:null, role:'TW', club:'', q:'', invite:null, busy:false };
+const roleOf = pos => !pos ? 'MF' : pos === 'G' ? 'TW' : depth(pos) <= 1.5 ? 'ABW' : depth(pos) < 4.5 ? 'MF' : 'ST';
+// Ab welchem Spieltag ein neues oder geändertes Team zählt: der nächste, der noch nicht angefangen hat.
+function mgrNextDay() {
+  const now = new Date(), ids = [...new Set(data.matches.map(m => m.group.groupOrderID))].sort((a, b) => a - b);
+  return ids.find(n => data.matches.filter(m => m.group.groupOrderID === n).every(m => kickoff(m) > now)) ?? (ids.at(-1) ?? 1) + 1;
+}
+// Spielerauswahl: alle, die am letzten fertigen Spieltag im Kader standen (aus den ESPN-Spielberichten).
+async function mgrPool() {
+  if (mgr.pool && mgr.poolLeague === data.league) return mgr.pool;
+  const done = data.matches.filter(isDone), last = Math.max(...done.map(m => m.group.groupOrderID));
+  const games = done.filter(m => m.group.groupOrderID === last);
+  const pool = new Map(), POS = { G:'TW', D:'ABW', M:'MF', F:'ST' };
+  mgr.roles = {};
+  for (const m of games) {
+    const sum = await mgrSummary(m).catch(() => null);
+    for (const r of sum?.rosters ?? []) {
+      const team = r.homeAway === 'home' ? m.team1 : m.team2;
+      // ganzer Kader mit Positionen (im Spielbericht stehen Ersatzspieler nur als „SUB“)
+      const squad = r.team?.id ? await espn(`${ESPN_LEAGUE[data.league]}/teams/${r.team.id}/roster`, 6 * 3600e3).catch(() => null) : null;
+      const list = squad?.athletes?.length ? squad.athletes.map(a => ({ a, pos:a.position?.abbreviation, nr:a.jersey }))
+        : (r.roster ?? []).map(p => ({ a:p.athlete, pos:p.position?.abbreviation === 'SUB' ? null : p.position?.abbreviation, nr:p.jersey }));
+      for (const { a, pos, nr } of list) {
+        if (!a?.id) continue;
+        const id = String(a.id), role = POS[pos] ?? (pos ? roleOf(pos) : 'MF');
+        mgr.roles[id] = role;
+        if (!pool.has(id)) pool.set(id, { id, name:a.displayName, short:a.shortName || a.displayName, role, team:team.teamId, nr:nr ?? '' });
+      }
+    }
+  }
+  mgr.pool = [...pool.values()].sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  mgr.poolLeague = data.league;
+  return mgr.pool;
+}
+async function mgrSummary(m) {
+  const ev = await findEvent(m, data.league);
+  if (!ev) return null;
+  return espn(`${ESPN_LEAGUE[data.league]}/summary?event=${ev.id}`, isDone(m) ? 86400e3 : 60e3);
+}
+// Punkte eines Spielers in einem Spiel
+function mgrPoints(p, conceded) {
+  const st = Object.fromEntries((p.stats ?? []).map(s => [s.name, Number(s.value) || 0]));
+  if (!st.appearances && !p.starter && !p.subbedIn) return null;
+  const role = mgr.roles?.[String(p.athlete?.id)] ?? roleOf(p.position?.abbreviation === 'SUB' ? '' : p.position?.abbreviation);
+  let pts = 1 + (p.starter ? 1 : 0);
+  pts += (st.totalGoals ?? 0) * (role === 'ST' ? 4 : role === 'MF' ? 5 : 6);
+  pts += (st.goalAssists ?? 0) * 3;
+  if ((role === 'TW' || role === 'ABW') && p.starter && conceded === 0) pts += 4;
+  if (role === 'TW') pts += Math.floor((st.saves ?? 0) / 3);
+  pts -= (st.yellowCards ?? 0) + 3 * (st.redCards ?? 0) + 2 * (st.ownGoals ?? 0);
+  return { pts, goals:st.totalGoals ?? 0, assists:st.goalAssists ?? 0 };
+}
+const mgrIdsFor = (team, day) => [...team.versions].filter(v => v.from <= day).sort((a, b) => b.from - a.from)[0]?.ids ?? [];
+// Punkte eines Teams über alle gespielten Spieltage ab seinem Start
+async function mgrScore(team) {
+  const first = Math.min(...team.versions.map(v => v.from)), days = [...new Set(data.matches.filter(m => isDone(m) && m.group.groupOrderID >= first).map(m => m.group.groupOrderID))].sort((a, b) => a - b);
+  const perDay = [], perPlayer = {};
+  for (const d of days) {
+    const ids = new Set(mgrIdsFor(team, d));
+    let sum = 0;
+    for (const m of data.matches.filter(x => x.group.groupOrderID === d && isDone(x))) {
+      const s = await mgrSummary(m).catch(() => null);
+      if (!s) continue;
+      const score = Object.fromEntries((s.header?.competitions?.[0]?.competitors ?? []).map(c => [c.homeAway, Number(c.score) || 0]));
+      for (const r of s.rosters ?? []) for (const p of r.roster ?? []) {
+        if (!ids.has(String(p.athlete?.id))) continue;
+        const res = mgrPoints(p, score[r.homeAway === 'home' ? 'away' : 'home']);
+        if (!res) continue;
+        sum += res.pts;
+        const e = perPlayer[p.athlete.id] ??= { name:p.athlete.displayName, pts:0, goals:0, assists:0, games:0 };
+        e.pts += res.pts; e.goals += res.goals; e.assists += res.assists; e.games++;
+      }
+    }
+    perDay.push([d, sum]);
+  }
+  return { total:perDay.reduce((a, x) => a + x[1], 0), perDay, perPlayer };
+}
+function openManager(invite = null) {
+  if (!data) return;
+  mgr.invite = invite;
+  $('manager').showModal();
+  renderManager();
+}
+async function renderManager() {
+  const body = $('mgr-body'), lg = data.league, team = mgrAll[lg];
+  if (!['bl1', 'bl2'].includes(lg)) { body.innerHTML = '<p class="search-hint">Das Manager-Spiel gibt es für die 1. und 2. Bundesliga. Wähle oben eine der beiden Ligen.</p>'; return; }
+  if (data.archive) { body.innerHTML = '<p class="search-hint">Das Manager-Spiel läuft in der aktuellen Saison. Wähle oben die aktuelle Saison.</p>'; return; }
+  if (mgr.draft) return renderDraft();
+  const inv = mgr.invite;
+  const invHtml = inv ? `<div class="fr-invite"><p><b>${esc(inv.name)}</b> hat dir sein Manager-Team geschickt.</p><div class="fr-btns"><button class="tipp-act strong" data-mgr-add>In die Rangliste</button><button class="tipp-act" data-mgr-skip>Nein danke</button></div></div>` : '';
+  if (!team) {
+    body.innerHTML = `${invHtml}<p class="qz-lead">Stell dir eine Elf aus echten Spielern der ${LEAGUE_NAME[lg]} zusammen: 1 Torwart, 4 Abwehr, 4 Mittelfeld, 2 Sturm, höchstens ${MGR_MAX_CLUB} pro Verein. Ab dem nächsten Spieltag sammeln sie Punkte nach ihren echten Leistungen.</p>
+      <ul class="mgr-rules"><li>Einsatz 1, Startelf +1</li><li>Tor: Sturm 4, Mittelfeld 5, Abwehr und Torwart 6</li><li>Vorlage 3 · zu null (Torwart, Abwehr) 4 · je 3 Paraden 1</li><li>Gelb −1, Rot −3, Eigentor −2</li></ul>
+      <div class="pk-again"><button class="pk-go" data-mgr-new>Team aufstellen ›</button></div>`;
+    return;
+  }
+  body.innerHTML = `${invHtml}<p class="wait">Punkte werden aus den Spielberichten gerechnet …</p>`;
+  await mgrPool().catch(() => null);
+  const sc = await mgrScore(team).catch(() => null);
+  if (!$('manager').open || data.league !== lg) return;
+  const ids = mgrIdsFor(team, 999), meta = team.meta ?? {};
+  const byRole = r => ids.filter(id => meta[id]?.role === r);
+  const pl = id => { const p = meta[id] ?? {}, s = sc?.perPlayer[id], t = data.teams[p.team]; return `<li><span class="mgr-shirt">${t ? crest(t) : ''}</span><b>${esc(p.short ?? p.name ?? '?')}</b><small>${s ? `${s.pts} Pkt.` : '–'}</small></li>`; };
+  const friends = Object.entries(mgrFriends).filter(([, f]) => f[lg]);
+  const fScores = await Promise.all(friends.map(async ([name, f]) => ({ name, total:(await mgrScore({ versions:[{ from:f[lg].from, ids:f[lg].ids }] }).catch(() => ({ total:0 }))).total })));
+  const ranking = [{ name:team.name || 'Du', me:true, total:sc?.total ?? 0 }, ...fScores].sort((a, b) => b.total - a.total);
+  const start = Math.min(...team.versions.map(v => v.from));
+  body.innerHTML = `${invHtml}<div class="mgr-head"><div><span class="st-kicker">${esc(team.name || 'Mein Team')}</span><b class="mgr-total">${sc?.total ?? 0}<small> Punkte</small></b><span class="mgr-sub">gewertet ab dem ${start}. Spieltag${sc?.perDay.length ? ` · ${sc.perDay.length} ${sc.perDay.length === 1 ? 'Spieltag' : 'Spieltage'}` : ' · noch kein Spieltag gespielt'}</span></div>
+      <div class="mgr-acts"><button class="tipp-act" data-mgr-edit>Team ändern</button><button class="tipp-act" data-mgr-share><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Teilen</button></div></div>
+    <div class="mgr-pitch">${['ST', 'MF', 'ABW', 'TW'].map(r => `<ul class="mgr-line">${byRole(r).map(pl).join('')}</ul>`).join('')}</div>
+    ${sc?.perDay.length ? `<h3 class="sr-h">Je Spieltag</h3><div class="mgr-days">${sc.perDay.map(([d, p]) => `<span><small>${d}.</small><b>${p}</b></span>`).join('')}</div>` : ''}
+    <h3 class="sr-h">Rangliste</h3><ol class="fr-rank">${ranking.map((r, i) => `<li class="${r.me ? 'me' : ''}"><span class="fr-pl">${i + 1}.</span><span class="fr-who"><b>${esc(r.name)}</b></span><b class="fr-pts">${r.total}<small>Pkt.</small></b>${r.me ? '' : `<button class="fr-del" data-mgr-del="${esc(r.name)}" aria-label="${esc(r.name)} entfernen"><svg class="ico" aria-hidden="true"><use href="#cross"/></svg></button>`}</li>`).join('')}</ol>
+    <p class="fr-msg" id="mgr-msg" role="status"></p>
+    <p class="note">Punkte aus den Spielberichten von ESPN. Änderungen am Team zählen ab dem nächsten Spieltag, der noch nicht begonnen hat.</p>`;
+}
+async function mgrStartDraft() {
+  const team = mgrAll[data.league];
+  mgr.draft = { name:team?.name ?? tippName ?? '', ids:[...(team ? mgrIdsFor(team, 999) : [])], meta:{ ...(team?.meta ?? {}) } };
+  mgr.role = 'TW'; mgr.club = ''; mgr.q = '';
+  $('mgr-body').innerHTML = '<p class="wait">Spieler werden geladen …</p>';
+  try { await mgrPool(); } catch { $('mgr-body').innerHTML = failBox('Die Kader von ESPN kommen gerade nicht an.', 'Netz', 'data-mgr-new'); return; }
+  renderDraft();
+}
+function renderDraft() {
+  const d = mgr.draft, pool = mgr.pool ?? [], meta = d.meta;
+  const count = r => d.ids.filter(id => meta[id]?.role === r).length, clubCount = t => d.ids.filter(id => meta[id]?.team === t).length;
+  const full = Object.entries(MGR_SLOTS).every(([r, n]) => count(r) === n);
+  const q = norm(mgr.q);
+  const list = pool.filter(p => p.role === mgr.role && (!mgr.club || String(p.team) === mgr.club) && (!q || norm(p.name).includes(q)) && !d.ids.includes(p.id)).slice(0, 60);
+  const clubs = Object.values(data.teams).sort((a, b) => a.teamName.localeCompare(b.teamName, 'de'));
+  $('mgr-body').innerHTML = `<div class="fr-share"><label>Teamname<input id="mgr-name" maxlength="24" value="${esc(d.name)}" placeholder="z. B. FC Sofa"></label></div>
+    <div class="mgr-picked">${Object.keys(MGR_SLOTS).map(r => `<div><h4>${MGR_ROLE_NAME[r]} <small>${count(r)}/${MGR_SLOTS[r]}</small></h4>${d.ids.filter(id => meta[id]?.role === r).map(id => `<button class="cup-chip" data-mgr-drop="${esc(id)}" title="Entfernen">${data.teams[meta[id].team] ? crest(data.teams[meta[id].team]) : ''}${esc(meta[id].short)} ×</button>`).join('')}</div>`).join('')}</div>
+    <div class="mgr-filter"><span class="seg small">${Object.keys(MGR_SLOTS).map(r => `<button data-mgr-role="${r}" aria-pressed="${mgr.role === r}">${MGR_ROLE_NAME[r]}</button>`).join('')}</span>
+      <select id="mgr-club" aria-label="Verein"><option value="">Alle Vereine</option>${clubs.map(t => `<option value="${t.teamId}" ${String(t.teamId) === mgr.club ? 'selected' : ''}>${esc(t.teamName)}</option>`).join('')}</select>
+      <input id="mgr-q" type="search" placeholder="Name" value="${esc(mgr.q)}" aria-label="Spieler suchen"></div>
+    <ul class="mgr-list">${list.map(p => { const t = data.teams[p.team], blocked = count(p.role) >= MGR_SLOTS[p.role] || clubCount(p.team) >= MGR_MAX_CLUB;
+      return `<li><span>${t ? crest(t) : ''}</span><span><b>${esc(p.name)}</b><small>${esc(t ? short(t) : '')}${p.nr ? ` · Nr. ${esc(p.nr)}` : ''}</small></span><button class="tipp-act" data-mgr-pick="${esc(p.id)}" ${blocked ? 'disabled' : ''}>${blocked ? (clubCount(p.team) >= MGR_MAX_CLUB ? 'Verein voll' : 'voll') : '+ Aufstellen'}</button></li>`; }).join('') || '<li class="sr-wait">Keine Spieler gefunden.</li>'}</ul>
+    <div class="pk-again"><button class="pk-go" data-mgr-save ${full ? '' : 'disabled'}>${full ? 'Team speichern ›' : `Noch ${11 - d.ids.length} Spieler`}</button><button class="round" data-mgr-cancel>Abbrechen</button></div>
+    <p class="note">Spieler aus den Kadern des letzten Spieltags (ESPN). Es zählt ab dem ${mgrNextDay()}. Spieltag.</p>`;
+}
+function mgrSaveDraft() {
+  const d = mgr.draft, lg = data.league, from = mgrNextDay();
+  const team = mgrAll[lg] ?? { versions:[], meta:{} };
+  team.name = (($('mgr-name')?.value || d.name) ?? '').trim().slice(0, 24) || 'Mein Team';
+  team.versions = team.versions.filter(v => v.from < from).concat({ from, ids:[...d.ids] });
+  team.meta = Object.fromEntries(Object.entries({ ...team.meta, ...d.meta }).filter(([id]) => team.versions.some(v => v.ids.includes(id))));
+  mgrAll[lg] = team; mgrSave(); mgr.draft = null;
+  renderManager();
+}
+async function mgrShare() {
+  const lg = data.league, team = mgrAll[lg]; if (!team) return;
+  const v = [...team.versions].sort((a, b) => b.from - a.from)[0];
+  const url = `${location.origin}${location.pathname}#manager/${lg}/${encodeURIComponent(team.name || 'Team')}/${v.from}~${v.ids.map(id => Number(id).toString(36)).join('.')}`;
+  try { if (navigator.share) { await navigator.share({ title:`Manager-Team ${team.name}`, text:'Mein Manager-Team. Öffne den Link, dann steht es in deiner Rangliste.', url }); return; } await navigator.clipboard.writeText(url); $('mgr-msg').textContent = 'Link kopiert.'; }
+  catch (e) { if (e?.name !== 'AbortError') $('mgr-msg').textContent = url; }
+}
+// Ein geöffneter Manager-Link: #manager/<Liga>/<Name>/<ab Spieltag>~<Spieler>
+const mgrInvite = (() => {
+  const hit = /^#manager\/(bl1|bl2)\/([^/]{1,120})\/(\d{1,2})~([0-9a-z.]{1,200})$/.exec(location.hash);
+  if (!hit) return null;
+  liga = hit[1];
+  let name = ''; try { name = decodeURIComponent(hit[2]).trim().slice(0, 24); } catch {}
+  const ids = hit[4].split('.').filter(Boolean).map(x => String(parseInt(x, 36))).filter(x => x !== 'NaN').slice(0, 11);
+  return name && ids.length ? { league:hit[1], name, from:Number(hit[3]), ids } : null;
+})();
+
 /* ---------- Spieltag als Text, z. B. für WhatsApp ---------- */
 async function shareDayText() {
   if (!data) return;
@@ -3384,7 +3594,7 @@ function showNews() {
 }
 
 /* ---------- Datensicherung: alles Lokale als Datei ---------- */
-const BACKUP_KEYS = ['tipps', 'fav', 'friends', 'tippName', 'quiz', 'elfer', 'badges', 'alarm', 'theme', 'liga', 'panel', 'ntChoice'];
+const BACKUP_KEYS = ['manager', 'mgrFriends', 'torwand', 'tipps', 'fav', 'friends', 'tippName', 'quiz', 'elfer', 'badges', 'alarm', 'theme', 'liga', 'panel', 'ntChoice'];
 let pendingBackup = null;
 async function exportData() {
   const out = { app:'fabim-fussball', version:1, saved:new Date().toISOString(), data:Object.fromEntries(BACKUP_KEYS.map(k => [k, store.get(k)]).filter(([, v]) => v != null)) };
@@ -4915,6 +5125,7 @@ async function load() {
     checkBadges();
     renderNews();
     // App-Kurzbefehle (lange auf das App-Symbol drücken): ?app=konf | story | search | elfer
+    if (mgrInvite?.league === league && !window.mgrInviteDone) { window.mgrInviteDone = true; openManager(mgrInvite); }
     if (!window.appShortcutDone) {
       window.appShortcutDone = true;
       const app = new URLSearchParams(location.search).get('app');
@@ -4963,6 +5174,18 @@ document.addEventListener('click', e => {
   else if ('newsRetry' in d) renderNews(true);
   else if (d.cmpPlayer) playerCompare(d.cmpPlayer);
   else if (d.wrapped) openWrapped(d.wrapped);
+  else if ('mgrOpen' in d) openManager();
+  else if ('mgrClose' in d) $('manager').close();
+  else if ('mgrNew' in d || 'mgrEdit' in d) mgrStartDraft();
+  else if ('mgrCancel' in d) { mgr.draft = null; renderManager(); }
+  else if ('mgrSave' in d) mgrSaveDraft();
+  else if ('mgrShare' in d) mgrShare();
+  else if (d.mgrRole) { mgr.role = d.mgrRole; renderDraft(); }
+  else if (d.mgrPick) { const p = mgr.pool.find(x => x.id === d.mgrPick); if (p && mgr.draft) { mgr.draft.ids.push(p.id); mgr.draft.meta[p.id] = { name:p.name, short:p.short, role:p.role, team:p.team }; renderDraft(); } }
+  else if (d.mgrDrop) { if (mgr.draft) { mgr.draft.ids = mgr.draft.ids.filter(x => x !== d.mgrDrop); renderDraft(); } }
+  else if ('mgrAdd' in d) { const inv = mgr.invite; if (inv) { mgrFriends[inv.name] = { ...(mgrFriends[inv.name] ?? {}), [inv.league]:{ from:inv.from, ids:inv.ids } }; mgrSave(); } mgr.invite = null; renderManager(); }
+  else if ('mgrSkip' in d) { mgr.invite = null; renderManager(); }
+  else if (d.mgrDel) { const f = mgrFriends[d.mgrDel]; if (f) { delete f[data.league]; if (!Object.keys(f).length) delete mgrFriends[d.mgrDel]; mgrSave(); } renderManager(); }
   else if ('mapOpen' in d) openMap();
   else if ('mapClose' in d) $('map').close();
   else if ('mapRetry' in d) openMap();
@@ -5076,6 +5299,7 @@ function featGo(k) {
   else if (k === 'quiz') openQuiz();
   else if (k === 'search') openSearch();
   else if (k === 'week') openWeek();
+  else if (k === 'manager') openManager();
   else if (k === 'backup') { $('backup-msg').innerHTML = ''; $('backup').showModal(); }
   else if (k === 'notify') { $('notify').showModal(); renderNotify(); }
   else if (k === 'theme') toggleTheme();
@@ -5089,6 +5313,12 @@ addEventListener('scroll', () => { const off = scrollY < 1400; if ($('to-top').h
 $('friends').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('friends').addEventListener('input', e => { if (e.target.id === 'fr-name') { tippName = e.target.value.replace(/\s+/g, ' ').trim().slice(0, 24); store.set('tippName', tippName); } });
 $('wrapped').addEventListener('close', () => clearTimeout(story.timer));
+$('manager').addEventListener('input', e => {
+  if (!mgr.draft) return;
+  if (e.target.id === 'mgr-name') mgr.draft.name = e.target.value;
+  if (e.target.id === 'mgr-q') { mgr.q = e.target.value; renderDraft(); const i = $('mgr-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+});
+$('manager').addEventListener('change', e => { if (e.target.id === 'mgr-club' && mgr.draft) { mgr.club = e.target.value; renderDraft(); } });
 $('torwand').addEventListener('close', () => cancelAnimationFrame(tw.raf));
 $('wrapped').addEventListener('keydown', e => { if (e.key === 'ArrowRight') storyStep(1); if (e.key === 'ArrowLeft') storyStep(-1); });
 document.addEventListener('input', e => { if (e.target.id === 'pl-cmp-q') cmpSearch(e.target.value); });
