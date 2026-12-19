@@ -59,9 +59,15 @@ Das WLAN-Passwort liegt nur im Speicher des ESP32, nirgends im Code oder auf Git
 
 ## Bedienung
 
-- **Rechts antippen**: nächste Ansicht, **links antippen**: vorherige
-- Ohne Antippen wechseln die Ansichten alle 20 Sekunden.
-- Bei einem Tor: Hinweis antippen, um ihn wegzuklicken.
+- **Rote Kopfzeile antippen** (Symbol mit drei Strichen): **Menü** mit sechs Kacheln wie Apps auf dem Handy:
+  **Live** (Spieltag mit Live-Ständen), **Tabelle**, **Mein Verein**, **Wechsel** (automatischer Wechsel an/aus), **Ton** (an/aus), **Test** (Gerätetest).
+  Im Menü die Kopfzeile antippen = zurück. Nach einer Minute ohne Antippen schließt sich das Menü.
+- **Rechts antippen**: nächste Ansicht, **links antippen**: vorherige.
+- **Lange drücken** (gut 1 Sekunde): Gerätetest mit Version, WLAN-Stärke, LED-, Ton- und Touch-Test, Update von Hand.
+- Automatischer Wechsel: sonst alle 20 Sekunden reihum. Während Live-Spielen steht öfter und länger (30 s) der Spieltag. Nach Antippen 1 Minute Pause. Im Menü unter „Wechsel“ abschaltbar, dann bleibt die gewählte Ansicht stehen.
+- Bei einem Tor: großer Hinweis mit Spiel, Torschütze und Minute (antippen = wegklicken). Danach springt die Tafel auf den Spieltag, und das Spiel bleibt **3 Minuten grün markiert** („TOR 63'“, Torschütze-Mannschaft gelb).
+- **Demo ohne WLAN**: beim Einschalten in den ersten Sekunden den Bildschirm antippen.
+- **Updates**: Die Tafel spielt neue Versionen selbst über WLAN ein (kurz nach dem Start, dann einmal am Tag, nie während Live-Spielen). Sofort: Gerätetest → „Update“.
 - Oben rechts steht „Stand hh:mm“. Ein „!“ davor heißt: Die Zertifikatsprüfung ist in den Einstellungen abgeschaltet.
 - „Uhrzeit fehlt“: Die Tafel wartet noch auf die Internetzeit (nötig für die Zertifikatsprüfung). „HTTPS-Fehler“: Verbindung oder Zertifikat stimmt nicht.
 

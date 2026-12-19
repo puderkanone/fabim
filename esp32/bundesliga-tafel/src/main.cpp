@@ -4,7 +4,8 @@
 // Bei einem Tor des eigenen Vereins: großer Hinweis, RGB-LED in Vereinsfarbe und Torjubel aus dem Lautsprecher.
 // Daten: OpenLigaDB (frei, ohne Konto). Einrichtung (WLAN, Liga, Verein) über ein eigenes WLAN „Bundesliga-Tafel“.
 //
-// Bedienung: rechts antippen = nächste Ansicht, links antippen = vorherige, lange drücken = Gerätetest.
+// Bedienung: rote Kopfzeile antippen = Menü mit allen Ansichten (wie Apps auf dem Handy),
+// rechts antippen = nächste Ansicht, links antippen = vorherige, lange drücken = Gerätetest.
 // Ohne WLAN ausprobieren: beim Start den Bildschirm antippen (Demo-Modus).
 // Einstellungen zurücksetzen: beim Einschalten die BOOT-Taste 3 Sekunden gedrückt halten.
 // Neue Versionen spielt die Tafel selbst über WLAN ein (abschaltbar in der Einrichtung).
@@ -75,6 +76,9 @@ unsigned long demoRestartAt = 0;
 String updateState = "", touchMsg = "";
 int calX0 = 200, calX1 = 3800, calY0 = 240, calY1 = 3800;   // Touch-Kalibrierung: Rohwerte an den Bildschirmrändern
 int calStep = 0, ledStep = 0;
+bool rotate = true;        // Ansichten automatisch wechseln (im Menü abschaltbar)
+#define C_GOAL 0x0320      // dunkles Grün: Spiel mit frischem Tor
+#define GOAL_MARK_MS 180000UL   // so lange bleibt ein Tor im Spieltag markiert
 
 struct Match {
   uint32_t id;
@@ -85,6 +89,8 @@ struct Match {
   bool finished;
   char scorer[24];
   int minute;
+  unsigned long goalAt;     // millis() des letzten erkannten Tors (0 = keins)
+  bool goalHome;
 };
 struct Row { char name[18]; int id, pts, played, diff; };
 
@@ -98,10 +104,12 @@ char lastChange[32] = "";
 int favId = 0;
 String status = "";
 
-enum Screen { S_DAY, S_TABLE1, S_TABLE2, S_FAV, S_COUNT, S_TEST };   // S_TEST nur per langem Druck
+enum Screen { S_DAY, S_TABLE1, S_TABLE2, S_FAV, S_COUNT, S_TEST, S_HOME };   // S_TEST: langer Druck, S_HOME: Menü
+int prevScreen = S_DAY, rotIdx = 0;
+unsigned long nextAuto = 0;
 int screen = S_DAY;
 bool dirty = true;
-unsigned long lastCheck = 0, lastTable = 0, lastGroup = 0, lastAuto = 0, touchPause = 0, overlayUntil = 0;
+unsigned long lastCheck = 0, lastTable = 0, lastGroup = 0, touchPause = 0, overlayUntil = 0;
 
 // ---------- Hilfsfunktionen ----------
 // Die eingebauten Schriften kennen keine Umlaute: ä → ae usw.
@@ -271,12 +279,14 @@ bool refreshMatches() {
     if (!favId && favName.length() && (lower(ascii(m["team2"]["teamName"] | "")).indexOf(lower(favName)) >= 0)) favId = x.awayId;
   }
   sortMatches();
+  for (int i = 0; i < matchCount; i++) for (int k = 0; k < oldCount; k++)
+    if (old[k].id == matches[i].id) { matches[i].goalAt = old[k].goalAt; matches[i].goalHome = old[k].goalHome; }
 
   // Tore seit dem letzten Abruf erkennen
   for (int i = 0; i < matchCount; i++) for (int k = 0; k < oldCount; k++) {
     if (old[k].id != matches[i].id || old[k].g1 < 0 || matches[i].g1 < 0) continue;
-    if (matches[i].g1 > old[k].g1) showGoal(matches[i], true);
-    else if (matches[i].g2 > old[k].g2) showGoal(matches[i], false);
+    if (matches[i].g1 > old[k].g1) { matches[i].goalAt = millis(); matches[i].goalHome = true; showGoal(matches[i], true); }
+    else if (matches[i].g2 > old[k].g2) { matches[i].goalAt = millis(); matches[i].goalHome = false; showGoal(matches[i], false); }
   }
   return true;
 }
@@ -314,10 +324,12 @@ bool changed() {
 }
 
 // ---------- Anzeige ----------
-void header(const String &title, const String &right) {
+void header(const String &title, const String &right, bool menu = true) {
   tft.fillRect(0, 0, 320, 28, C_ACCENT);
   tft.setTextColor(TFT_WHITE, C_ACCENT);
-  tft.setTextDatum(TL_DATUM); tft.drawString(title, 6, 3, 4);
+  int tx = 6;
+  if (menu) { for (int i = 0; i < 3; i++) tft.fillRect(7, 7 + i * 6, 15, 3, TFT_WHITE); tx = 30; }   // Menü-Symbol: hier antippen
+  tft.setTextDatum(TL_DATUM); tft.drawString(title, tx, 3, 4);
   tft.setTextDatum(TR_DATUM); tft.drawString(right, 314, 7, 2);
 }
 String standText() {
@@ -334,14 +346,17 @@ void drawDay() {
   for (int i = 0; i < matchCount && i < 9; i++, y += 23) {
     const Match &m = matches[i];
     bool fav = favId && (m.homeId == favId || m.awayId == favId), live = isLive(m);
-    uint16_t bg = fav ? C_FAV : C_BG;
+    bool fresh = m.goalAt && millis() - m.goalAt < GOAL_MARK_MS;   // hier ist gerade ein Tor gefallen
+    uint16_t bg = fresh ? C_GOAL : fav ? C_FAV : C_BG;
     tft.fillRect(0, y, 320, 22, bg);
-    tft.setTextColor(live ? C_LIVE : C_MUTED, bg); tft.setTextDatum(TL_DATUM);
-    tft.drawString(live ? "live" : m.finished ? "Ende" : dayText(m.kickoff), 4, y + 3, 2);
-    tft.setTextColor(C_INK, bg);
+    tft.setTextDatum(TL_DATUM);
+    if (fresh) { tft.setTextColor(TFT_YELLOW, bg); tft.drawString(m.minute ? "TOR " + String(m.minute) + "'" : String("TOR"), 4, y + 3, 2); }
+    else { tft.setTextColor(live ? C_LIVE : C_MUTED, bg); tft.drawString(live ? "live" : m.finished ? "Ende" : dayText(m.kickoff), 4, y + 3, 2); }
+    tft.setTextColor(fresh && m.goalHome ? TFT_YELLOW : C_INK, bg);
     tft.setTextDatum(TR_DATUM); tft.drawString(m.home, 150, y + 3, 2);
+    tft.setTextColor(fresh && !m.goalHome ? TFT_YELLOW : C_INK, bg);
     tft.setTextDatum(TL_DATUM); tft.drawString(m.away, 194, y + 3, 2);
-    tft.setTextDatum(TC_DATUM); tft.setTextColor(live ? C_LIVE : C_INK, bg);
+    tft.setTextDatum(TC_DATUM); tft.setTextColor(fresh ? TFT_YELLOW : live ? C_LIVE : C_INK, bg);
     tft.drawString(m.g1 >= 0 ? String(m.g1) + ":" + String(m.g2) : "-:-", 172, y + 3, 2);
     tft.drawFastHLine(0, y + 22, 320, C_LINE);
   }
@@ -409,7 +424,7 @@ void drawFav() {
 int updPct = -1;
 void updateScreen(const String &line, int pct) {
   if (pct < 0 || updPct < 0) {
-    tft.fillScreen(C_BG); header("Update", "Version " + versionText());
+    tft.fillScreen(C_BG); header("Update", "Version " + versionText(), false);
     tft.setTextDatum(MC_DATUM); tft.setTextColor(C_INK, C_BG); tft.drawString(line, 160, 96, 2);
     tft.setTextColor(C_MUTED, C_BG); tft.drawString("Bitte nicht ausschalten", 160, 180, 2);
     tft.drawRect(30, 128, 260, 24, C_MUTED);
@@ -537,13 +552,96 @@ void demoTick(unsigned long now) {
   if (!m) { m = &matches[live[demoStep % n]]; home = demoStep % 3 != 1; }
   demoStep++;
   if (home) m->g1++; else m->g2++;
+  m->goalAt = millis(); m->goalHome = home;
   snprintf(m->scorer, sizeof m->scorer, "Nr. %d", 7 + (demoStep * 5) % 23);
   m->minute = (int)((time(nullptr) - m->kickoff) / 60);
   showGoal(*m, home);
 }
 
+// ---------- Menü: Ansichten wie Apps auf dem Handy ----------
+const int TILE_W = 96, TILE_H = 90;
+int tileX(int i) { return 8 + (i % 3) * (TILE_W + 8); }
+int tileY(int i) { return 36 + (i / 3) * (TILE_H + 8); }
+String clip(const String &t, int n) { return t.length() > (unsigned)n ? t.substring(0, n - 1) + "." : t; }
+void drawIcon(int i, int cx, int cy) {
+  uint16_t w = TFT_WHITE;
+  if (i == 0) { tft.drawCircle(cx, cy, 14, w); tft.drawCircle(cx, cy, 13, w); tft.fillCircle(cx, cy, 7, w); }               // Live: Punkt mit Ring
+  else if (i == 1) { for (int k = 0; k < 4; k++) { tft.fillRect(cx - 14, cy - 12 + k * 7, 5, 4, w); tft.fillRect(cx - 6, cy - 12 + k * 7, 20, 4, w); } }   // Tabelle: Liste
+  else if (i == 2) { tft.fillRoundRect(cx - 12, cy - 14, 24, 16, 3, w); tft.fillTriangle(cx - 12, cy, cx + 12, cy, cx, cy + 15, w); }   // Verein: Wappen
+  else if (i == 3) {   // Wechsel: Kreispfeil
+    tft.drawCircle(cx, cy, 12, w); tft.drawCircle(cx, cy, 11, w); tft.drawCircle(cx, cy, 10, w);
+    tft.fillRect(cx + 2, cy - 14, 14, 10, rotate ? 0x4A69 : C_LINE);
+    tft.fillTriangle(cx + 2, cy - 17, cx + 2, cy - 5, cx + 10, cy - 11, w);
+  }
+  else if (i == 4) {   // Ton: Lautsprecher
+    tft.fillRect(cx - 14, cy - 5, 7, 10, w); tft.fillTriangle(cx - 8, cy, cx + 2, cy - 12, cx + 2, cy + 12, w); tft.fillRect(cx - 8, cy - 5, 4, 10, w);
+    if (soundOn) { tft.drawFastVLine(cx + 7, cy - 5, 11, w); tft.drawFastVLine(cx + 12, cy - 9, 19, w); }
+    else { tft.drawLine(cx + 6, cy - 6, cx + 16, cy + 6, w); tft.drawLine(cx + 16, cy - 6, cx + 6, cy + 6, w); }
+  }
+  else { tft.drawCircle(cx, cy, 13, w); tft.drawCircle(cx, cy, 12, w); tft.fillRect(cx - 2, cy - 2, 5, 10, w); tft.fillRect(cx - 2, cy - 8, 5, 4, w); }   // Test: Info
+}
+void drawHome() {
+  tft.fillScreen(C_BG);
+  header("Menue", clockText(time(nullptr)), false);
+  int live = 0; const Match *next = nullptr;
+  for (int i = 0; i < matchCount; i++) { if (isLive(matches[i])) live++; else if (!matches[i].finished && matches[i].g1 < 0 && !next) next = &matches[i]; }
+  int place = 0; for (int i = 0; i < rowCount; i++) if (rows[i].id == favId) place = i + 1;
+  const char *names[] = { "Live", "Tabelle", "Mein Verein", "Wechsel", "Ton", "Test" };
+  String sub[6];
+  sub[0] = live ? String(live) + " live" : next ? dayText(next->kickoff) : String("Spieltag");
+  sub[1] = rowCount ? "1. " + String(rows[0].name) : String("laedt ...");
+  sub[2] = !favName.length() ? String("nicht gewaehlt") : place ? String(place) + ". Platz" : favName;
+  sub[3] = rotate ? "automatisch" : "aus";
+  sub[4] = soundOn ? "an" : "aus";
+  sub[5] = "Version " + versionText();
+  const uint16_t col[] = { C_ACCENT, 0x249F, 0xFC60, rotate ? 0x4A69 : C_LINE, soundOn ? 0x780F : C_LINE, 0x4208 };
+  for (int i = 0; i < 6; i++) {
+    int x = tileX(i), y = tileY(i);
+    tft.fillRoundRect(x, y, TILE_W, TILE_H, 10, col[i]);
+    drawIcon(i, x + TILE_W / 2, y + 28);
+    tft.setTextDatum(MC_DATUM); tft.setTextColor(TFT_WHITE, col[i]);
+    tft.drawString(names[i], x + TILE_W / 2, y + 60, 2);
+    tft.drawString(clip(sub[i], 13), x + TILE_W / 2, y + 77, 1);
+  }
+  if (live) tft.fillCircle(tileX(0) + TILE_W - 10, tileY(0) + 10, 5, C_LIVE);   // grüner Punkt: es läuft gerade etwas
+}
+void openView(int v) { screen = v; touchPause = millis(); rotIdx = 0; nextAuto = 0; dirty = true; }
+void homeTap(int x, int y) {
+  if (y < 30) { screen = prevScreen; dirty = true; return; }   // Kopfzeile: zurück
+  for (int i = 0; i < 6; i++) {
+    if (x < tileX(i) || x > tileX(i) + TILE_W || y < tileY(i) || y > tileY(i) + TILE_H) continue;
+    if (i == 0) openView(S_DAY);
+    else if (i == 1) openView(S_TABLE1);
+    else if (i == 2) openView(S_FAV);
+    else if (i == 3) { rotate = !rotate; prefs.putBool("rundlauf", rotate); dirty = true; }
+    else if (i == 4) { soundOn = !soundOn; prefs.putBool("ton", soundOn); beep(1200, 60); dirty = true; }
+    else { touchMsg = ""; openView(S_TEST); }
+    return;
+  }
+}
+// Automatischer Wechsel: sonst alle 20 s reihum; bei Live-Spielen öfter und länger der Spieltag
+void autoAdvance(unsigned long now) {
+  if (!rotate || screen >= S_COUNT || now - touchPause < 60000 || now < nextAuto) return;
+  static const int normal[] = { S_DAY, S_TABLE1, S_TABLE2, S_FAV };
+  static const int liveSeq[] = { S_DAY, S_TABLE1, S_DAY, S_FAV };
+  bool live = anyLive();
+  if (nextAuto) {
+    rotIdx = (rotIdx + 1) % 4;
+    screen = live ? liveSeq[rotIdx] : normal[rotIdx];
+    if (live && screen == S_FAV && !favName.length()) screen = S_TABLE2;   // ohne eigenen Verein lieber die zweite Tabellenhälfte
+    dirty = true;
+  }
+  nextAuto = now + (live ? (screen == S_DAY ? 30000 : 10000) : 20000);
+}
+// Nach einem Tor-Hinweis: Spieltag zeigen, damit man sieht, wo das Tor gefallen ist
+void afterGoal() {
+  overlayUntil = 0; led(0, 0, 0); dirty = true;
+  if (rotate && screen < S_COUNT) { screen = S_DAY; rotIdx = 0; nextAuto = millis() + 30000; }
+}
+
 void draw() {
   if (screen == S_DAY) drawDay();
+  else if (screen == S_HOME) drawHome();
   else if (screen == S_TEST) drawTest();
   else if (screen == S_TABLE1) drawTable(0);
   else if (screen == S_TABLE2) drawTable(1);
@@ -587,7 +685,7 @@ void saveParams() {
   favId = 0;
 }
 void portalScreen(WiFiManager *) {
-  tft.fillScreen(C_BG); header("Einrichtung", "");
+  tft.fillScreen(C_BG); header("Einrichtung", "", false);
   tft.setTextColor(C_INK, C_BG); tft.setTextDatum(TL_DATUM);
   tft.drawString("1. Am Handy mit dem WLAN", 12, 44, 2);
   tft.setTextColor(C_ACCENT, C_BG); tft.drawString("Bundesliga-Tafel", 28, 64, 4);
@@ -611,6 +709,7 @@ void setup() {
   league = prefs.getString("liga", "bl1");
   favName = prefs.getString("verein", "");
   soundOn = prefs.getBool("ton", true);
+  rotate = prefs.getBool("rundlauf", true);
   insecure = prefs.getBool("unsicher", false);
   autoUpdate = prefs.getBool("auto", true);
   pAuto.setValue(autoUpdate ? "1" : "0", 2);
@@ -619,7 +718,7 @@ void setup() {
   pLeague.setValue(league.c_str(), 4); pFav.setValue(favName.c_str(), 30); pSound.setValue(soundOn ? "1" : "0", 2);
 
   Serial.println(FW_TAG);
-  tft.fillScreen(C_BG); header("Bundesliga-Tafel", "Version " + versionText());
+  tft.fillScreen(C_BG); header("Bundesliga-Tafel", "Version " + versionText(), false);
   tft.setTextColor(C_INK, C_BG); tft.setTextDatum(MC_DATUM); tft.drawString("WLAN wird verbunden ...", 160, 110, 2);
   tft.setTextColor(C_MUTED, C_BG); tft.drawString("Ohne WLAN ausprobieren: jetzt antippen", 160, 150, 2);
 
@@ -642,7 +741,7 @@ void setup() {
   if (!wm.autoConnect("Bundesliga-Tafel")) { startDemo(false); return; }   // kein WLAN: Demo, später neuer Versuch
 
   configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "pool.ntp.org", "time.google.com");
-  tft.fillScreen(C_BG); header("Bundesliga-Tafel", ""); tft.setTextColor(C_INK, C_BG); tft.setTextDatum(MC_DATUM);
+  tft.fillScreen(C_BG); header("Bundesliga-Tafel", "", false); tft.setTextColor(C_INK, C_BG); tft.setTextDatum(MC_DATUM);
   tft.drawString("Uhrzeit wird geholt ...", 160, 130, 2);
   for (int i = 0; i < 100 && !timeReady(); i++) delay(100);
   dirty = true;
@@ -666,7 +765,12 @@ void onTap(int x, int y, const TS_Point &raw) {
     } else touchMsg = "Kalibrierung ungueltig, bitte wiederholen";
     dirty = true; return;
   }
-  if (overlayUntil) { overlayUntil = 0; led(0, 0, 0); dirty = true; return; }
+  if (overlayUntil) { afterGoal(); return; }
+  if (screen == S_HOME) { homeTap(x, y); return; }
+  if (y < 30) {   // Kopfzeile: Menü öffnen
+    if (screen == S_TEST) { led(0, 0, 0); ledStep = 0; }
+    prevScreen = screen == S_TEST ? S_DAY : screen; screen = S_HOME; dirty = true; beep(1000, 30); return;
+  }
   if (screen == S_TEST) {
     if (y < 190) {   // Touch-Stelle anzeigen
       tft.fillCircle(x, y, 4, C_LIVE);
@@ -730,12 +834,13 @@ void loop() {
   } else if (WiFi.status() != WL_CONNECTED) { status = "WLAN weg"; }
 
   if (overlayUntil) {
-    if (now > overlayUntil) { overlayUntil = 0; led(0, 0, 0); dirty = true; }
+    if (now > overlayUntil) afterGoal();
     else { delay(20); return; }
   }
-  // Ansichten wechseln automatisch alle 20 s (nach Antippen 60 s Pause)
-  if (screen == S_TEST && now - touchPause > 300000) { screen = S_DAY; led(0, 0, 0); dirty = true; }   // Gerätetest nach 5 Minuten verlassen
-  if (screen != S_TEST && now - lastAuto > 20000 && now - touchPause > 60000) { lastAuto = now; screen = (screen + 1) % S_COUNT; dirty = true; }
+  // Ansichten wechseln automatisch (nach Antippen 60 s Pause); Menü und Gerätetest schließen sich von selbst
+  if (screen == S_TEST && now - touchPause > 300000) { screen = S_DAY; led(0, 0, 0); dirty = true; }
+  if (screen == S_HOME && now - touchPause > 60000) { screen = prevScreen; dirty = true; }
+  autoAdvance(now);
   static int lastMinute = -1;
   int minute = (int)(time(nullptr) / 60);
   if (minute != lastMinute) { lastMinute = minute; dirty = true; }   // Uhrzeit und Countdown aktuell halten
