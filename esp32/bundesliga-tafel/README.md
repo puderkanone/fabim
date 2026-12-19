@@ -59,8 +59,8 @@ Das WLAN-Passwort liegt nur im Speicher des ESP32, nirgends im Code oder auf Git
 
 ## Bedienung
 
-- **Rote Kopfzeile antippen** (Symbol mit drei Strichen): **Menü** mit sechs Kacheln wie Apps auf dem Handy:
-  **Live** (Spieltag mit Live-Ständen), **Tabelle**, **Mein Verein**, **Wechsel** (automatischer Wechsel an/aus), **Ton** (an/aus), **Test** (Gerätetest).
+- **Rote Kopfzeile antippen** (Symbol mit drei Strichen): **Menü** mit acht Kacheln wie Apps auf dem Handy:
+  **Live** (Spieltag mit Live-Ständen), **Tabelle**, **Verein**, **Liga** (1. ↔ 2. Bundesliga), **Wechsel** (automatischer Wechsel an/aus), **Ton** (an/aus), **Test** (Gerätetest), **Optionen** (Einrichtungsseite für Verein und WLAN, ohne etwas zu löschen).
   Im Menü die Kopfzeile antippen = zurück. Nach einer Minute ohne Antippen schließt sich das Menü.
 - **Rechts antippen**: nächste Ansicht, **links antippen**: vorherige.
 - **Lange drücken** (gut 1 Sekunde): Gerätetest mit Version, WLAN-Stärke, LED-, Ton- und Touch-Test, Update von Hand.

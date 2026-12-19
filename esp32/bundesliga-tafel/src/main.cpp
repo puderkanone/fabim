@@ -559,12 +559,26 @@ void demoTick(unsigned long now) {
 }
 
 // ---------- Menü: Ansichten wie Apps auf dem Handy ----------
-const int TILE_W = 96, TILE_H = 90;
-int tileX(int i) { return 8 + (i % 3) * (TILE_W + 8); }
-int tileY(int i) { return 36 + (i / 3) * (TILE_H + 8); }
+const int TILE_W = 72, TILE_H = 90, TILES = 8;
+int tileX(int i) { return 6 + (i % 4) * (TILE_W + 6); }
+int tileY(int i) { return 36 + (i / 4) * (TILE_H + 8); }
+// Reihenfolge der Kacheln
+enum Tile { T_LIVE, T_TABLE, T_FAV, T_LEAGUE, T_ROTATE, T_SOUND, T_TEST, T_SETUP };
+void setupPortalScreen();
 String clip(const String &t, int n) { return t.length() > (unsigned)n ? t.substring(0, n - 1) + "." : t; }
 void drawIcon(int i, int cx, int cy) {
   uint16_t w = TFT_WHITE;
+  if (i == T_LEAGUE) {   // Liga: große 1 oder 2 im Kreis
+    tft.drawCircle(cx, cy, 15, w); tft.drawCircle(cx, cy, 14, w);
+    tft.setTextDatum(MC_DATUM); tft.setTextColor(w, 0x0410); tft.drawString(league == "bl2" ? "2" : "1", cx, cy + 1, 4);
+    return;
+  }
+  if (i == T_SETUP) {   // Optionen: Zahnrad
+    for (int k = 0; k < 8; k++) { float a = k * 0.785f; tft.fillCircle(cx + (int)(13 * cosf(a)), cy + (int)(13 * sinf(a)), 3, w); }
+    tft.fillCircle(cx, cy, 11, w); tft.fillCircle(cx, cy, 5, 0x5AEB);
+    return;
+  }
+  if (i > T_LEAGUE) i--;   // die übrigen Symbole wie bisher (Wechsel, Ton, Test)
   if (i == 0) { tft.drawCircle(cx, cy, 14, w); tft.drawCircle(cx, cy, 13, w); tft.fillCircle(cx, cy, 7, w); }               // Live: Punkt mit Ring
   else if (i == 1) { for (int k = 0; k < 4; k++) { tft.fillRect(cx - 14, cy - 12 + k * 7, 5, 4, w); tft.fillRect(cx - 6, cy - 12 + k * 7, 20, 4, w); } }   // Tabelle: Liste
   else if (i == 2) { tft.fillRoundRect(cx - 12, cy - 14, 24, 16, 3, w); tft.fillTriangle(cx - 12, cy, cx + 12, cy, cx, cy + 15, w); }   // Verein: Wappen
@@ -586,36 +600,45 @@ void drawHome() {
   int live = 0; const Match *next = nullptr;
   for (int i = 0; i < matchCount; i++) { if (isLive(matches[i])) live++; else if (!matches[i].finished && matches[i].g1 < 0 && !next) next = &matches[i]; }
   int place = 0; for (int i = 0; i < rowCount; i++) if (rows[i].id == favId) place = i + 1;
-  const char *names[] = { "Live", "Tabelle", "Mein Verein", "Wechsel", "Ton", "Test" };
-  String sub[6];
-  sub[0] = live ? String(live) + " live" : next ? dayText(next->kickoff) : String("Spieltag");
-  sub[1] = rowCount ? "1. " + String(rows[0].name) : String("laedt ...");
-  sub[2] = !favName.length() ? String("nicht gewaehlt") : place ? String(place) + ". Platz" : favName;
-  sub[3] = rotate ? "automatisch" : "aus";
-  sub[4] = soundOn ? "an" : "aus";
-  sub[5] = "Version " + versionText();
-  const uint16_t col[] = { C_ACCENT, 0x249F, 0xFC60, rotate ? 0x4A69 : C_LINE, soundOn ? 0x780F : C_LINE, 0x4208 };
-  for (int i = 0; i < 6; i++) {
+  const char *names[] = { "Live", "Tabelle", "Verein", "Liga", "Wechsel", "Ton", "Test", "Optionen" };
+  String sub[TILES];
+  sub[T_LIVE] = live ? String(live) + " live" : next ? dayText(next->kickoff) : String("Spieltag");
+  sub[T_TABLE] = rowCount ? "1. " + String(rows[0].name) : String("laedt ...");
+  sub[T_FAV] = !favName.length() ? String("keiner") : place ? String(place) + ". Platz" : favName;
+  sub[T_LEAGUE] = league == "bl2" ? "2. Liga" : "1. Liga";
+  sub[T_ROTATE] = rotate ? "auto" : "aus";
+  sub[T_SOUND] = soundOn ? "an" : "aus";
+  sub[T_TEST] = "Version " + versionText();
+  sub[T_SETUP] = "WLAN, Verein";
+  const uint16_t col[] = { C_ACCENT, 0x249F, 0xFC60, 0x0410, rotate ? 0x4A69 : C_LINE, soundOn ? 0x780F : C_LINE, 0x4208, 0x5AEB };
+  for (int i = 0; i < TILES; i++) {
     int x = tileX(i), y = tileY(i);
     tft.fillRoundRect(x, y, TILE_W, TILE_H, 10, col[i]);
     drawIcon(i, x + TILE_W / 2, y + 28);
     tft.setTextDatum(MC_DATUM); tft.setTextColor(TFT_WHITE, col[i]);
     tft.drawString(names[i], x + TILE_W / 2, y + 60, 2);
-    tft.drawString(clip(sub[i], 13), x + TILE_W / 2, y + 77, 1);
+    tft.drawString(clip(sub[i], 11), x + TILE_W / 2, y + 77, 1);
   }
   if (live) tft.fillCircle(tileX(0) + TILE_W - 10, tileY(0) + 10, 5, C_LIVE);   // grüner Punkt: es läuft gerade etwas
 }
 void openView(int v) { screen = v; touchPause = millis(); rotIdx = 0; nextAuto = 0; dirty = true; }
 void homeTap(int x, int y) {
   if (y < 30) { screen = prevScreen; dirty = true; return; }   // Kopfzeile: zurück
-  for (int i = 0; i < 6; i++) {
+  for (int i = 0; i < TILES; i++) {
     if (x < tileX(i) || x > tileX(i) + TILE_W || y < tileY(i) || y > tileY(i) + TILE_H) continue;
-    if (i == 0) openView(S_DAY);
-    else if (i == 1) openView(S_TABLE1);
-    else if (i == 2) openView(S_FAV);
-    else if (i == 3) { rotate = !rotate; prefs.putBool("rundlauf", rotate); dirty = true; }
-    else if (i == 4) { soundOn = !soundOn; prefs.putBool("ton", soundOn); beep(1200, 60); dirty = true; }
-    else { touchMsg = ""; openView(S_TEST); }
+    if (i == T_LIVE) openView(S_DAY);
+    else if (i == T_TABLE) openView(S_TABLE1);
+    else if (i == T_FAV) openView(S_FAV);
+    else if (i == T_LEAGUE) {   // 1. ↔ 2. Bundesliga: alles neu laden
+      league = league == "bl2" ? "bl1" : "bl2";
+      prefs.putString("liga", league);
+      if (!demo) { groupId = 0; matchCount = 0; rowCount = 0; favId = 0; lastChange[0] = 0; groupName[0] = 0; lastGroup = 0; status = ""; }
+      beep(1200, 60); dirty = true;
+    }
+    else if (i == T_ROTATE) { rotate = !rotate; prefs.putBool("rundlauf", rotate); dirty = true; }
+    else if (i == T_SOUND) { soundOn = !soundOn; prefs.putBool("ton", soundOn); beep(1200, 60); dirty = true; }
+    else if (i == T_TEST) { touchMsg = ""; openView(S_TEST); }
+    else setupPortalScreen();
     return;
   }
 }
@@ -809,6 +832,17 @@ void handleTouch() {
     down = false;
     if (!longDone) onTap(touchX(last), touchY(last), last);
   }
+}
+
+// Menü „Optionen“: Einrichtungsseite öffnen, ohne etwas zu löschen (Verein, Liga, Ton, WLAN ändern)
+void setupPortalScreen() {
+  if (demo) { tft.fillScreen(C_BG); tft.setTextDatum(MC_DATUM); tft.setTextColor(C_INK, C_BG); tft.drawString("Im Demo-Modus nicht moeglich", 160, 120, 2); delay(1500); dirty = true; return; }
+  pLeague.setValue(league.c_str(), 4); pFav.setValue(favName.c_str(), 30); pSound.setValue(soundOn ? "1" : "0", 2);
+  wm.setConfigPortalTimeout(300);
+  portalScreen(&wm);
+  tft.setTextColor(C_MUTED, C_BG); tft.setTextDatum(TL_DATUM); tft.drawString("Abbrechen: 5 Minuten warten", 12, 214, 2);
+  wm.startConfigPortal("Bundesliga-Tafel");
+  ESP.restart();   // mit den neuen Einstellungen frisch starten
 }
 
 void loop() {
