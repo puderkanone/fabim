@@ -3350,19 +3350,6 @@ async function venuePhoto(id) {
     return venuePics[key];
   } catch { return null; }
 }
-// Torschützen des Vereins aus den Torereignissen von OpenLigaDB
-function clubScorers(id) {
-  const count = new Map();
-  for (const m of teamGames(id).filter(isDone)) {
-    let s1 = 0;
-    for (const g of (m.goals ?? []).slice().sort((a, b) => (a.goalID ?? 0) - (b.goalID ?? 0))) {
-      const team1 = g.scoreTeam1 > s1; s1 = g.scoreTeam1;
-      if (team1 !== (m.team1.teamId === id) || g.isOwnGoal || !g.goalGetterName) continue;
-      count.set(g.goalGetterName, (count.get(g.goalGetterName) ?? 0) + 1);
-    }
-  }
-  return [...count].sort((a, b) => b[1] - a[1]);
-}
 function wrappedSlides(id) {
   const t = data.teams[id], row = data.table.find(r => r.teamInfoId === id), place = data.positions[id];
   const games = formOf(id, Infinity), hist = placeHistory().map(h => h.get(id)).filter(Boolean);
@@ -3379,7 +3366,7 @@ function wrappedSlides(id) {
   return [
     { type:'intro', big:short(t), small:`Saison ${data.season}/${String(data.season + 1).slice(2)}`, line:LEAGUE_NAME[data.league] },
     place ? { kicker:'Stand jetzt', big:`Platz ${place}`, line:`${row?.points ?? 0} Punkte aus ${games.length} Spielen${hist.length > 1 ? ` · bester Platz ${Math.min(...hist)}, schlechtester ${Math.max(...hist)}` : ''}`, spark:hist } : null,
-    scorers[0] ? { type:'player', kicker:'Euer Torjäger', big:scorers[0][0], line:`${scorers[0][1]} ${scorers[0][1] === 1 ? 'Tor' : 'Tore'}${scorers[1] ? ` · dahinter ${scorers[1][0]} (${scorers[1][1]})` : ''}`, name:scorers[0][0] } : null,
+    scorers[0] ? { type:'player', kicker:'Euer Torjäger', big:scorers[0].name, line:`${scorers[0].n} ${scorers[0].n === 1 ? 'Tor' : 'Tore'}${scorers[1] ? ` · dahinter ${scorers[1].name} (${scorers[1].n})` : ''}`, name:scorers[0].name } : null,
     { type:'match', kicker:'Der schönste Tag', g:best, line:`${vs(best)}, ${dayName(best.m)}` },
     worst.own < worst.other ? { type:'match', kicker:'Der bitterste Tag', g:worst, line:`${vs(worst)}, ${dayName(worst.m)}`, sad:true } : null,
     wild !== best && wild !== worst ? { type:'match', kicker:`Spektakel: ${wild.own + wild.other} Tore`, g:wild, line:`${vs(wild)}, ${dayName(wild.m)}` } : null,
@@ -3900,7 +3887,7 @@ const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => b
   <ul class="badges">${BADGES.map(([id, icon, name, how]) => `<li class="${badges[id] ? 'got' : ''}" title="${esc(how)}${badges[id] ? ` · seit ${new Date(badges[id]).toLocaleDateString('de-DE')}` : ''}"><span aria-hidden="true">${icon}</span><b>${esc(name)}</b><small>${esc(how)}</small></li>`).join('')}</ul>`;
 
 /* ---------- Was ist neu: einmal pro Version ---------- */
-const VERSION = '2026-12-22n';
+const VERSION = '2026-12-22o';
 const NEWS = ['Jahrestabelle 2026: Wer war von Januar bis Dezember am besten? (Tabelle → Mehr …)', 'Der Telegram-Bot hat jetzt Knöpfe, Torjäger und den Spieltag. Du kannst ihm auch einfach „Bayern“ schreiben.', 'Fällt der Datendienst aus, siehst du den letzten gespeicherten Stand mit Uhrzeit'];
 function showNews() {
   const seen = store.get('seenVersion');
@@ -4335,7 +4322,7 @@ function clubHomeAway(id) {
 
 function clubCompare(page) {
   const id = page.id;
-  const others = Object.keys(data.teams).map(Number).filter(x => x !== id).sort((a, b) => (data.positions[a] ?? 99) - (data.positions[b] ?? 99));
+  const others = Object.keys(data.teams).map(Number).filter(x => x !== id).sort((a, b) => (data.positions[a] ?? 99) - (data.positions[b] ?? 99) || short(data.teams[a]).localeCompare(short(data.teams[b]), 'de'));
   const next = teamGames(id).find(isUpcoming);
   page.other ??= next ? (next.team1.teamId === id ? next.team2.teamId : next.team1.teamId) : others[0];
   const o = page.other, A = data.teams[id], B = data.teams[o];
@@ -4354,7 +4341,7 @@ function clubCompare(page) {
     ['Punkte daheim', record(id, 'home').pts, record(o, 'home').pts],
     ['Punkte auswärts', record(id, 'away').pts, record(o, 'away').pts],
     ['Punkte aus den letzten 5 Spielen', formPts(fa), formPts(fb)]
-  ];
+  ].filter(([label]) => data.league !== 'dfb' || !/platz|Punkte/.test(label));   // im Pokal gibt es weder Tabelle noch Punkte
   const row = ([label, a, b, low = false, fmt = v => v]) => {
     const better = a === b ? 0 : (low ? a < b : a > b) ? -1 : 1;
     let x, y;
@@ -4386,7 +4373,7 @@ function clubCompare(page) {
       <p><span><b>${p1} %</b> ${esc(short(upcoming.team1))}</span><span><b>${x} %</b> Remis</span><span>${esc(short(upcoming.team2))} <b>${p2} %</b></span></p></div>`;
   }
   return `<label class="cmp-pick">Vergleichen mit
-      <select data-compare>${others.map(x => `<option value="${x}" ${x === o ? 'selected' : ''}>${data.positions[x] ?? '–'}. ${esc(short(data.teams[x]))}</option>`).join('')}</select></label>
+      <select data-compare>${others.map(x => `<option value="${x}" ${x === o ? 'selected' : ''}>${data.positions[x] ? `${data.positions[x]}. ` : ''}${esc(short(data.teams[x]))}</option>`).join('')}</select></label>
     <div class="box">
       <div class="cmp-head">
         <div class="cmp-team">${crest(A)}<b>${esc(short(A))}</b>${formHtml(fa)}</div>
@@ -4415,8 +4402,7 @@ function preview(m) {
   const row = (label, a, b, cls = '') => `<tr><td class="${cls}">${a}</td><th scope="row">${label}</th><td class="${cls}">${b}</td></tr>`;
   return `<div class="box pre"><h3>Vorbericht</h3><table class="pre-table">
     <thead><tr><th scope="col">${esc(short(m.team1))}</th><td></td><th scope="col">${esc(short(m.team2))}</th></tr></thead><tbody>
-    ${row('Platz', `${place.get(id1)}.`, `${place.get(id2)}.`)}
-    ${row('Punkte', r1.pts, r2.pts)}
+    ${data.league === 'dfb' ? '' : row('Platz', `${place.get(id1)}.`, `${place.get(id2)}.`) + row('Punkte', r1.pts, r2.pts)}
     ${row('Form', formHtml(formOf(id1)), formHtml(formOf(id2)))}
     ${streakText(id1) || streakText(id2) ? row('Serie', streakText(id1) || '–', streakText(id2) || '–', 'long') : ''}
     ${row('Tore pro Spiel', per(r1.gf, r1.n), per(r2.gf, r2.n))}
@@ -5802,7 +5788,8 @@ document.addEventListener('change', e => {
 });
 // Klick neben das Fenster schließt es.
 $('sheet').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
-$('sheet').addEventListener('close', () => { stack = []; clubRequest++; syncHash(); });
+// „close“ kommt verzögert: Ist das Fenster inzwischen wieder offen, gehört der Stapel schon zur neuen Seite.
+$('sheet').addEventListener('close', () => { if ($('sheet').open) return; stack = []; clubRequest++; syncHash(); });
 
 // Spiel überfahren markiert beide Vereine in der Tabelle.
 const mark = card => {
@@ -5915,14 +5902,14 @@ addEventListener('hashchange', () => {
 addEventListener('scroll', () => { const off = scrollY < 1400; if ($('to-top').hidden !== off) $('to-top').hidden = off; }, { passive:true });
 $('friends').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('friends').addEventListener('input', e => { if (e.target.id === 'fr-name') { tippName = e.target.value.replace(/\s+/g, ' ').trim().slice(0, 24); store.set('tippName', tippName); } });
-$('wrapped').addEventListener('close', () => clearTimeout(story.timer));
+$('wrapped').addEventListener('close', () => { if (!$('wrapped').open) clearTimeout(story.timer); });
 $('manager').addEventListener('input', e => {
   if (!mgr.draft) return;
   if (e.target.id === 'mgr-name') mgr.draft.name = e.target.value;
   if (e.target.id === 'mgr-q') { mgr.q = e.target.value; renderDraft(); const i = $('mgr-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 });
 $('manager').addEventListener('change', e => { if (e.target.id === 'mgr-club' && mgr.draft) { mgr.club = e.target.value; renderDraft(); } });
-$('torwand').addEventListener('close', () => cancelAnimationFrame(tw.raf));
+$('torwand').addEventListener('close', () => { if (!$('torwand').open) cancelAnimationFrame(tw.raf); });
 $('wrapped').addEventListener('keydown', e => { if (e.key === 'ArrowRight') storyStep(1); if (e.key === 'ArrowLeft') storyStep(-1); });
 document.addEventListener('input', e => { if (e.target.id === 'pl-cmp-q') cmpSearch(e.target.value); });
 $('transfers').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
@@ -5940,7 +5927,7 @@ $('quiz').addEventListener('click', e => { const r = e.currentTarget.getBounding
 $('quiz').addEventListener('keydown', e => { if (/^[1-4]$/.test(e.key) && quiz.qs.length && quiz.picked == null && quiz.i < quiz.qs.length) { const k = Number(e.key) - 1; if (k < quiz.qs[quiz.i].opts.length) { e.preventDefault(); quizPick(k); } } });
 $('features').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('notify').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
-$('sim').addEventListener('close', () => { pkStop(); pk.game = null; });
+$('sim').addEventListener('close', () => { if ($('sim').open) return; pkStop(); pk.game = null; });
 $('toast').addEventListener('click', e => { e.currentTarget.hidden = true; });
 setInterval(everyMinute, 60000);
 addEventListener('load', () => setTimeout(showNews, 1500));
