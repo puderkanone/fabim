@@ -1089,6 +1089,9 @@
   /* Saison in Zahlen, Rückblick */
   .season { margin-top:18px; padding-top:14px; border-top:2px solid var(--ink); }
   .hero-streak { display:inline-block; margin-left:10px; font-weight:700; font-size:14px; vertical-align:middle; }
+  .year-diff { margin:0 0 10px; font-weight:600; }
+  .year-diff b { margin-right:4px; font:italic 900 26px/1 var(--f); }
+  .year-diff .up { color:var(--win-ink); } .year-diff .down { color:var(--loss-ink); }
   .st-sub { margin:18px 0 2px; font:italic 900 extra-condensed 22px/1 var(--f); text-transform:uppercase; }
   .season h3 { margin:0 0 6px; font:italic 900 extra-condensed 28px/1 var(--f); text-transform:uppercase; }
   .stats { margin:0; padding:0; list-style:none; }
@@ -1611,6 +1614,7 @@
       <li>Vor dem Anpfiff ein <b>Vorbericht</b>: Platz, Form, Tore, erwartete Tore, direkter Vergleich</li></ul>
       <button data-feat-go="games">Zu den Spielen ›</button></section>
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-shield"/></svg></i>Vereine und „Mein Verein“</h3><ul>
+      <li><b>Vergleich zum Vorjahr</b>: Punkte, Platz und Tore zum gleichen Zeitpunkt der letzten Saison</li>
       <li><b>Abstände</b> zu Spitze, Europa und Klassenerhalt und die <b>Torschützen</b> jedes Vereins</li>
       <li>Verein antippen: Bilanz, Platzierungskurve, Heim und Auswärts, alle Spiele, Vergleich mit einem anderen Verein, Aufstellung</li>
       <li>☆ <b>Mein Verein</b>: steht oben mit Countdown zum nächsten Spiel, ist überall markiert</li>
@@ -2312,6 +2316,7 @@ function renderSeason() {
     ${statRow('Höchster Sieg', gameLink(big), esc(dayName(big)))}
     ${statRow('Torreichstes Spiel', gameLink(wild), `${sumOf(wild)} Tore`)}
     ${statRow('Tore pro Spiel', `<span class="st-many">${total} Tore in ${done.length} Spielen</span>`, num(total / done.length, 2))}
+    ${yearRows()}
   </ul>${streakRows()}<div id="race">${raceHtml()}</div>`;
   box.hidden = false;
 }
@@ -3874,8 +3879,8 @@ const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => b
   <ul class="badges">${BADGES.map(([id, icon, name, how]) => `<li class="${badges[id] ? 'got' : ''}" title="${esc(how)}${badges[id] ? ` · seit ${new Date(badges[id]).toLocaleDateString('de-DE')}` : ''}"><span aria-hidden="true">${icon}</span><b>${esc(name)}</b><small>${esc(how)}</small></li>`).join('')}</ul>`;
 
 /* ---------- Was ist neu: einmal pro Version ---------- */
-const VERSION = '2026-12-22j';
-const NEWS = ['Die Prognose zeigt jetzt ihre eigene Trefferquote (Tabelle → Prognose)', '„Du gegen die Prognose“ ist fair: Sie kennt nur, was vor dem Anpfiff bekannt war', 'Aktuelle Serien unter der Tabelle'];
+const VERSION = '2026-12-22k';
+const NEWS = ['Vergleich zum Vorjahr: Steht dein Verein besser da als letzte Saison? (Verein antippen)', 'Die Prognose zeigt ihre eigene Trefferquote (Tabelle → Prognose)', 'Kreuztabelle am PC in voller Breite'];
 function showNews() {
   const seen = store.get('seenVersion');
   store.set('seenVersion', VERSION);
@@ -4122,6 +4127,42 @@ function aimsOf(id) {
     return { label, p, inside, rival:inside ? p + 1 : p, gap:me.points - other.points };
   });
 }
+// Vorjahr zum gleichen Zeitpunkt: gleich viele Spiele des Vereins, nur wenn er in derselben Liga war.
+function yearAgo(id) {
+  if (!['bl1', 'bl2'].includes(data.league)) return null;
+  data.ago ??= new Map();
+  if (data.ago.has(id)) return data.ago.get(id);
+  const prev = (lastSeason[`${data.league}:${data.season - 1}`] ?? []).filter(m => isDone(m) && m.group.groupOrderID <= 34);
+  const mine = m => m.team1.teamId === id || m.team2.teamId === id;
+  const sum = list => list.reduce((a, m) => { const o = outcome(m, id); a.n++; a.pts += { S:3, U:1, N:0 }[o.letter]; a.gf += o.own; a.ga += o.other; return a; }, { n:0, pts:0, gf:0, ga:0 });
+  const now = sum(teamGames(id).filter(isDone)), old = prev.filter(mine).sort((a, b) => a.group.groupOrderID - b.group.groupOrderID);
+  let out = null;
+  if (now.n && old.length >= now.n) {
+    const teams = Object.fromEntries(prev.flatMap(m => [m.team1, m.team2]).map(t => [t.teamId, t]));
+    const then = sum(old.slice(0, now.n));
+    then.place = standings(prev, teams, now.n).get(id); then.end = standings(prev, teams).get(id); then.endPts = sum(old).pts;
+    out = { now:{ ...now, place:data.positions[id] }, then, diff:now.pts - then.pts };
+  }
+  data.ago.set(id, out);
+  return out;
+}
+const signed = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0';
+function yearBox(id) {
+  const y = yearAgo(id);
+  if (!y || data.archive && y.now.n >= 34) return '';
+  const row = (label, a, b) => `<tr><td>${label}</td><td>${b}</td><td>${a}</td></tr>`;
+  return `<div class="box"><h3>Vergleich zum Vorjahr <small>nach ${y.now.n} Spielen</small></h3>
+    <p class="year-diff"><b class="${y.diff > 0 ? 'up' : y.diff < 0 ? 'down' : ''}">${signed(y.diff)}</b> ${Math.abs(y.diff) === 1 ? 'Punkt' : 'Punkte'} gegenüber der letzten Saison</p>
+    <table class="mini"><thead><tr><th></th><th>${data.season - 1}/${String(data.season).slice(2)}</th><th>${data.season}/${String(data.season + 1).slice(2)}</th></tr></thead><tbody>
+    ${row('Punkte', y.now.pts, y.then.pts)}${row('Platz', `${y.now.place}.`, `${y.then.place}.`)}${row('Tore', `${y.now.gf}:${y.now.ga}`, `${y.then.gf}:${y.then.ga}`)}</tbody></table>
+    <p class="note" style="margin:8px 0 0">Am Ende der letzten Saison: Platz ${y.then.end} mit ${y.then.endPts} Punkten.</p></div>`;
+}
+function yearRows() {
+  const all = data.table.map(t => ({ id:t.teamInfoId, diff:yearAgo(t.teamInfoId)?.diff })).filter(r => r.diff != null);
+  if (all.length < 8 || data.archive) return '';
+  const up = topOf(all, 'diff'), down = topOf(all, 'diff', Math.min);
+  return (up.value > 0 ? statRow('Größter Sprung zum Vorjahr', whoList(up.list), `${signed(up.value)} Pkt.`) : '') + (down.value < 0 ? statRow('Größter Rückgang', whoList(down.list), `${signed(down.value)} Pkt.`) : '');
+}
 const points = n => `${n} ${n === 1 ? 'Punkt' : 'Punkte'}`;
 function aimsBox(id) {
   const aims = aimsOf(id);
@@ -4194,6 +4235,7 @@ function clubInfo(id) {
   }
   return `${nextHtml}
     ${aimsBox(id)}
+    ${yearBox(id)}
     <div class="box"><h3>Bilanz</h3><table class="mini"><thead><tr><th></th><th>Sp.</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Pkt.</th></tr></thead>
       <tbody>${line('Gesamt', all)}${line('Heim', home)}${line('Auswärts', away)}</tbody></table></div>
     <div class="box"><h3>Kennzahlen</h3><dl class="facts">
