@@ -59,9 +59,24 @@ Das WLAN-Passwort liegt nur im Speicher des ESP32, nirgends im Code oder auf Git
 
 ## Bedienung
 
-- **Rote Kopfzeile antippen** (Symbol mit drei Strichen): **Menü** mit acht Kacheln wie Apps auf dem Handy:
-  **Live** (Spieltag mit Live-Ständen), **Tabelle**, **Verein**, **Liga** (1. ↔ 2. Bundesliga), **Wechsel** (automatischer Wechsel an/aus), **Ton** (an/aus), **Test** (Gerätetest), **Optionen** (Einrichtungsseite für Verein und WLAN, ohne etwas zu löschen).
-  Im Menü die Kopfzeile antippen = zurück. Nach einer Minute ohne Antippen schließt sich das Menü.
+- **Rote Kopfzeile antippen** (Symbol mit drei Strichen): **Menü** mit zwölf Kacheln wie Apps auf dem Handy. Kopfzeile noch einmal antippen = zurück.
+
+  | Kachel | Was sie macht |
+  |---|---|
+  | **Live** | Spieltag mit Live-Ständen |
+  | **Tabelle** | Tabelle in zwei Hälften |
+  | **Verein** | Dein Verein mit Platz, Spiel und Countdown. Oben rechts „aendern“ öffnet die Vereinsauswahl |
+  | **Plan** | Die nächsten fünf Spiele deines Vereins, auch Pokal und Champions League |
+  | **Uhr** | Große Uhr mit dem nächsten Spiel |
+  | **Liga** | 1. Bundesliga → 2. Bundesliga → DFB-Pokal |
+  | **Tore** | Hinweis bei allen Spielen oder nur bei deinem Verein |
+  | **Ton** | an / aus |
+  | **Licht** | nachts aus (23 bis 7 Uhr fast dunkel und still) → hell → gedimmt |
+  | **Wechsel** | automatischer Wechsel der Ansichten an / aus |
+  | **Test** | Gerätetest |
+  | **Optionen** | Einrichtungsseite, z. B. für ein neues WLAN, ohne etwas zu löschen |
+- **Eigener Verein**: Erinnerung 15 Minuten vor Anpfiff, blinkender Rahmen und LED bei Tor und Sieg, Hinweis beim Abpfiff.
+- **Nachts**: Das erste Antippen macht nur das Licht an.
 - **Rechts antippen**: nächste Ansicht, **links antippen**: vorherige.
 - **Lange drücken** (gut 1 Sekunde): Gerätetest mit Version, WLAN-Stärke, LED-, Ton- und Touch-Test, Update von Hand.
 - Automatischer Wechsel: sonst alle 20 Sekunden reihum. Während Live-Spielen steht öfter und länger (30 s) der Spieltag. Nach Antippen 1 Minute Pause. Im Menü unter „Wechsel“ abschaltbar, dann bleibt die gewählte Ansicht stehen.
