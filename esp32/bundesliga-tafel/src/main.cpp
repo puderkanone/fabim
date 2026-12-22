@@ -92,6 +92,7 @@ struct Match {
   time_t kickoff;
   int g1, g2;               // -1 = noch kein Ergebnis
   bool finished;
+  bool official;            // laut OpenLigaDB beendet, steckt also schon in der Tabelle
   char scorer[24];
   int minute;
   unsigned long goalAt;     // millis() des letzten erkannten Tors (0 = keins)
@@ -101,7 +102,7 @@ struct Match {
   char clock[8];            // Spielminute („63'“) oder „HZ“
   unsigned long espnAt;
 };
-struct Row { char name[18]; int id, pts, played, diff; };
+struct Row { char name[18]; int id, pts, played, diff, goals; bool live; };
 
 #define MAX_MATCH 32       // erste Pokalrunde: 32 Spiele
 struct Plan { time_t kickoff; char home[16], away[16]; bool atHome; char comp[8]; int lg; };   // lg = Wettbewerb bei ESPN, -1 = unbekannt
@@ -112,7 +113,9 @@ Plan plan[5];              // die nächsten Spiele des eigenen Vereins, alle Wet
 int planCount = 0;
 Match matches[MAX_MATCH];
 int matchCount = 0;
-Row rows[20];
+Row rows[20];              // offizielle Tabelle
+Row shown[20];             // angezeigte Tabelle: offizielle plus laufende Spiele (Blitztabelle)
+bool blitz = false;
 int rowCount = 0;
 int groupId = 0;
 char groupName[24] = "";
@@ -208,6 +211,33 @@ bool isNight() {
 bool nightMode() { return lightMode == 0 && isNight(); }
 bool isLive(const Match &m) { if (m.espn) return m.live; time_t now = time(nullptr); return !m.finished && now >= m.kickoff && now < m.kickoff + 3 * 3600; }
 bool favLive() { return favGame.espn && favGame.live && time(nullptr) - favGame.kickoff < 4 * 3600; }
+// Blitztabelle: laufende und gerade beendete Spiele einrechnen, die in der offiziellen Tabelle noch fehlen.
+void buildTable() {
+  memcpy(shown, rows, sizeof rows); blitz = false;
+  for (int i = 0; i < rowCount; i++) shown[i].live = false;
+  for (int i = 0; i < matchCount; i++) {
+    const Match &m = matches[i];
+    if (m.official || m.g1 < 0 || m.g2 < 0 || !(isLive(m) || m.finished)) continue;
+    int h = -1, a = -1;
+    for (int k = 0; k < rowCount; k++) { if (rows[k].id == m.homeId) h = k; if (rows[k].id == m.awayId) a = k; }
+    if (h < 0 || a < 0) continue;
+    if (!demo && (rows[h].played >= groupId || rows[a].played >= groupId)) continue;   // schon mitgezählt
+    Row &x = shown[h], &y = shown[a];
+    x.played++; y.played++; x.diff += m.g1 - m.g2; y.diff += m.g2 - m.g1; x.goals += m.g1; y.goals += m.g2;
+    if (m.g1 > m.g2) x.pts += 3; else if (m.g1 < m.g2) y.pts += 3; else { x.pts++; y.pts++; }
+    x.live = y.live = isLive(m); blitz = true;
+  }
+  if (!blitz) return;
+  for (int i = 1; i < rowCount; i++) {   // nach Punkten, Tordifferenz, Toren; bei Gleichstand bleibt die alte Reihenfolge
+    Row r = shown[i]; int k = i;
+    for (; k > 0; k--) {
+      const Row &o = shown[k - 1];
+      if (r.pts != o.pts ? r.pts < o.pts : r.diff != o.diff ? r.diff < o.diff : r.goals <= o.goals) break;
+      shown[k] = o;
+    }
+    shown[k] = r;
+  }
+}
 bool anyLive() { for (int i = 0; i < matchCount; i++) if (isLive(matches[i])) return true; return false; }
 
 // RGB-LED (auf dem CYD: LOW = an)
@@ -321,7 +351,7 @@ bool refreshMatches() {
     memset(&x, 0, sizeof x);
     x.id = m["matchID"] | 0;
     x.kickoff = parseUtc(m["matchDateTimeUTC"] | "");
-    x.finished = m["matchIsFinished"] | false;
+    x.finished = x.official = m["matchIsFinished"] | false;
     String h = ascii(m["team1"]["shortName"] | ""), a = ascii(m["team2"]["shortName"] | "");
     if (!h.length()) h = ascii(m["team1"]["teamName"] | "");
     if (!a.length()) a = ascii(m["team2"]["teamName"] | "");
@@ -348,6 +378,7 @@ bool refreshMatches() {
     const Match &o = old[k]; Match &m = matches[i];
     if (o.id != m.id) continue;
     m.goalAt = o.goalAt; m.goalHome = o.goalHome; m.espnId = o.espnId;
+    if (m.official && !o.official) lastTable = 0;   // Spiel zu Ende: offizielle Tabelle gleich neu holen
     if (o.espn && !m.finished) {   // ESPN ist schneller: diesen Stand behalten, bis OpenLigaDB das Endergebnis hat
       m.g1 = o.g1; m.g2 = o.g2; m.finished = o.finished; m.live = o.live; m.espn = true; m.espnAt = o.espnAt; m.minute = o.minute;
       strlcpy(m.clock, o.clock, sizeof m.clock); strlcpy(m.scorer, o.scorer, sizeof m.scorer);
@@ -360,7 +391,7 @@ bool refreshMatches() {
 bool refreshTable() {
   JsonDocument filter;
   JsonObject f = filter[0].to<JsonObject>();
-  f["teamInfoId"] = true; f["shortName"] = true; f["teamName"] = true; f["points"] = true; f["matches"] = true; f["goalDiff"] = true;
+  f["teamInfoId"] = true; f["shortName"] = true; f["teamName"] = true; f["points"] = true; f["matches"] = true; f["goalDiff"] = true; f["goals"] = true;
   JsonDocument doc;
   if (!fetchJson("/getbltable/" + league + "/" + season(), doc, filter)) return false;
   rowCount = 0;
@@ -369,7 +400,7 @@ bool refreshTable() {
     Row &r = rows[rowCount++];
     String n = ascii(t["shortName"] | ""); if (!n.length()) n = ascii(t["teamName"] | "");
     strlcpy(r.name, n.c_str(), sizeof r.name);
-    r.id = t["teamInfoId"] | 0; r.pts = t["points"] | 0; r.played = t["matches"] | 0; r.diff = t["goalDiff"] | 0;
+    r.id = t["teamInfoId"] | 0; r.pts = t["points"] | 0; r.played = t["matches"] | 0; r.diff = t["goalDiff"] | 0; r.goals = t["goals"] | 0;
     if (!favId && isFavName(t["teamName"] | "", t["shortName"] | "")) foundFav(r.id);
   }
   return true;
@@ -687,13 +718,14 @@ uint16_t zoneColor(int pos) {
 }
 void drawTable(int page) {
   tft.fillScreen(C_BG);
-  header(page ? "Tabelle 10-18" : "Tabelle 1-9", standText());
+  buildTable();
+  header(blitz ? (page ? "Blitz 10-18" : "Blitz 1-9") : (page ? "Tabelle 10-18" : "Tabelle 1-9"), standText());
   if (!rowCount) { tft.setTextDatum(MC_DATUM); tft.setTextColor(C_MUTED, C_BG); tft.drawString(isCup() ? "Im Pokal gibt es keine Tabelle" : "Lade Tabelle ...", 160, 130, 2); return; }
   tft.setTextColor(C_MUTED, C_BG); tft.setTextDatum(TR_DATUM);
   tft.drawString("Sp", 220, 31, 1); tft.drawString("Diff", 262, 31, 1); tft.drawString("Pkt", 312, 31, 1);
   int y = 41;
   for (int i = page * 9; i < rowCount && i < page * 9 + 9; i++, y += 22) {
-    const Row &r = rows[i];
+    const Row &r = shown[i];
     bool fav = favId && r.id == favId;
     uint16_t bg = fav ? C_FAV : C_BG;
     tft.fillRect(0, y, 320, 21, bg);
@@ -704,7 +736,7 @@ void drawTable(int page) {
     tft.setTextDatum(TR_DATUM);
     tft.setTextColor(C_MUTED, bg); tft.drawString(String(r.played), 220, y + 3, 2);
     tft.drawString((r.diff > 0 ? "+" : "") + String(r.diff), 262, y + 3, 2);
-    tft.setTextColor(C_INK, bg); tft.drawString(String(r.pts), 312, y + 3, 2);
+    tft.setTextColor(r.live ? C_LIVE : C_INK, bg); tft.drawString(String(r.pts), 312, y + 3, 2);
   }
 }
 
@@ -723,10 +755,11 @@ void drawFav() {
     return;
   }
   int place = 0; const Row *row = nullptr;
-  for (int i = 0; i < rowCount; i++) if (rows[i].id == favId) { place = i + 1; row = &rows[i]; }
+  buildTable();
+  for (int i = 0; i < rowCount; i++) if (shown[i].id == favId) { place = i + 1; row = &shown[i]; }
   tft.setTextColor(C_INK, C_BG);
   tft.setTextDatum(TL_DATUM); drawFit(row ? String(row->name) : ascii(favName.c_str()), 8, 36, 236); tft.setTextDatum(MC_DATUM);
-  if (row) { tft.setTextColor(C_ACCENT, C_BG); tft.drawString(String(place) + ". Platz  -  " + String(row->pts) + " Punkte", 160, 80, 4); }
+  if (row) { tft.setTextColor(C_ACCENT, C_BG); tft.drawString(String(row->live ? "Jetzt " : "") + String(place) + ". Platz  -  " + String(row->pts) + " Punkte", 160, 80, 4); }
   const Match *m = nullptr;
   for (int i = 0; i < matchCount; i++) if (favId && (matches[i].homeId == favId || matches[i].awayId == favId)) m = &matches[i];
   if (favLive()) m = &favGame;   // spielt gerade in einem anderen Wettbewerb
@@ -1019,11 +1052,11 @@ void startDemo(bool byTap) {
     Match &m = matches[i]; memset(&m, 0, sizeof m);
     m.id = i + 1; m.homeId = order[2 * i] + 1; m.awayId = order[2 * i + 1] + 1;
     strlcpy(m.home, DEMO_TEAMS[order[2 * i]], sizeof m.home); strlcpy(m.away, DEMO_TEAMS[order[2 * i + 1]], sizeof m.away);
-    m.kickoff = now + start[i] * 60; m.g1 = g1[i]; m.g2 = g2[i]; m.finished = start[i] < -180;
+    m.kickoff = now + start[i] * 60; m.g1 = g1[i]; m.g2 = g2[i]; m.finished = m.official = start[i] < -180;
   }
   sortMatches();
   rowCount = 18;
-  for (int i = 0; i < 18; i++) { Row &r = rows[i]; strlcpy(r.name, DEMO_TEAMS[i], sizeof r.name); r.id = i + 1; r.pts = DEMO_PTS[i]; r.played = 14; r.diff = DEMO_DIFF[i]; }
+  for (int i = 0; i < 18; i++) { Row &r = rows[i]; strlcpy(r.name, DEMO_TEAMS[i], sizeof r.name); r.id = i + 1; r.pts = DEMO_PTS[i]; r.played = 14; r.diff = DEMO_DIFF[i]; r.goals = 0; r.live = false; }
   static const char *opp[] = { "Bayern", "Leipzig", "Freiburg" };
   planCount = 3;
   for (int i = 0; i < 3; i++) {
@@ -1124,10 +1157,11 @@ void drawHome() {
   header("Menue", clockText(time(nullptr)), false);
   int live = 0; const Match *next = nullptr;
   for (int i = 0; i < matchCount; i++) { if (isLive(matches[i])) live++; else if (!matches[i].finished && matches[i].g1 < 0 && !next) next = &matches[i]; }
-  int place = 0; for (int i = 0; i < rowCount; i++) if (favId && rows[i].id == favId) place = i + 1;
+  buildTable();
+  int place = 0; for (int i = 0; i < rowCount; i++) if (favId && shown[i].id == favId) place = i + 1;
   drawTile(T_LIVE, live ? String(live) + " live" : next ? dayText(next->kickoff) : String("Spieltag"));
   drawTile(T_KONF, konfLive() ? "live" : "heute");
-  drawTile(T_TABLE, isCup() ? String("nur Liga") : rowCount ? "1. " + String(rows[0].name) : String("laedt ..."));
+  drawTile(T_TABLE, isCup() ? String("nur Liga") : rowCount ? "1. " + String(shown[0].name) : String("laedt ..."));
   drawTile(T_FAV, place ? String(place) + ". Platz" : favName.length() ? ascii(favName.c_str()) : String("waehlen"));
   drawTile(T_PLAN, planCount ? dateText(plan[0].kickoff).substring(0, 9) : String("-"));
   drawTile(T_CLOCK, clockText(time(nullptr)));

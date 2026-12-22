@@ -162,16 +162,30 @@
       () => { ring(x, y, 10, 3, w); rect(x + 2, y - 13, 13, 10, bg); tri(w, x + 2, y - 15, x + 2, y - 5, x + 9, y - 10); },
       () => { rays(11, 3); disc(x, y, 9, w); disc(x, y, 4, bg); }][i]();
   }
+  // Blitztabelle wie auf der Tafel: laufende und gerade beendete Spiele einrechnen, die offiziell noch fehlen
+  function blitz() {
+    const list = st.rows.map(r => ({ ...r })), by = new Map(list.map(r => [r.id, r]));
+    let on = false;
+    for (const m of st.games) {
+      const h = by.get(m.hid), a = by.get(m.aid);
+      if (m.official || m.g1 < 0 || !h || !a || st.rows.find(r => r.id === m.hid).sp >= st.groupNo || st.rows.find(r => r.id === m.aid).sp >= st.groupNo) continue;
+      h.sp++; a.sp++; h.diff += m.g1 - m.g2; a.diff += m.g2 - m.g1; h.goals += m.g1; a.goals += m.g2;
+      if (m.g1 > m.g2) h.pts += 3; else if (m.g1 < m.g2) a.pts += 3; else { h.pts++; a.pts++; }
+      h.live = a.live = !m.done; on = true;
+    }
+    return { on, list:on ? list.sort((x, y) => y.pts - x.pts || y.diff - x.diff || y.goals - x.goals) : list };
+  }
   function table(page) {
-    header(page ? 'Tabelle 10-18' : 'Tabelle 1-9', stand());
+    const b = blitz();
+    header(`${b.on ? 'Blitz' : 'Tabelle'} ${page ? '10-18' : '1-9'}`, stand());
     if (!st.rows.length) return wait(cup() ? 'Im Pokal gibt es keine Tabelle' : st.msg);
     text('Sp', 220, 31, 1, MUTED, 'right'); text('Diff', 262, 31, 1, MUTED, 'right'); text('Pkt', 312, 31, 1, MUTED, 'right');
-    st.rows.slice(page * 9, page * 9 + 9).forEach((r, k) => {
+    b.list.slice(page * 9, page * 9 + 9).forEach((r, k) => {
       const i = page * 9 + k, y = 41 + k * 22, pos = i + 1, bl2 = st.league === 'bl2';
       rect(0, y, 320, 21, r.id === st.fav ? FAV : BG);
       rect(0, y, 4, 21, bl2 ? (pos <= 2 ? LIVE : pos === 3 ? 0xFD20 : pos === 16 ? 0xFDB8 : pos >= 17 ? 0xF800 : BG) : pos <= 4 ? 0x249F : pos <= 6 ? 0xFD20 : pos === 16 ? 0xFDB8 : pos >= 17 ? 0xF800 : BG);
       text(`${pos}.`, 34, y + 3, 2, INK, 'right'); text(r.name, 42, y + 3, 2, INK);
-      text(r.sp, 220, y + 3, 2, MUTED, 'right'); text((r.diff > 0 ? '+' : '') + r.diff, 262, y + 3, 2, MUTED, 'right'); text(r.pts, 312, y + 3, 2, INK, 'right');
+      text(r.sp, 220, y + 3, 2, MUTED, 'right'); text((r.diff > 0 ? '+' : '') + r.diff, 262, y + 3, 2, MUTED, 'right'); text(r.pts, 312, y + 3, 2, r.live ? LIVE : INK, 'right');
     });
   }
   function draw() {
@@ -198,11 +212,11 @@
       const games = await api(`getmatchdata/${league}/${season()}/${grp.groupOrderID}`);
       if (my !== turn) return;
       st.group = ascii(grp.groupName); st.stand = new Date();
-      st.rows = rows.map(r => ({ id:r.teamInfoId, name:name(r), sp:r.matches, diff:r.goalDiff, pts:r.points }));
+      st.rows = rows.map(r => ({ id:r.teamInfoId, name:name(r), sp:r.matches, diff:r.goalDiff, pts:r.points, goals:r.goals })); st.groupNo = grp.groupOrderID;
       st.games = games.map(m => {
         const best = [5, 4, 2].map(t => m.matchResults.find(r => r.resultTypeID === t)).find(Boolean), last = m.goals.at(-1), at = new Date(m.matchDateTimeUTC);
         const run = !m.matchIsFinished && at < Date.now();
-        return { at, done:m.matchIsFinished, home:name(m.team1), away:name(m.team2), hid:m.team1.teamId, aid:m.team2.teamId,
+        return { at, done:m.matchIsFinished, official:m.matchIsFinished, home:name(m.team1), away:name(m.team2), hid:m.team1.teamId, aid:m.team2.teamId,
           g1:m.matchIsFinished && best ? best.pointsTeam1 : run ? last?.scoreTeam1 ?? 0 : -1, g2:m.matchIsFinished && best ? best.pointsTeam2 : run ? last?.scoreTeam2 ?? 0 : -1 };
       }).sort((a, b) => a.at - b.at);
       st.msg = 'Keine Spiele gefunden'; await mergeLive(st.games, lgIdx());
