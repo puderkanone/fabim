@@ -88,7 +88,7 @@
   #table { container-type:inline-size; overflow:auto; overscroll-behavior:contain; border-top:2px solid var(--ink); }
   @container (max-width:640px) { .col-wdl { display:none; } }
   @container (max-width:520px) { .col-goals, .col-sp { display:none; } }
-  @container (max-width:400px) { .col-diff { display:none; } .move { min-width:18px; } }
+  @container (max-width:400px) { .col-diff, .ever .col-avg { display:none; } .move { min-width:18px; } }
   .standings { width:100%; border-collapse:separate; border-spacing:0; }
   .standings th { position:sticky; top:0; z-index:1; padding:10px 5px 8px; background:var(--card); font:800 12px/1 var(--f); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
   .standings td { padding:6px 5px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
@@ -1603,6 +1603,7 @@
       <li><b>Blitztabelle</b>: Während die Spiele laufen, fließt jeder Stand sofort in die Tabelle ein</li>
       <li>Aktueller Stand, nur Heim- oder nur Auswärtsspiele, Form der letzten fünf Spiele; Hin- und Rückrunde unter „Mehr …“</li>
       <li>Pfeile zeigen, wer seit dem letzten Spieltag gestiegen oder gefallen ist</li>
+      <li><b>Ewige Tabelle</b> unter „Mehr …“: alle Bundesliga-Spiele seit 2008/09 und alle Meister</li>
       <li><b>Jahrestabelle</b> unter „Mehr …“: wer war von Januar bis Dezember am besten?</li>
       <li><b>Kreuztabelle</b> unter „Mehr …“: alle Ergebnisse, jeder gegen jeden</li>
       <li><b>Zeitreise</b>: Schieberegler über der Tabelle zeigt den Stand nach jedem früheren Spieltag</li>
@@ -1727,7 +1728,7 @@
           <button data-mode="scorers">Torjäger</button>
           <button data-mode="outlook">Prognose</button>
         </div>
-        <select class="mode-more" id="mode-more" aria-label="Weitere Tabellen"><option value="">Mehr …</option><option value="first">Hinrunde</option><option value="second">Rückrunde</option><option value="form">Form, letzte 5</option><option value="matrix">Kreuztabelle</option><option value="year">Jahrestabelle</option></select>
+        <select class="mode-more" id="mode-more" aria-label="Weitere Tabellen"><option value="">Mehr …</option><option value="first">Hinrunde</option><option value="second">Rückrunde</option><option value="form">Form, letzte 5</option><option value="matrix">Kreuztabelle</option><option value="year">Jahrestabelle</option><option value="ever">Ewige Tabelle</option></select>
       </div>
       <p class="hint">Verein antippen für Bilanz, Spiele, Vergleich und Aufstellung.</p>
       <div class="day-slider" id="day-slider" hidden><label for="ds-range"><span id="ds-word">Aktueller Stand</span> nach dem <b id="ds-n"></b>. Spieltag</label><input type="range" id="ds-range" min="1" step="1"><button class="tipp-act" data-ds-now hidden>Zur aktuellen</button></div>
@@ -2227,17 +2228,21 @@ function renderTable() {
   document.querySelector('.panel-switch button').textContent = $('tab-table').textContent = cup ? 'Runden' : 'Tabelle';
   document.querySelector('#tabelle .modes').hidden = cup;
   $('mode-more').hidden = !['bl1', 'bl2'].includes(data.league);
+  // Ewige Tabelle nur für die 1. Liga: In der 2. Liga fehlen bei OpenLigaDB zwei Spielzeiten.
+  for (const o of $('mode-more').options) if (o.value === 'ever') o.hidden = o.disabled = data.league !== 'bl1';
+  if (tableMode === 'ever' && data.league !== 'bl1') { tableMode = 'all'; pressed(); }
   for (const o of $('mode-more').options) if (o.value === 'year') o.textContent = `Jahrestabelle ${data.season}`;
   const secondStarted = data.matches.some(m => isDone(m) && m.group.groupOrderID > halfDay());
   for (const o of $('mode-more').options) if (o.value === 'first' || o.value === 'second') o.hidden = o.disabled = !secondStarted;
   if (!secondStarted && (tableMode === 'first' || tableMode === 'second')) { tableMode = 'all'; pressed(); }
-  if (['first', 'second', 'form', 'matrix', 'year'].includes(tableMode) && $('mode-more').hidden) { tableMode = 'all'; pressed(); }
+  if (['first', 'second', 'form', 'matrix', 'year', 'ever'].includes(tableMode) && $('mode-more').hidden) { tableMode = 'all'; pressed(); }
   document.querySelector('#tabelle .hint').textContent = cup ? 'Spiel antippen für Aufstellung, Tore und Wechsel.' : 'Verein antippen für Bilanz, Spiele, Vergleich und Aufstellung.';
   if (cup) { renderCup(); return; }
   if (tableMode === 'scorers') { renderScorers(); return; }
   if (tableMode === 'outlook') { renderOutlook(); return; }
   if (tableMode === 'matrix') { renderMatrix(); return; }
   if (tableMode === 'year') { renderYear(); return; }
+  if (tableMode === 'ever') { renderEver(); return; }
   const legend = data.league === 'cl'
     ? [['cl','Achtelfinale'], ['eu','Playoffs'], ['out','Ausgeschieden']]
     : data.league === 'bl2'
@@ -3887,8 +3892,8 @@ const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => b
   <ul class="badges">${BADGES.map(([id, icon, name, how]) => `<li class="${badges[id] ? 'got' : ''}" title="${esc(how)}${badges[id] ? ` · seit ${new Date(badges[id]).toLocaleDateString('de-DE')}` : ''}"><span aria-hidden="true">${icon}</span><b>${esc(name)}</b><small>${esc(how)}</small></li>`).join('')}</ul>`;
 
 /* ---------- Was ist neu: einmal pro Version ---------- */
-const VERSION = '2026-12-22o';
-const NEWS = ['Jahrestabelle 2026: Wer war von Januar bis Dezember am besten? (Tabelle → Mehr …)', 'Der Telegram-Bot hat jetzt Knöpfe, Torjäger und den Spieltag. Du kannst ihm auch einfach „Bayern“ schreiben.', 'Fällt der Datendienst aus, siehst du den letzten gespeicherten Stand mit Uhrzeit'];
+const VERSION = '2026-12-22p';
+const NEWS = ['Ewige Tabelle seit 2008/09 mit allen Meistern (Tabelle → Mehr …)', 'Jahrestabelle 2026: Wer war von Januar bis Dezember am besten? (Tabelle → Mehr …)', 'Der Telegram-Bot hat jetzt Knöpfe, Torjäger und den Spieltag. Du kannst ihm auch einfach „Bayern“ schreiben.'];
 function showNews() {
   const seen = store.get('seenVersion');
   store.set('seenVersion', VERSION);
@@ -4513,7 +4518,7 @@ const pressed = () => {
   document.querySelectorAll('[data-liga], [data-view], [data-mode], .panel-switch [data-panel]').forEach(b =>
     b.setAttribute('aria-pressed', b.dataset.liga === liga || b.dataset.view === view || b.dataset.mode === tableMode || b.dataset.panel === document.body.dataset.panel));
   const mm = $('mode-more');
-  if (mm) { mm.value = ['first', 'second', 'form', 'matrix', 'year'].includes(tableMode) ? tableMode : ''; mm.classList.toggle('on', !!mm.value); }
+  if (mm) { mm.value = ['first', 'second', 'form', 'matrix', 'year', 'ever'].includes(tableMode) ? tableMode : ''; mm.classList.toggle('on', !!mm.value); }
 };
 
 // Deutsche Namen für Vereine, die ESPN englisch schreibt: [voller Name, kurz]
@@ -5022,6 +5027,77 @@ function renderYear() {
     ${statRow('Längste Siegesserie', who(run.list), `${run.value} Spiele`)}${statRow('Höchster Sieg', game(big), date(big))}${statRow('Torreichstes Spiel', game(wild), date(wild))}
     ${statRow('Tore pro Spiel', `<span class="st-many">${total} Tore in ${games.length} Spielen</span>`, num(total / games.length, 2))}</ul>`;
   box.hidden = false;
+}
+// Ewige Tabelle: Die abgeschlossenen Spielzeiten ändern sich nicht mehr und stehen deshalb fertig zusammengezählt hier.
+// Quelle: OpenLigaDB, 2008/09 bis 2025/26 (18 Spielzeiten, 5508 Spiele, ohne Relegation). Neuere Spielzeiten kommen beim Öffnen dazu.
+const EVER_FROM = 2008, EVER_TO = 2025, EVER_CHAMPS = [131, 40, 7, 7, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 6, 40, 40];   // Meister, nach Saisonbeginn
+// Nummer, Name, Wappen, Spielzeiten, Siege, Unentschieden, Niederlagen, Tore, Gegentore
+const EVER = [
+  [6,'Leverkusen','~de/f/f7/Bayer_Leverkusen_Logo.svg',18,311,145,156,1143,773],
+  [7,'Dortmund','~commons/thumb/6/67/Borussia_Dortmund_logo.svg/960px-Borussia_Dortmund_logo.svg.png',18,355,129,128,1304,724],
+  [9,'S04','~commons/9/97/FC_Schalke_04_Logo.png',14,183,114,179,659,683],
+  [16,'Stuttgart','https://i.imgur.com/v0tkpNx.png',16,202,127,215,838,859],
+  [31,'Paderborn','~commons/e/e3/SC_Paderborn_07_Logo.svg',2,11,18,39,68,139],
+  [40,'Bayern','~commons/1/1f/Logo_FC_Bayern_M%C3%BCnchen_%282002%E2%80%932017%29.svg',18,440,98,74,1625,557],
+  [54,'Hertha','https://i.imgur.com/apFwbYZ.png',13,136,109,197,541,704],
+  [55,'Hannover','~commons/c/cd/Hannover_96_Logo.svg',10,106,72,162,434,590],
+  [65,'Köln','~commons/0/01/1._FC_Koeln_Logo_2014%E2%80%93.svg',14,131,134,211,575,778],
+  [74,'Braunschweig','~de/4/45/Logo_Eintracht_Braunschweig.svg',1,6,7,21,29,60],
+  [76,'Kaiserslautern','~commons/d/d3/Logo_1_FC_Kaiserslautern.svg',2,17,18,33,72,105],
+  [79,'Nürnberg','~commons/f/fa/1._FC_Nürnberg_logo.svg',6,52,53,99,219,337],
+  [80,'Union Berlin','https://assets.dfb.de/uploads/000/018/232/small_union-Berlin.jpg',7,87,61,90,304,350],
+  [81,'Mainz','~commons/9/9e/Logo_Mainz_05.svg',17,196,152,230,773,851],
+  [83,'Bielefeld','~commons/f/fd/Arminia_Bielefeld_Logo_2021%E2%80%93.svg',3,18,37,47,82,161],
+  [87,'Gladbach','https://i.imgur.com/KSIk0Eu.png',18,235,150,227,939,911],
+  [91,'Frankfurt','https://i.imgur.com/X8NFkOb.png',17,203,163,212,848,891],
+  [93,'Cottbus','~commons/5/55/Logo_Energie_Cottbus.svg',1,8,6,20,30,57],
+  [95,'Augsburg','https://i.imgur.com/sdE62e2.png',15,153,131,226,622,818],
+  [98,'St. Pauli','~commons/b/b3/Fc_st_pauli_logo.svg',3,22,21,59,92,169],
+  [100,'HSV','~commons/f/f7/Hamburger_SV_logo.svg',11,120,92,162,446,589],
+  [104,'Kiel','~commons/thumb/3/30/Holstein_Kiel_Logo.svg/330px-Holstein_Kiel_Logo.svg.png',1,6,7,21,49,80],
+  [105,'Karlsruhe','~commons/c/c8/Karlsruher_SC_Logo_2.svg',1,8,5,21,30,54],
+  [112,'Freiburg','https://i.imgur.com/r3mvi0h.png',16,189,144,211,719,852],
+  [115,'Fürth','https://i.imgur.com/pwuVbKr.png',2,7,18,43,54,142],
+  [118,'Darmstadt','~commons/e/e5/SV_Darmstadt_98_Logo.svg',3,19,23,60,96,202],
+  [129,'Bochum','https://i.imgur.com/5jy3Gfr.png',6,48,51,105,225,384],
+  [131,'Wolfsburg','~commons/thumb/c/c5/VfL_Wolfsburg_logo_2026.svg/960px-VfL_Wolfsburg_logo_2026.svg.png',18,232,157,223,946,910],
+  [134,'Bremen','~commons/b/be/SV-Werder-Bremen-Logo.svg',17,184,154,240,847,985],
+  [171,'Ingolstadt','~de/thumb/5/55/FC-Ingolstadt_logo.svg/960px-FC-Ingolstadt_logo.svg.png',2,18,18,32,69,99],
+  [175,'Hoffenheim','https://i.imgur.com/gF0PfEl.png',18,218,167,227,988,981],
+  [185,'Düsseldorf','~commons/thumb/9/94/Fortuna_D%C3%BCsseldorf.svg/960px-Fortuna_D%C3%BCsseldorf.svg.png',3,26,26,50,124,189],
+  [199,'Heidenheim','~commons/9/9d/1._FC_Heidenheim_1846.svg',3,24,25,53,128,191],
+  [1635,'Leipzig','https://i.imgur.com/Rpwsjz1.png',10,180,82,78,659,402]];
+async function everSeason(y) {
+  const table = y === season && data.season === season && data.table.length === 18 ? data.table : await get(`/getbltable/bl1/${y}`);
+  return table.map(t => ({ id:t.teamInfoId, team:t, s:t.won, u:t.draw, nl:t.lost, gf:t.goals, ga:t.opponentGoals }));
+}
+async function renderEver() {
+  const extra = Array.from({ length:season - EVER_TO }, (_, i) => EVER_TO + 1 + i), here = () => tableMode === 'ever' && data.league === 'bl1' && liga === 'bl1';
+  $('legend').innerHTML = '';
+  let list;
+  try { list = await Promise.all(extra.map(everSeason)); }
+  catch (e) { if (here()) $('table').innerHTML = failBox('Die Ewige Tabelle kommt gerade nicht an.', e.message, 'data-mode="ever"'); return; }
+  if (!here()) return;
+  const champs = [...EVER_CHAMPS], clubs = new Map(EVER.map(([id, name, icon, seasons, s, u, nl, gf, ga]) => [id, { id, team:{ teamId:id, teamName:name, shortName:name, teamIconUrl:icon.replace('~', 'https://upload.wikimedia.org/wikipedia/') }, seasons, s, u, nl, gf, ga }]));
+  list.forEach((rows, i) => {
+    if (extra[i] < season) champs.push(rows[0].id);
+    for (const r of rows) {
+      const c = clubs.get(r.id) ?? { id:r.id, seasons:0, s:0, u:0, nl:0, gf:0, ga:0 };
+      for (const key of ['s', 'u', 'nl', 'gf', 'ga']) c[key] += r[key];
+      c.team = r.team; c.seasons++; clubs.set(r.id, c);
+    }
+  });
+  const rows = [...clubs.values()].map(c => ({ ...c, n:c.s + c.u + c.nl, pts:3 * c.s + c.u, diff:c.gf - c.ga, titles:champs.filter(id => id === c.id).length })).sort((a, b) => b.pts - a.pts || b.diff - a.diff || b.gf - a.gf), fav = favId();
+  const name = r => { const t = data.teams[r.id] ?? r.team, inner = `${crest(t)}<b>${esc(short(t))}</b>${r.id === fav ? '<span class="fav-star" title="Mein Verein">★</span>' : ''}`; return data.teams[r.id] ? teamButton(t, inner) : `<span class="team-btn gone" title="Spielt diese Saison nicht in der 1. Liga">${inner}</span>`; };
+  $('table').innerHTML = `<table class="standings ever"><thead><tr><th>Pl.</th><th class="team-cell">Verein</th><th title="Spielzeiten in der 1. Liga">Jahre</th><th class="col-sp">Sp.</th><th class="col-wdl">S</th><th class="col-wdl">U</th><th class="col-wdl">N</th><th class="col-goals">Tore</th><th class="col-diff">Diff.</th><th>Pkt.</th><th class="col-avg" title="Punkte pro Spiel">Schnitt</th></tr></thead>
+    <tbody>${rows.map((r, i) => `<tr ${data.teams[r.id] ? `data-id="${r.id}"` : ''} style="--club:${clubColor(r.team).color}" class="${r.id === fav ? 'fav' : ''}"><td><span class="rank">${i + 1}</span></td><td class="team-cell">${name(r)}</td><td>${r.seasons}</td><td class="col-sp">${r.n}</td><td class="col-wdl">${r.s}</td><td class="col-wdl">${r.u}</td><td class="col-wdl">${r.nl}</td>
+      <td class="col-goals goals">${r.gf}:${r.ga}</td><td class="col-diff">${r.diff > 0 ? '+' : ''}${r.diff}</td><td class="pts">${r.pts}</td><td class="col-avg">${num(r.pts / r.n, 2)}</td></tr>`).join('')}</tbody></table>`;
+  $('legend').innerHTML = `<span>Alle Bundesliga-Spiele seit ${EVER_FROM}/${String(EVER_FROM + 1).slice(2)}, die laufende Saison zählt mit. Ältere Spielzeiten gibt es in den Daten nicht.</span>`;
+  const always = rows.filter(r => r.seasons === season - EVER_FROM + 1), winners = rows.filter(r => r.titles).sort((a, b) => b.titles - a.titles);
+  $('season').innerHTML = `<h3 id="season-title">Meister seit ${EVER_FROM}/${String(EVER_FROM + 1).slice(2)}</h3><ul class="stats">
+    ${winners.map(c => statRow(data.teams[c.id] ? clubLink(c.id) : `<span class="st-club">${crest(c.team)}<span>${esc(short(c.team))}</span></span>`, `<span class="st-many">${champs.flatMap((id, i) => id === c.id ? [EVER_FROM + i + 1] : []).join(', ')}</span>`, `${c.titles} Titel`)).join('')}
+    ${statRow('Immer dabei', `<span class="st-many">${always.map(c => esc(short(data.teams[c.id] ?? c.team))).join(', ')}</span>`, always.length)}</ul>`;
+  $('season').hidden = false;
 }
 // Wie gut war die Prognose bisher? Jedes gespielte Spiel, gerechnet mit dem Stand vor dem Anpfiff.
 function forecastCheck() {
