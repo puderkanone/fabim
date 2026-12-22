@@ -1089,6 +1089,7 @@
   /* Saison in Zahlen, Rückblick */
   .season { margin-top:18px; padding-top:14px; border-top:2px solid var(--ink); }
   .hero-streak { display:inline-block; margin-left:10px; font-weight:700; font-size:14px; vertical-align:middle; }
+  .team-btn.gone { cursor:default; opacity:.75; }
   .year-diff { margin:0 0 10px; font-weight:600; }
   .year-diff b { margin-right:4px; font:italic 900 26px/1 var(--f); }
   .year-diff .up { color:var(--win-ink); } .year-diff .down { color:var(--loss-ink); }
@@ -1602,6 +1603,7 @@
       <li><b>Blitztabelle</b>: Während die Spiele laufen, fließt jeder Stand sofort in die Tabelle ein</li>
       <li>Aktueller Stand, nur Heim- oder nur Auswärtsspiele, Form der letzten fünf Spiele; Hin- und Rückrunde unter „Mehr …“</li>
       <li>Pfeile zeigen, wer seit dem letzten Spieltag gestiegen oder gefallen ist</li>
+      <li><b>Jahrestabelle</b> unter „Mehr …“: wer war von Januar bis Dezember am besten?</li>
       <li><b>Kreuztabelle</b> unter „Mehr …“: alle Ergebnisse, jeder gegen jeden</li>
       <li><b>Zeitreise</b>: Schieberegler über der Tabelle zeigt den Stand nach jedem früheren Spieltag</li>
       <li><b>Saison in Zahlen</b> unter der Tabelle: meiste Tore, beste Abwehr, höchster Sieg und aktuelle Serien</li>
@@ -1725,7 +1727,7 @@
           <button data-mode="scorers">Torjäger</button>
           <button data-mode="outlook">Prognose</button>
         </div>
-        <select class="mode-more" id="mode-more" aria-label="Weitere Tabellen"><option value="">Mehr …</option><option value="first">Hinrunde</option><option value="second">Rückrunde</option><option value="form">Form, letzte 5</option><option value="matrix">Kreuztabelle</option></select>
+        <select class="mode-more" id="mode-more" aria-label="Weitere Tabellen"><option value="">Mehr …</option><option value="first">Hinrunde</option><option value="second">Rückrunde</option><option value="form">Form, letzte 5</option><option value="matrix">Kreuztabelle</option><option value="year">Jahrestabelle</option></select>
       </div>
       <p class="hint">Verein antippen für Bilanz, Spiele, Vergleich und Aufstellung.</p>
       <div class="day-slider" id="day-slider" hidden><label for="ds-range"><span id="ds-word">Aktueller Stand</span> nach dem <b id="ds-n"></b>. Spieltag</label><input type="range" id="ds-range" min="1" step="1"><button class="tipp-act" data-ds-now hidden>Zur aktuellen</button></div>
@@ -2225,15 +2227,17 @@ function renderTable() {
   document.querySelector('.panel-switch button').textContent = $('tab-table').textContent = cup ? 'Runden' : 'Tabelle';
   document.querySelector('#tabelle .modes').hidden = cup;
   $('mode-more').hidden = !['bl1', 'bl2'].includes(data.league);
+  for (const o of $('mode-more').options) if (o.value === 'year') o.textContent = `Jahrestabelle ${data.season}`;
   const secondStarted = data.matches.some(m => isDone(m) && m.group.groupOrderID > halfDay());
   for (const o of $('mode-more').options) if (o.value === 'first' || o.value === 'second') o.hidden = o.disabled = !secondStarted;
   if (!secondStarted && (tableMode === 'first' || tableMode === 'second')) { tableMode = 'all'; pressed(); }
-  if (['first', 'second', 'form', 'matrix'].includes(tableMode) && $('mode-more').hidden) { tableMode = 'all'; pressed(); }
+  if (['first', 'second', 'form', 'matrix', 'year'].includes(tableMode) && $('mode-more').hidden) { tableMode = 'all'; pressed(); }
   document.querySelector('#tabelle .hint').textContent = cup ? 'Spiel antippen für Aufstellung, Tore und Wechsel.' : 'Verein antippen für Bilanz, Spiele, Vergleich und Aufstellung.';
   if (cup) { renderCup(); return; }
   if (tableMode === 'scorers') { renderScorers(); return; }
   if (tableMode === 'outlook') { renderOutlook(); return; }
   if (tableMode === 'matrix') { renderMatrix(); return; }
+  if (tableMode === 'year') { renderYear(); return; }
   const legend = data.league === 'cl'
     ? [['cl','Achtelfinale'], ['eu','Playoffs'], ['out','Ausgeschieden']]
     : data.league === 'bl2'
@@ -3896,8 +3900,8 @@ const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => b
   <ul class="badges">${BADGES.map(([id, icon, name, how]) => `<li class="${badges[id] ? 'got' : ''}" title="${esc(how)}${badges[id] ? ` · seit ${new Date(badges[id]).toLocaleDateString('de-DE')}` : ''}"><span aria-hidden="true">${icon}</span><b>${esc(name)}</b><small>${esc(how)}</small></li>`).join('')}</ul>`;
 
 /* ---------- Was ist neu: einmal pro Version ---------- */
-const VERSION = '2026-12-22m';
-const NEWS = ['Der Telegram-Bot hat jetzt Knöpfe, Torjäger und den Spieltag. Du kannst ihm auch einfach „Bayern“ schreiben.', 'Fällt der Datendienst aus, siehst du den letzten gespeicherten Stand mit Uhrzeit', 'Vergleich zum Vorjahr: Steht dein Verein besser da als letzte Saison? (Verein antippen)'];
+const VERSION = '2026-12-22n';
+const NEWS = ['Jahrestabelle 2026: Wer war von Januar bis Dezember am besten? (Tabelle → Mehr …)', 'Der Telegram-Bot hat jetzt Knöpfe, Torjäger und den Spieltag. Du kannst ihm auch einfach „Bayern“ schreiben.', 'Fällt der Datendienst aus, siehst du den letzten gespeicherten Stand mit Uhrzeit'];
 function showNews() {
   const seen = store.get('seenVersion');
   store.set('seenVersion', VERSION);
@@ -4523,7 +4527,7 @@ const pressed = () => {
   document.querySelectorAll('[data-liga], [data-view], [data-mode], .panel-switch [data-panel]').forEach(b =>
     b.setAttribute('aria-pressed', b.dataset.liga === liga || b.dataset.view === view || b.dataset.mode === tableMode || b.dataset.panel === document.body.dataset.panel));
   const mm = $('mode-more');
-  if (mm) { mm.value = ['first', 'second', 'form', 'matrix'].includes(tableMode) ? tableMode : ''; mm.classList.toggle('on', !!mm.value); }
+  if (mm) { mm.value = ['first', 'second', 'form', 'matrix', 'year'].includes(tableMode) ? tableMode : ''; mm.classList.toggle('on', !!mm.value); }
 };
 
 // Deutsche Namen für Vereine, die ESPN englisch schreibt: [voller Name, kurz]
@@ -4991,6 +4995,47 @@ function renderMatrix() {
     <thead><tr><th scope="col" class="corner">Heim</th>${ids.map(id => `<th scope="col" class="${id === fav ? 'fav' : ''}"><button data-club="${id}" aria-label="${esc(short(data.teams[id]))} auswärts" title="${esc(short(data.teams[id]))}">${crest(data.teams[id])}</button></th>`).join('')}</tr></thead>
     <tbody>${ids.map(h => `<tr class="${h === fav ? 'fav' : ''}"><th scope="row"><button data-club="${h}" title="${esc(short(data.teams[h]))}">${crest(data.teams[h])}<span>${esc(short(data.teams[h]))}</span></button></th>${ids.map(a => cell(h, a)).join('')}</tr>`).join('')}</tbody></table>`;
   $('legend').innerHTML = '<span><i class="mx-key S"></i>Heimsieg</span><span><i class="mx-key U"></i>Unentschieden</span><span><i class="mx-key N"></i>Auswärtssieg</span><span>Datum: noch nicht gespielt</span>';
+}
+// Jahrestabelle: alle Spiele eines Kalenderjahres, also Rückrunde der letzten und Hinrunde dieser Saison.
+function yearGames(year = data.season) {
+  const old = lastSeason[`${data.league}:${data.season - 1}`] ?? [];
+  return [...old, ...data.matches].filter(m => isDone(m) && m.group.groupOrderID <= 34 && kickoff(m).getFullYear() === year).sort((a, b) => kickoff(a) - kickoff(b));
+}
+function yearTable(games) {
+  const rows = new Map(), teams = new Map(), run = new Map();
+  const row = t => { teams.set(t.teamId, t); if (!rows.has(t.teamId)) rows.set(t.teamId, { id:t.teamId, n:0, s:0, u:0, nl:0, gf:0, ga:0, pts:0, wins:0 }); return rows.get(t.teamId); };
+  for (const m of games) {
+    addResult(row(m.team1), row(m.team2), endResult(m).pointsTeam1, endResult(m).pointsTeam2);
+    for (const t of [m.team1, m.team2]) { const w = outcome(m, t.teamId).letter === 'S' ? (run.get(t.teamId) ?? 0) + 1 : 0; run.set(t.teamId, w); const r = rows.get(t.teamId); r.wins = Math.max(r.wins, w); }
+  }
+  return [...rows.values()].map(r => ({ ...r, team:data.teams[r.id] ?? teams.get(r.id), here:!!data.teams[r.id], diff:r.gf - r.ga, avg:r.pts / r.n }))
+    .sort((x, y) => y.pts - x.pts || y.diff - x.diff || y.gf - x.gf || x.team.teamName.localeCompare(y.team.teamName));
+}
+function renderYear() {
+  const year = data.season, games = yearGames(year), box = $('season');
+  if (!lastSeason[`${data.league}:${year - 1}`]?.length || !games.length) {
+    $('table').innerHTML = failBox('Für die Jahrestabelle fehlt die letzte Saison.', 'Die Daten der Vorsaison kamen nicht an', 'data-reload'); $('legend').innerHTML = ''; return;
+  }
+  const rows = yearTable(games), full = Math.max(...rows.map(r => r.n)), fav = favId();
+  const name = r => r.here ? teamButton(r.team, `${crest(r.team)}<b>${esc(short(r.team))}</b>${r.id === fav ? '<span class="fav-star" title="Mein Verein">★</span>' : ''}`)
+    : `<span class="team-btn gone" title="Spielt diese Saison nicht in dieser Liga">${crest(r.team)}<b>${esc(short(r.team))}</b></span>`;
+  $('table').innerHTML = `<table class="standings year"><thead><tr><th>Pl.</th><th class="team-cell">Verein</th><th class="yr-n">Sp.</th><th class="col-wdl">S</th><th class="col-wdl">U</th><th class="col-wdl">N</th><th class="col-goals">Tore</th><th class="col-diff">Diff.</th><th>Pkt.</th><th title="Punkte pro Spiel">Schnitt</th></tr></thead>
+    <tbody>${rows.map((r, i) => `<tr ${r.here ? `data-id="${r.id}"` : ''} style="--club:${clubColor(r.team).color}" class="${r.id === fav ? 'fav' : ''}"><td><span class="rank">${i + 1}</span></td><td class="team-cell">${name(r)}</td>
+      <td class="yr-n">${r.n}</td><td class="col-wdl">${r.s}</td><td class="col-wdl">${r.u}</td><td class="col-wdl">${r.nl}</td><td class="col-goals goals">${r.gf}:${r.ga}</td><td class="col-diff">${r.diff > 0 ? '+' : ''}${r.diff}</td><td class="pts">${r.pts}</td><td>${num(r.avg, 2)}</td></tr>`).join('')}</tbody></table>`;
+  const ended = year < new Date().getFullYear() || !data.matches.some(m => !isDone(m) && kickoff(m).getFullYear() === year);
+  $('legend').innerHTML = `<span>Alle Spiele von Januar bis Dezember ${year}${ended ? '' : ', das Jahr läuft noch'}. Auf- und Absteiger haben weniger als ${full} Spiele, weil nur diese Liga zählt.</span>`;
+  // Das Jahr in Zahlen
+  const who = list => list.length > 2 ? `<span class="st-many">${list.length} Vereine gleichauf</span>` : list.map(r => r.here ? clubLink(r.id) : `<span class="st-many">${esc(short(r.team))}</span>`).join('<span class="st-and">und</span>');
+  const game = m => { const r = endResult(m); return data.matches.includes(m) ? gameLink(m) : `<span class="st-many">${esc(short(m.team1))} <b>${r.pointsTeam1}:${r.pointsTeam2}</b> ${esc(short(m.team2))}</span>`; };
+  const date = m => kickoff(m).toLocaleDateString('de-DE', { day:'numeric', month:'long' });
+  const goals = topOf(rows, 'gf'), wins = topOf(rows, 's'), run = topOf(rows, 'wins'), total = games.reduce((a, m) => a + sumOf(m), 0);
+  const steady = rows.filter(r => r.n >= full - 2), wall = topOf(steady, 'ga', Math.min);
+  const big = [...games].sort((a, b) => diffOf(b) - diffOf(a) || sumOf(b) - sumOf(a))[0], wild = [...games].sort((a, b) => sumOf(b) - sumOf(a) || diffOf(a) - diffOf(b))[0];
+  box.innerHTML = `<h3 id="season-title">Das Jahr ${year} in Zahlen</h3><ul class="stats">
+    ${statRow('Meiste Tore', who(goals.list), `${goals.value} Tore`)}${statRow('Meiste Siege', who(wins.list), `${wins.value} Siege`)}${statRow('Beste Abwehr', who(wall.list), `${wall.value} Gegentore`)}
+    ${statRow('Längste Siegesserie', who(run.list), `${run.value} Spiele`)}${statRow('Höchster Sieg', game(big), date(big))}${statRow('Torreichstes Spiel', game(wild), date(wild))}
+    ${statRow('Tore pro Spiel', `<span class="st-many">${total} Tore in ${games.length} Spielen</span>`, num(total / games.length, 2))}</ul>`;
+  box.hidden = false;
 }
 // Wie gut war die Prognose bisher? Jedes gespielte Spiel, gerechnet mit dem Stand vor dem Anpfiff.
 function forecastCheck() {
