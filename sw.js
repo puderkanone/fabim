@@ -3,7 +3,7 @@
 // springt ein, wenn die Verbindung fehlt, zu lange braucht oder der Datendienst einen Fehler meldet (z. B. 429).
 // Abgeschlossene Spielzeiten ändern sich nicht und werden nur einmal geladen.
 const PAGE = 'fussball-seite-v2', DATA = 'fussball-daten-v2', ARCHIVE = 'fussball-archiv-v1', PICS = 'fussball-bilder-v1';
-const PATIENCE = 6000;    // so lange auf das Netz warten, wenn es einen gespeicherten Stand gibt
+const PATIENCE = 2500;    // so lange auf das Netz warten, wenn es einen gespeicherten Stand gibt
 const MAX = { [DATA]:300, [PICS]:300 };   // so viele Einträge behalten, die ältesten fallen heraus
 
 self.addEventListener('install', e => {
