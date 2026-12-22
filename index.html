@@ -592,6 +592,11 @@
   .bar i:nth-child(2) { background:var(--line); }
   .bar i:nth-child(3) { background:var(--accent); }
   .pre-table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+  .pre > .pre-table { table-layout:fixed; }
+  .pre > .pre-table :is(th, td):nth-child(2) { width:34%; }
+  .pre-table td.long { white-space:normal; font-size:13px; line-height:1.25; }
+  .legend .fc-check { display:block; flex-basis:100%; margin-top:6px; padding-top:10px; border-top:1px solid var(--line); }
+  .fc-check b { color:var(--ink); }
   .pre-table thead th { padding:0 0 8px; font:italic 900 15px/1.1 var(--f); text-transform:uppercase; }
   .pre-table thead th:first-child, .pre-table td:first-child { text-align:left; }
   .pre-table thead th:last-child, .pre-table td:last-child { text-align:right; }
@@ -959,6 +964,12 @@
   .tipp-sum { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:0 0 16px; padding:12px 14px; border:1.5px solid var(--line); border-radius:6px; background:var(--soft); font-size:14px; }
   .tipp-sum b { font-weight:800; }
   .tipp-sum .big { font:italic 900 22px/1 var(--f); color:var(--accent); }
+  @media (max-width:560px) {
+    .tipp-sum { padding:10px 12px; margin-bottom:10px; }
+    .tipp-sum .rule, .tipp-sum .wide-only { display:none; }
+    .tipp-sum .tipp-actions { flex-basis:100%; }
+    .tipp-sum .tipp-act { padding:8px 10px; font-size:13px; }
+  }
   .tipp-sum .rule { margin-left:auto; color:var(--muted); font-size:12px; }
   .tipp-actions { display:flex; flex-wrap:wrap; gap:8px; flex-basis:100%; margin-top:6px; }
   .tipp-act { padding:8px 12px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--ink); font-weight:800; font-size:13px; }
@@ -1205,10 +1216,12 @@
     .panel-head .seg.modes { width:100%; }
     .panel-head .seg.modes button { flex:1 1 auto; padding:7px 5px; font-size:13px; }
     .outlook .pct span { min-width:0; padding:3px 4px; font-size:12px; }
-    .outlook td, .outlook th { padding-inline:3px; }
+    .outlook td, .outlook th { padding-inline:2px; }
+    .outlook .rest span { min-width:0; padding:3px 4px; font-size:12px; }
+    .outlook .rank { width:24px; }
     .outlook th { font-size:10px; letter-spacing:.02em; }
     .outlook td.exp { font-size:16px; }
-    .outlook .team-cell b { display:inline-block; max-width:84px; overflow:hidden; font-size:14px; white-space:nowrap; text-overflow:ellipsis; vertical-align:middle; }
+    .outlook .team-cell b { display:inline-block; max-width:75px; overflow:hidden; font-size:14px; white-space:nowrap; text-overflow:ellipsis; vertical-align:middle; }
     .outlook th { letter-spacing:0; }
     .outlook .team-cell .crest { display:none; }
   }
@@ -1587,7 +1600,7 @@
       <li><b>Kreuztabelle</b> unter „Mehr …“: alle Ergebnisse, jeder gegen jeden</li>
       <li><b>Zeitreise</b>: Schieberegler über der Tabelle zeigt den Stand nach jedem früheren Spieltag</li>
       <li><b>Saison in Zahlen</b> unter der Tabelle: meiste Tore, beste Abwehr, höchster Sieg und aktuelle Serien</li>
-      <li><b>Torjäger</b>-Liste und <b>Prognose</b>: die Saison tausendfach durchgespielt, Chancen auf Meister, Europa und Abstieg</li></ul>
+      <li><b>Torjäger</b>-Liste und <b>Prognose</b> mit Trefferquote: die Saison tausendfach durchgespielt, Chancen auf Meister, Europa und Abstieg</li></ul>
       <button data-feat-go="table">Zur Tabelle ›</button> <button data-feat-go="outlook">Prognose ansehen ›</button></section>
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-ball"/></svg></i>Spiele</h3><ul>
       <li>Alle Spieltage zum Durchblättern (am Handy auch durch Wischen), Siegchance für jedes offene Spiel, <b>Rückblick</b> auf jeden fertigen Spieltag</li>
@@ -3859,8 +3872,8 @@ const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => b
   <ul class="badges">${BADGES.map(([id, icon, name, how]) => `<li class="${badges[id] ? 'got' : ''}" title="${esc(how)}${badges[id] ? ` · seit ${new Date(badges[id]).toLocaleDateString('de-DE')}` : ''}"><span aria-hidden="true">${icon}</span><b>${esc(name)}</b><small>${esc(how)}</small></li>`).join('')}</ul>`;
 
 /* ---------- Was ist neu: einmal pro Version ---------- */
-const VERSION = '2026-12-22h';
-const NEWS = ['Aktuelle Serien: Wer ist ungeschlagen, wer wartet auf einen Sieg? (unter der Tabelle)', 'Blitztabelle: laufende Spiele fließen sofort in die Tabelle ein', 'Konferenz zeigt alle Tore jedes Spiels'];
+const VERSION = '2026-12-22i';
+const NEWS = ['Die Prognose zeigt jetzt ihre eigene Trefferquote (Tabelle → Prognose)', '„Du gegen die Prognose“ ist fair: Sie kennt nur, was vor dem Anpfiff bekannt war', 'Aktuelle Serien unter der Tabelle'];
 function showNews() {
   const seen = store.get('seenVersion');
   store.set('seenVersion', VERSION);
@@ -4334,13 +4347,13 @@ function preview(m) {
   const num = v => v.toFixed(1).replace('.', ',');
   const per = (v, n) => n ? num(v / n) : '–';
   const bilanz = r => r.n ? `${r.s}-${r.u}-${r.nl}` : '–';
-  const row = (label, a, b) => `<tr><td>${a}</td><th scope="row">${label}</th><td>${b}</td></tr>`;
+  const row = (label, a, b, cls = '') => `<tr><td class="${cls}">${a}</td><th scope="row">${label}</th><td class="${cls}">${b}</td></tr>`;
   return `<div class="box pre"><h3>Vorbericht</h3><table class="pre-table">
     <thead><tr><th scope="col">${esc(short(m.team1))}</th><td></td><th scope="col">${esc(short(m.team2))}</th></tr></thead><tbody>
     ${row('Platz', `${place.get(id1)}.`, `${place.get(id2)}.`)}
     ${row('Punkte', r1.pts, r2.pts)}
     ${row('Form', formHtml(formOf(id1)), formHtml(formOf(id2)))}
-    ${streakText(id1) || streakText(id2) ? row('Serie', streakText(id1) || '–', streakText(id2) || '–') : ''}
+    ${streakText(id1) || streakText(id2) ? row('Serie', streakText(id1) || '–', streakText(id2) || '–', 'long') : ''}
     ${row('Tore pro Spiel', per(r1.gf, r1.n), per(r2.gf, r2.n))}
     ${row('Gegentore pro Spiel', per(r1.ga, r1.n), per(r2.ga, r2.n))}
     ${row('Bilanz heim / auswärts<small>Siege-Remis-Niederl.</small>', bilanz(h1), bilanz(a2))}
@@ -4606,11 +4619,11 @@ function tippSummary() {
   const open = mine.filter(m => nowState(m).st !== 'done').length;
   const pals = Object.values(friends).filter(f => f[data.league]).length;
   // Schlag die Prognose: dieselben fertigen Spiele, getippt von der Rechnung der Seite
-  const vsModel = mine.filter(isDone).map(m => { const r = endResult(m), mt = data.predict?.rates?.(m.team1.teamId, m.team2.teamId)?.map(l => Math.min(9, Math.floor(l))); return mt ? [tippPoints(tippOf(m), r.pointsTeam1, r.pointsTeam2), tippPoints(mt, r.pointsTeam1, r.pointsTeam2)] : null; }).filter(Boolean);
+  const vsModel = mine.filter(isDone).map(m => { const r = endResult(m), mt = data.predictAt?.(m).rates(m.team1.teamId, m.team2.teamId).map(l => Math.min(9, Math.floor(l))); return mt ? [tippPoints(tippOf(m), r.pointsTeam1, r.pointsTeam2), tippPoints(mt, r.pointsTeam1, r.pointsTeam2)] : null; }).filter(Boolean);
   const youPts = vsModel.reduce((a, x) => a + x[0], 0), modelPts = vsModel.reduce((a, x) => a + x[1], 0);
   const vsLine = vsModel.length ? `<span class="tipp-vs">Du gegen die Prognose: <b>${youPts}</b> : <b>${modelPts}</b> ${youPts > modelPts ? '· du liegst vorn' : youPts < modelPts ? '· die Rechnung liegt vorn' : '· Gleichstand'}</span>` : '';
   const actions = `<span class="tipp-actions"><button class="tipp-act" data-tipp-auto>Mit Prognose füllen</button><button class="tipp-act" data-friends-open><svg class="ico" aria-hidden="true"><use href="#i-people"/></svg>Mit Freunden${pals ? ` (${pals})` : ''}</button>${open && data.league !== 'dfb' ? '<button class="tipp-act strong" data-tipp-table>Tabelle mit deinen Tipps ›</button>' : ''}</span>`;
-  if (!mine.length) return `<div class="tipp-sum"><b>Tippspiel</b><span>Tippe unten die Ergebnisse mit + und −. Gespeichert wird nur auf diesem Gerät.</span><span class="rule">Volltreffer 3 · Tordifferenz 2 · Tendenz 1 Punkt</span>${actions}</div>`;
+  if (!mine.length) return `<div class="tipp-sum"><b>Tippspiel</b><span>Tippe unten mit + und −.<span class="wide-only"> Gespeichert wird nur auf diesem Gerät.</span></span><span class="rule">Volltreffer 3 · Tordifferenz 2 · Tendenz 1 Punkt</span>${actions}</div>`;
   const cnt = p => rated.filter(x => x === p).length, quote = rated.length ? Math.round(100 * rated.filter(p => p > 0).length / rated.length) : 0;
   const bar = rated.length ? `<span class="tipp-stat" aria-label="Volltreffer ${cnt(3)}, Tordifferenz ${cnt(2)}, Tendenz ${cnt(1)}, daneben ${cnt(0)}">${[[3, 'Volltreffer'], [2, 'Tordifferenz'], [1, 'Tendenz'], [0, 'daneben']].map(([p, l]) => `<i class="p${p}" style="flex:${cnt(p) || 0}" title="${l}: ${cnt(p)}"></i>`).join('')}</span>
     <span class="tipp-legend">${[[3, 'Volltreffer'], [2, 'Tordifferenz'], [1, 'Tendenz'], [0, 'daneben']].map(([p, l]) => `<span><i class="p${p}"></i>${cnt(p)} ${l}</span>`).join('')}<span><b>${quote} %</b> mit Punkten</span></span>` : '';
@@ -4918,6 +4931,24 @@ function renderMatrix() {
     <tbody>${ids.map(h => `<tr class="${h === fav ? 'fav' : ''}"><th scope="row"><button data-club="${h}" title="${esc(short(data.teams[h]))}">${crest(data.teams[h])}<span>${esc(short(data.teams[h]))}</span></button></th>${ids.map(a => cell(h, a)).join('')}</tr>`).join('')}</tbody></table>`;
   $('legend').innerHTML = '<span><i class="mx-key S"></i>Heimsieg</span><span><i class="mx-key U"></i>Unentschieden</span><span><i class="mx-key N"></i>Auswärtssieg</span><span>Datum: noch nicht gespielt</span>';
 }
+// Wie gut war die Prognose bisher? Jedes gespielte Spiel, gerechnet mit dem Stand vor dem Anpfiff.
+function forecastCheck() {
+  if (data.check) return data.check;
+  const c = { n:0, hit:0, home:0, strongN:0, strong:0 };
+  for (const m of data.matches) {
+    if (!isDone(m) || m.group.knockout) continue;
+    const p = data.predictAt(m)(m.team1.teamId, m.team2.teamId), r = endResult(m), real = r.pointsTeam1 > r.pointsTeam2 ? 0 : r.pointsTeam1 === r.pointsTeam2 ? 1 : 2, best = Math.max(...p), tip = p.indexOf(best);
+    c.n++; if (tip === real) c.hit++; if (real === 0) c.home++;
+    if (best >= .6) { c.strongN++; if (tip === real) c.strong++; }
+  }
+  return data.check = c;
+}
+function forecastText() {
+  const c = forecastCheck();
+  if (c.n < 20) return '';
+  const pc = (a, b) => `${Math.round(100 * a / b)} %`;
+  return `<span class="fc-check"><b>Wie gut ist die Prognose?</b> Bisher lag sie in ${c.hit} von ${c.n} Spielen richtig (${pc(c.hit, c.n)}). Wer immer auf Heimsieg tippt, kommt auf ${pc(c.home, c.n)}.${c.strongN >= 5 ? ` Bei klaren Favoriten ab 60 % traf sie ${c.strong} von ${c.strongN} Mal.` : ''} Gerechnet jeweils mit dem Stand vor dem Anpfiff.</span>`;
+}
 function renderOutlook() {
   const o = seasonOutlook();
   if (!o) { $('table').innerHTML = '<p class="wait">Keine offenen Spiele mehr, die Prognose ist erst in der nächsten Saison wieder spannend.</p>'; $('legend').innerHTML = ''; return; }
@@ -4945,7 +4976,7 @@ function renderOutlook() {
         <td class="exp">${Math.round(o.sum[id] / o.runs)}</td>
         ${cols.map(([, from, to, c]) => { const v = share(id, from, to); return `<td class="pct ${v === 0 ? 'zero' : ''}"><span style="--p:${Math.min(100, v).toFixed(0)};--c:${c}">${fmt(v)}</span></td>`; }).join('')}${restCell(id)}</tr>`;
     }).join('')}</tbody></table>`;
-  $('legend').innerHTML = `<span>Die ${o.left} offenen Spiele ${o.runs.toLocaleString('de-DE')}-mal durchgespielt, jeweils mit der eigenen Siegchance-Schätzung. Pl. ist der Platz heute. Rest: Ø Tabellenplatz der restlichen Gegner, rot = schweres Restprogramm. Keine Garantie.</span>`;
+  $('legend').innerHTML = `<span>Die ${o.left} offenen Spiele ${o.runs.toLocaleString('de-DE')}-mal durchgespielt, jeweils mit der eigenen Siegchance-Schätzung. Pl. ist der Platz heute. Rest: Ø Tabellenplatz der restlichen Gegner, rot = schweres Restprogramm. Keine Garantie.</span>${forecastText()}`;
 }
 
 /* ---------- Elfmeter-Duell ---------- */
@@ -5487,8 +5518,14 @@ async function load() {
     const known = new Set(previous.flatMap(m => [m.team1.teamId, m.team2.teamId]));
     // Neulinge in der 1. Liga kommen immer von unten und starten etwas schwächer.
     const newcomer = league === 'bl1' && known.size ? { att:0.85, def:1.15 } : { att:1, def:1 };
+    // Prognose mit dem Wissen von damals: nur Spiele, die vor dem Anpfiff schon zu Ende waren.
+    const models = new Map(), predictAt = m => {
+      const start = kickoff(m).getTime();
+      if (!models.has(start)) models.set(start, buildModel([...finishedGames(previous, 0.35), ...finishedGames(matches.filter(x => kickoff(x) <= start - 2 * 3600e3), 1)], newcomer, known));
+      return models.get(start);
+    };
     data = {
-      league, matches, table, season:yr, archive:yr !== season,
+      predictAt, league, matches, table, season:yr, archive:yr !== season,
       teams:Object.fromEntries(matches.flatMap(m => [m.team1, m.team2]).map(t => [t.teamId, t])),
       positions:league === 'dfb' ? {} : Object.fromEntries(table.map((t, i) => [t.teamInfoId, i + 1])),
       predict:buildModel([...finishedGames(previous, 0.35), ...finishedGames(matches, 1)], newcomer, known)
