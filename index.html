@@ -829,7 +829,12 @@
 
   /* Mein Verein */
   .mine { display:grid; grid-template-columns:minmax(240px, 1.15fr) repeat(3, minmax(0, 1fr)); margin:0 0 26px; background:var(--card); border:2px solid var(--ink); border-radius:8px; box-shadow:5px 5px 0 var(--shade); overflow:hidden; }
-  .mine[hidden] { display:none; }
+  [hidden] { display:none !important; }   /* ausgeblendet bleibt ausgeblendet, egal welche Klasse */
+  .cup-way { display:grid; gap:5px; margin:4px 0 2px; padding:0; list-style:none; }
+  .cup-way button { display:flex; align-items:center; gap:8px; color:var(--ink); font-weight:700; font-size:14px; text-align:left; }
+  .cup-way button:hover { text-decoration:underline; text-underline-offset:3px; }
+  .cup-way .res { min-width:40px; padding:3px 8px; font-size:14px; text-align:center; }
+  .cup-way small { color:var(--muted); font-weight:500; }
   .mine.empty { display:flex; align-items:center; gap:14px; padding:12px 16px; box-shadow:none; border:1.5px solid var(--line); color:var(--muted); font-size:15px; background:var(--card); }
   .mine.empty .ico { width:36px; height:36px; padding:8px; border-radius:50%; background:var(--accent-soft); color:var(--accent); }
   .mine.empty p { margin:0; }
@@ -1859,7 +1864,18 @@ const LEAGUE_NAME = { bl1:'1. Bundesliga', bl2:'2. Bundesliga', cl:'Champions Le
 let liga = LEAGUE_NAME[store.get('liga')] ? store.get('liga') : 'bl1';
 // Lieblingsverein je Wettbewerb (die Nummern der Vereine unterscheiden sich zwischen den Quellen).
 const favs = (() => { try { return JSON.parse(store.get('fav') ?? '{}') ?? {}; } catch { return {}; } })();
-const favId = () => favs[data?.league] ?? null;
+// Im Pokal und in der Champions League gilt der Verein aus der Liga, solange dort keiner extra gewählt ist (0 = bewusst abgewählt).
+const favId = () => {
+  if (!data) return null;
+  const own = favs[data.league];
+  if (own != null || !['cl', 'dfb'].includes(data.league)) return own || null;
+  if (data.favGuess === undefined) {
+    const name = norm(store.get('favName') ?? '');
+    data.favGuess = data.league === 'dfb' ? [favs.bl1, favs.bl2].find(id => id && data.teams[id]) ?? null
+      : favs.bl1 && name.length > 3 ? Object.values(data.teams).find(t => norm(t.teamName).split(/[\s-]+/).join(' ').includes(name))?.teamId ?? null : null;
+  }
+  return data.favGuess;
+};
 // Name und Kurzform eines Spieltags (Champions League: auch K.-o.-Runden).
 const dayName = m => m.group.label ?? `${m.group.groupOrderID}. Spieltag`;
 const dayShort = m => m.group.short ?? `${m.group.groupOrderID}.`;
@@ -3781,8 +3797,8 @@ const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => b
   <ul class="badges">${BADGES.map(([id, icon, name, how]) => `<li class="${badges[id] ? 'got' : ''}" title="${esc(how)}${badges[id] ? ` · seit ${new Date(badges[id]).toLocaleDateString('de-DE')}` : ''}"><span aria-hidden="true">${icon}</span><b>${esc(name)}</b><small>${esc(how)}</small></li>`).join('')}</ul>`;
 
 /* ---------- Was ist neu: einmal pro Version ---------- */
-const VERSION = '2026-12-22e';
-const NEWS = ['Kreuztabelle: alle Ergebnisse jeder gegen jeden (Tabelle → Mehr …)', 'Am Handy: Spieltag durch Wischen wechseln, Fenster nach unten wegwischen', 'Spielerseite mit Foto und Saisonwerten zuerst'];
+const VERSION = '2026-12-22f';
+const NEWS = ['„Mein Verein“ jetzt auch im DFB-Pokal, mit dem Weg durch die Runden', 'Kreuztabelle: alle Ergebnisse jeder gegen jeden (Tabelle → Mehr …)', 'Am Handy: Spieltag durch Wischen wechseln'];
 function showNews() {
   const seen = store.get('seenVersion');
   store.set('seenVersion', VERSION);
@@ -4428,7 +4444,7 @@ async function clData() {
 
 /* ---------- Mein Verein, Heute/Live, Torjäger ---------- */
 function toggleFav(id) {
-  favs[data.league] = favs[data.league] === id ? null : id;
+  favs[data.league] = favId() === id ? (['cl', 'dfb'].includes(data.league) ? 0 : null) : id;
   store.set('fav', JSON.stringify(favs));
   renderMatches(); renderTable(); renderMine();
   if ($('sheet').open) renderSheet(true);
@@ -4694,7 +4710,8 @@ function needsLive(now = new Date()) {
 }
 function renderMine() {
   const box = $('mine'), id = favId(), team = id && data.teams[id];
-  if (data.archive || data.league === 'dfb') { box.hidden = true; return; }
+  const cup = data.league === 'dfb';
+  if (data.archive || (cup && !team)) { box.hidden = true; return; }
   box.hidden = false;
   if (!team) {
     box.className = 'mine empty';
@@ -4704,12 +4721,13 @@ function renderMine() {
     return;
   }
   box.className = 'mine';
+  if (data.league === 'bl1') store.set('favName', short(team));
   const { color, text } = clubColor(team), games = teamGames(id);
   const live = games.find(m => isLive(m)), next = games.find(m => isUpcoming(m) && !isLive(m)), last = games.filter(isDone).at(-1);
   const row = data.table.find(t => t.teamInfoId === id), place = data.positions[id];
   const rivalOf = m => m.team1.teamId === id ? ['gegen', m.team2] : ['bei', m.team1];
   const game = (m, inner) => { const [word, rival] = rivalOf(m); return `<button class="mine-game" data-match="${m.matchID}">${inner}<span>${word}</span>${crest(rival)}<b>${esc(short(rival))}</b></button>`; };
-  let nextCell = '<small>Nächstes Spiel</small><span class="meta">Kein Spiel angesetzt.</span>';
+  let nextCell = `<small>Nächstes Spiel</small><span class="meta">${cup ? row?.out ? 'Ausgeschieden, diese Saison kein Pokalspiel mehr.' : 'Die nächste Runde ist noch nicht angesetzt.' : 'Kein Spiel angesetzt.'}</span>`;
   if (live) {
     const ns = nowState(live), home = live.team1.teamId === id, own = home ? ns.s1 : ns.s2, other = home ? ns.s2 : ns.s1;
     nextCell = `<small>Jetzt live · ${esc(ns.label)}</small>${game(live, `<span class="count">${own}:${other}</span>`)}<span class="meta">Antippen für Aufstellung und Spielverlauf</span>`;
@@ -4721,10 +4739,10 @@ function renderMine() {
   let lastCell = '<small>Zuletzt</small><span class="meta">Noch kein Spiel.</span>';
   if (last) { const o = outcome(last, id); lastCell = `<small>Zuletzt</small>${game(last, `<span class="res ${o.letter}">${o.own}:${o.other}</span>`)}<span class="meta">${dateShort(kickoff(last))} · ${esc(dayName(last))}</span>`; }
   box.innerHTML = `<button class="mine-club" data-club="${id}" style="--club:${color};--on-club:${text}"><span class="hero-crest">${crest(team)}</span>
-      <span><small>Mein Verein</small><b>${esc(short(team))}</b><em>${place ? `${place}. Platz · ` : ''}${row?.points ?? 0} Punkte</em></span></button>
+      <span><small>Mein Verein</small><b>${esc(short(team))}</b><em>${cup ? (row?.out ? 'Ausgeschieden' : next || live ? `Im ${esc(dayName(next ?? live))}` : 'Noch dabei') : `${place ? `${place}. Platz · ` : ''}${row?.points ?? 0} Punkte`}</em></span></button>
     <div class="mine-cell">${nextCell}</div>
     <div class="mine-cell">${lastCell}</div>
-    <div class="mine-cell"><small>Form, letzte 5</small>${formHtml(formOf(id))}<span class="meta">${row ? `${row.won} S · ${row.draw} U · ${row.lost} N · Tore ${row.goals}:${row.opponentGoals}` : ''}</span>${aimLine(id) ? `<span class="meta aim">${aimLine(id)}</span>` : ''}
+    <div class="mine-cell">${cup ? `<small>Weg im Pokal</small><ul class="cup-way">${games.filter(isDone).map(m => { const o = outcome(m, id), won = cupWinner(m)?.teamId === id; return `<li><button data-match="${m.matchID}"><span class="res ${won ? 'S' : 'N'}">${o.own}:${o.other}</span>${esc(short(o.rival))}<small>${m.pens ? 'n. E.' : m.extra ? 'n. V.' : ''}</small></button></li>`; }).join('')}</ul>` : `<small>Form, letzte 5</small>${formHtml(formOf(id))}`}<span class="meta">${row && !cup ? `${row.won} S · ${row.draw} U · ${row.lost} N · Tore ${row.goals}:${row.opponentGoals}` : ''}</span>${aimLine(id) ? `<span class="meta aim">${aimLine(id)}</span>` : ''}
       <span class="mine-acts"><button class="alarm-btn" data-alarm aria-pressed="${alarm}" title="Ton, Vibration und Hinweis bei Toren deines Vereins, solange die Seite offen ist">Tor-Alarm: ${alarm ? 'an' : 'aus'}</button><button class="alarm-btn" data-week-open><svg class="ico" aria-hidden="true"><use href="#i-week"/></svg>Deine Woche</button></span></div>`;
 }
 // "in 3 Std. 20 Min." bis zum Anpfiff
