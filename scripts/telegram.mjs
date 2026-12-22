@@ -49,10 +49,14 @@ export async function tg(method, body) {
 }
 export const html = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-// Schickt eine Nachricht an alle Chats, auf die want(abo) zutrifft.
-export async function sendTo(abos, want, text, probe = false) {
+// Vereinsnamen von ESPN auf Deutsch.
+const TEAM_DE = { Cologne:'Köln', Hamburg:'HSV', '1. FC Nürnberg':'Nürnberg', 'D Dresden':'Dresden', 'Holstein Kiel':'Kiel', Karlsruher:'Karlsruhe', 'Greuther Furth':'Fürth', 'E Braunschweig':'Braunschweig', Osnabruck:'Osnabrück', 'RB Leipzig':'Leipzig' };
+export const teamDe = t => TEAM_DE[t.shortDisplayName] ?? t.shortDisplayName ?? t.displayName ?? '';
+
+// Schickt eine Nachricht an alle Chats, auf die want(abo) zutrifft. quiet: ohne Ton.
+export async function sendTo(abos, want, text, probe = false, quiet = false) {
   const chats = Object.entries(abos.chats).filter(([, abo]) => want(abo));
   console.log(`--- an ${chats.length} Chat(s):\n${text}\n`);
   if (probe || !TOKEN) return;
-  for (const [chat] of chats) await tg('sendMessage', { chat_id:chat, text, parse_mode:'HTML', link_preview_options:{ is_disabled:true } });
+  for (const [chat] of chats) await tg('sendMessage', { chat_id:chat, text, parse_mode:'HTML', disable_notification:quiet, link_preview_options:{ is_disabled:true } });
 }

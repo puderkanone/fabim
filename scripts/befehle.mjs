@@ -2,7 +2,7 @@
 // auf die Knöpfe unter dem Schreibfeld und auf einfache Namen wie „Bayern“ oder „Musiala“.
 // Daten: OpenLigaDB (Tabellen und Spielpläne) und ESPN (Spiele heute mit Live-Stand).
 // Zum Ausprobieren ohne Telegram: node scripts/befehle.mjs /tabelle 2
-import { html, PAGE } from './telegram.mjs';
+import { html, teamDe, PAGE } from './telegram.mjs';
 
 const TZ = 'Europe/Berlin';
 const seasonOf = d => d.getUTCMonth() >= 6 ? d.getUTCFullYear() : d.getUTCFullYear() - 1;
@@ -200,7 +200,7 @@ async function heute() {
     out.push('', `<b>${leagues[i][1]}</b>`);
     for (const e of events) {
       const c = e.competitions[0], home = c.competitors.find(x => x.homeAway === 'home'), away = c.competitors.find(x => x.homeAway === 'away');
-      const st = (e.status ?? c.status)?.type ?? {}, h = html(home.team.shortDisplayName), a = html(away.team.shortDisplayName);
+      const st = (e.status ?? c.status)?.type ?? {}, h = html(teamDe(home.team)), a = html(teamDe(away.team));
       if (st.state === 'pre') out.push(`${time(new Date(e.date))}  ${h} – ${a}`);
       else if (st.state === 'in') out.push(`🔴 ${html((e.status ?? c.status).displayClock ?? 'live')}  ${h} <b>${home.score}:${away.score}</b> ${a}`);
       else out.push(`Ende  ${h} ${home.score}:${away.score} ${a}${home.shootoutScore != null && away.shootoutScore != null ? ` (${home.shootoutScore}:${away.shootoutScore} i. E.)` : /AET/.test(st.name ?? '') ? ' (n. V.)' : ''}`);
