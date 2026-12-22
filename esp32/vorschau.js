@@ -228,8 +228,9 @@
     try {
       const list = await api(`getmatchesbyteamid/${id}/0/10`);
       if (id !== st.fav) return;
-      st.plan = list.filter(m => new Date(m.matchDateTimeUTC) > Date.now() && !m.matchIsFinished).sort((a, b) => a.matchDateTimeUTC < b.matchDateTimeUTC ? -1 : 1).slice(0, 5)
-        .map(m => ({ at:new Date(m.matchDateTimeUTC), home:name(m.team1), away:name(m.team2), atHome:m.team1.teamId === id, comp:({ bl1:'Liga', bl2:'Liga', dfb:'Pokal', ucl:'CL' })[m.leagueShortcut] ?? '' }));
+      const real = m => /^(bl1|bl2|dfb|ucl|uel|uecl)(\d{4})?$/i.exec(m.leagueShortcut ?? '')?.[1].toLowerCase();   // keine privaten Ligen, keine Frauenteams
+      st.plan = list.filter(m => real(m) && new Date(m.matchDateTimeUTC) > Date.now() && !m.matchIsFinished).sort((a, b) => a.matchDateTimeUTC < b.matchDateTimeUTC ? -1 : 1).filter((m, i, all) => !i || all[i - 1].matchDateTimeUTC !== m.matchDateTimeUTC).slice(0, 5)
+        .map(m => ({ at:new Date(m.matchDateTimeUTC), home:name(m.team1), away:name(m.team2), atHome:m.team1.teamId === id, comp:({ bl1:'Liga', bl2:'2. Liga', dfb:'Pokal', ucl:'CL', uel:'EL', uecl:'ECL' })[real(m)] }));
     } catch { st.plan = []; }
   }
 

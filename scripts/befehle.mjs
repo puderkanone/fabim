@@ -10,6 +10,9 @@ const time = d => d.toLocaleTimeString('de-DE', { timeZone:TZ, hour:'2-digit', m
 const short = t => t.shortName || t.teamName;
 const final = m => m.matchResults?.find(r => r.resultTypeID === 2);
 const LEAGUE = { bl1:'1. Bundesliga', bl2:'2. Bundesliga' };
+// OpenLigaDB mischt private Ligen und Frauenteams unter die Termine; nur diese Wettbewerbe zählen.
+const REAL = /^(bl1|bl2|dfb|ucl|uel|uecl)(\d{4})?$/i;
+const CUP = { dfb:'DFB-Pokal', ucl:'Champions League', uel:'Europa League', uecl:'Conference League' };
 
 async function json(url) {
   const res = await fetch(url, { signal:AbortSignal.timeout(15000) });
@@ -22,7 +25,7 @@ const games = league => json(`https://api.openligadb.de/getmatchdata/${league}/$
 export const HELP = [
   '<b>Das kann ich:</b>',
   '/heute – Spiele von heute, mit Live-Stand',
-  '/naechstes – nächstes Spiel deines Vereins (oder z. B. /naechstes Bayern)',
+  '/naechstes – die nächsten Spiele deines Vereins, auch im Pokal (oder z. B. /naechstes Bayern)',
   '/tabelle – Tabelle der 1. Liga, /tabelle 2 für die 2. Liga',
   '/spieler Name – Steckbrief und Saisonwerte, z. B. /spieler Musiala',
   '/test – Testnachricht · /status – dein Abo · /stop – alles aus',
@@ -58,7 +61,13 @@ async function naechstes(arg, abo) {
     : `Ich weiß noch nicht, welcher dein Verein ist. Schreib z. B. /naechstes Dortmund oder wähle deinen Verein in der Glocke 🔔 auf ${PAGE}`;
   const { league, team, list } = club, id = team.teamId;
   const mine = list.filter(m => m.team1.teamId === id || m.team2.teamId === id).sort((x, y) => new Date(x.matchDateTimeUTC) - new Date(y.matchDateTimeUTC));
-  const next = mine.find(m => !m.matchIsFinished);
+  // Die nächsten Spiele in allen Wettbewerben, auch Pokal und Europapokal; ersatzweise nur die Liga.
+  const soon = m => !m.matchIsFinished && new Date(m.matchDateTimeUTC).getTime() > Date.now() - 3 * 3600e3;
+  const every = await json(`https://api.openligadb.de/getmatchesbyteamid/${id}/0/10`).catch(() => mine);
+  const coming = every.filter(m => soon(m) && REAL.test(m.leagueShortcut ?? league)).sort((x, y) => new Date(x.matchDateTimeUTC) - new Date(y.matchDateTimeUTC))
+    .filter((m, i, all) => !all.slice(0, i).some(x => x.team1.teamId === m.team1.teamId && x.team2.teamId === m.team2.teamId && Math.abs(new Date(x.matchDateTimeUTC) - new Date(m.matchDateTimeUTC)) < 2 * 864e5)).slice(0, 3);
+  const comp = m => { const k = Object.keys(CUP).find(k => (m.leagueShortcut ?? '').toLowerCase().startsWith(k)); return k ? `${CUP[k]}, ${m.group.groupName}` : m.group.groupName; };
+  const next = coming[0] ?? mine.find(soon);
   const last = mine.filter(m => m.matchIsFinished && final(m)).slice(-3).map(m => {
     const r = final(m), home = m.team1.teamId === id, own = home ? r.pointsTeam1 : r.pointsTeam2, other = home ? r.pointsTeam2 : r.pointsTeam1;
     return `${own > other ? '✅' : own === other ? '➖' : '❌'} ${own}:${other} ${home ? 'gegen' : 'bei'} ${short(home ? m.team2 : m.team1)}`;
@@ -68,8 +77,10 @@ async function naechstes(arg, abo) {
   const out = [`⚽ <b>${html(team.teamName)}</b>`];
   if (next) {
     const d = new Date(next.matchDateTimeUTC);
-    out.push(`Nächstes Spiel, ${html(next.group.groupName)}:`, `${day(d)}, ${time(d)} Uhr`,
+    out.push(`Nächstes Spiel, ${html(comp(next))}:`, `${day(d)}, ${time(d)} Uhr`,
       `<b>${html(short(next.team1))}${place(next.team1.teamId)} – ${html(short(next.team2))}${place(next.team2.teamId)}</b>`);
+    if (coming.length > 1) out.push('', 'Danach:', ...coming.slice(1).map(m => { const e = new Date(m.matchDateTimeUTC), home = m.team1.teamId === id;
+      return html(`${day(e)}, ${time(e)} Uhr ${home ? 'gegen' : 'bei'} ${short(home ? m.team2 : m.team1)} (${comp(m)})`); }));
   } else out.push('In dieser Saison steht kein Spiel mehr an.');
   if (last.length) out.push('', 'Zuletzt:', ...last.map(html));
   out.push('', `<a href="${PAGE}#${league}/verein/${id}">Mehr auf der Seite</a>`);
@@ -107,7 +118,7 @@ async function spieler(arg) {
 
 async function heute() {
   const ymd = process.env.TAG ?? new Date().toLocaleDateString('sv-SE', { timeZone:TZ }).replace(/-/g, '');   // TAG nur zum Testen
-  const leagues = [['ger.1', '1. Bundesliga'], ['ger.2', '2. Bundesliga'], ['uefa.champions', 'Champions League']];
+  const leagues = [['ger.1', '1. Bundesliga'], ['ger.2', '2. Bundesliga'], ['ger.dfb_pokal', 'DFB-Pokal'], ['uefa.champions', 'Champions League']];
   const boards = await Promise.all(leagues.map(([l]) => json(`https://site.api.espn.com/apis/site/v2/sports/soccer/${l}/scoreboard?dates=${ymd}`).catch(() => null)));
   const out = ['📅 <b>Fußball heute</b>'];
   boards.forEach((b, i) => {
@@ -119,10 +130,10 @@ async function heute() {
       const st = (e.status ?? c.status)?.type ?? {}, h = html(home.team.shortDisplayName), a = html(away.team.shortDisplayName);
       if (st.state === 'pre') out.push(`${time(new Date(e.date))}  ${h} – ${a}`);
       else if (st.state === 'in') out.push(`🔴 ${html((e.status ?? c.status).displayClock ?? 'live')}  ${h} <b>${home.score}:${away.score}</b> ${a}`);
-      else out.push(`Ende  ${h} ${home.score}:${away.score} ${a}`);
+      else out.push(`Ende  ${h} ${home.score}:${away.score} ${a}${home.shootoutScore != null && away.shootoutScore != null ? ` (${home.shootoutScore}:${away.shootoutScore} i. E.)` : /AET/.test(st.name ?? '') ? ' (n. V.)' : ''}`);
     }
   });
-  if (out.length === 1) out.push('Heute spielt niemand in der 1. und 2. Liga oder der Champions League. Mit /naechstes siehst du, wann dein Verein wieder dran ist.');
+  if (out.length === 1) out.push('Heute spielt niemand in der 1. und 2. Liga, im DFB-Pokal oder in der Champions League. Mit /naechstes siehst du, wann dein Verein wieder dran ist.');
   return out.join('\n');
 }
 

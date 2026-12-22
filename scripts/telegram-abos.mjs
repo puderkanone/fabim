@@ -24,7 +24,7 @@ const describe = (abo, teamName = abo.n) => [
   abo.w && '• Freitag, 16 Uhr: wer am Wochenende spielt',
   abo.e && '• Montag, 9 Uhr: Ergebnisse und Tabellenspitze',
   abo.c && '• Dienstag, 11 Uhr: Champions League der Woche',
-  abo.t?.length && `• Tore${teamName ? ` von ${html(teamName)}` : ' deines Vereins'} sofort als Mitteilung`
+  abo.t?.length && `• Tore${teamName ? ` von ${html(teamName)}` : ' deines Vereins'} sofort als Mitteilung, auch im DFB-Pokal und in der Champions League`
 ].filter(Boolean).join('\n') || '• nichts';
 
 function testText(abo) {

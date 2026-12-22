@@ -406,6 +406,18 @@ bool refreshTable() {
   return true;
 }
 
+// Wettbewerb zum Kürzel von OpenLigaDB, z. B. „ucl2026“ → „CL“. Private Ligen („bl2h“) und Frauenteams („dfbf“) ergeben "".
+const char *compName(const char *shortcut) {
+  static const char *keys[] = { "bl1", "bl2", "dfb", "ucl", "uel", "uecl" }, *names[] = { "Liga", "2. Liga", "Pokal", "CL", "EL", "ECL" };
+  String l = String(shortcut); l.toLowerCase();
+  for (int i = 0; i < 6; i++) {
+    if (!l.startsWith(keys[i])) continue;
+    String rest = l.substring(strlen(keys[i])); bool year = rest.length() == 4;
+    for (unsigned k = 0; k < rest.length(); k++) if (!isDigit(rest[k])) year = false;
+    if (!rest.length() || year) return names[i];
+  }
+  return "";
+}
 // Die nächsten Spiele des eigenen Vereins in allen Wettbewerben
 bool refreshPlan() {
   JsonDocument filter;
@@ -419,6 +431,8 @@ bool refreshPlan() {
   for (JsonObject m : doc.as<JsonArray>()) {
     time_t k = parseUtc(m["matchDateTimeUTC"] | "");
     if ((m["matchIsFinished"] | false) || k < now - 3 * 3600) continue;
+    const char *c = compName(m["leagueShortcut"] | "");
+    if (!*c) continue;
     bool twice = false; for (int i = 0; i < planCount; i++) if (plan[i].kickoff == k) twice = true;
     if (twice) continue;
     // nach Datum einsortieren, die fünf nächsten behalten
@@ -432,9 +446,6 @@ bool refreshPlan() {
     if (!h.length()) h = ascii(m["team1"]["teamName"] | "");
     if (!a.length()) a = ascii(m["team2"]["teamName"] | "");
     strlcpy(p.home, h.c_str(), sizeof p.home); strlcpy(p.away, a.c_str(), sizeof p.away);
-    String l = String(m["leagueShortcut"] | ""); l.toLowerCase();
-    const char *c = l.startsWith("bl1") ? "Liga" : l.startsWith("bl2") ? "2. Liga" : l.startsWith("dfb") ? "Pokal" : l.startsWith("uecl") ? "ECL"
-                  : l.startsWith("ucl") || l.startsWith("cl") ? "CL" : l.startsWith("uel") || l.startsWith("el") ? "EL" : "";
     strlcpy(p.comp, c, sizeof p.comp);
     static const char *comps[] = { "Liga", "2. Liga", "Pokal", "CL", "EL", "ECL" };
     p.lg = -1; for (int i = 0; i < 6; i++) if (!strcmp(c, comps[i])) p.lg = i;
