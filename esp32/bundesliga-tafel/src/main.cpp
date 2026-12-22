@@ -1478,7 +1478,7 @@ void loop() {
     kickoffReminder();
     // Neue Version: kurz nach dem Start und dann einmal am Tag, nie während Live-Spielen oder eines Tor-Hinweises
     static unsigned long lastUpd = 0; static bool updChecked = false;
-    if (autoUpdate && !anyLive() && !overlayUntil && ((!updChecked && now > 90000) || (updChecked && now - lastUpd > 24UL * 3600000))) {
+    if (autoUpdate && !anyLive() && !favLive() && !overlayUntil && ((!updChecked && now > 90000) || (updChecked && now - lastUpd > 24UL * 3600000))) {
       updChecked = true; lastUpd = now; checkUpdate(false);
     }
   } else if (WiFi.status() != WL_CONNECTED) { status = "WLAN weg"; }
