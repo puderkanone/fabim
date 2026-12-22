@@ -117,13 +117,17 @@
   .scorer-list .who .pl-link { font-weight:inherit; }
   .pl-no b { font:italic 900 40px/1 var(--f); color:var(--ink); }
   .pl-no img { width:84px; height:84px; object-fit:cover; border-radius:3px; }
+  .pl-no.has-pic { overflow:hidden; }
+  .hero .pl-no.has-pic img { width:100%; height:100%; object-fit:cover; object-position:50% 15%; border-radius:0; }
+  .hero-credit { position:relative; z-index:1; display:block; margin-top:12px; font-size:12px; }
+  .hero-credit a { color:inherit; }
   .pl-facts { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:8px 18px; margin:0; font-size:15px; }
   .pl-facts dt { color:var(--muted); font-size:13px; align-self:center; }
   .pl-facts dd { margin:0; font-weight:700; }
   .pl-facts .st-club { font-weight:700; }
   .pl-scroll { overflow-x:auto; }
-  @media (max-width:560px) { .pl-table thead th { font-size:12px; } .pl-table th:not(:first-child), .pl-table td:not(:first-child) { padding-left:8px; } .pl-table td { font-size:13px; } }
   .pl-table th:not(:first-child), .pl-table td:not(:first-child) { text-align:right; padding-left:12px; }
+  @media (max-width:560px) { .pre-table.pl-table thead th { font:italic 900 extra-condensed 15px/1.1 var(--f); } .pre-table.pl-table thead th:first-child { font-size:0; } .pre-table.pl-table th:not(:first-child), .pre-table.pl-table td:not(:first-child) { padding-left:6px; } .pre-table.pl-table td { font-size:13.5px; } .pre-table.pl-table td:first-child { white-space:normal; } }
   .pl-games { margin:0; padding:0; list-style:none; }
   .pl-games li { display:grid; grid-template-columns:3.4em minmax(0, 1fr) auto; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
   .pl-games li:last-child { border-bottom:0; }
@@ -427,6 +431,9 @@
   .nw-list small { display:block; color:var(--muted); font-size:12px; }
   .nw-list b { display:block; font-size:15.5px; line-height:1.3; }
   .nw-list span span { display:block; margin-top:3px; color:var(--muted); font-size:13.5px; line-height:1.4; }
+  .nw-list .pic-credit span { display:inline; margin:0; color:inherit; font-size:inherit; }
+  .nw-list .tr-tag { display:block; width:max-content; margin:0 0 3px; font-size:11px; }
+  .nw-list .tr-tag:not(.done, .rumor) { color:var(--ink); }
   .nw-list a:hover b { text-decoration:underline; text-underline-offset:3px; }
   @media (max-width:560px) { .news-box { padding:14px 14px 12px; } .news-head h2 { font-size:28px; } .nw-strip { grid-auto-columns:78%; } .nw-list a { grid-template-columns:88px minmax(0, 1fr); } .nw-list img { width:88px; } }
   .mode-more { height:38px; padding:0 8px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--muted); font-weight:700; font-size:14px; }
@@ -1094,6 +1101,16 @@
   .to-top { position:fixed; right:16px; bottom:calc(18px + env(safe-area-inset-bottom)); z-index:40; display:grid; place-items:center; width:48px; height:48px; border:2px solid var(--ink); border-radius:50%; background:var(--card); color:var(--ink); font:900 24px/1 var(--f); box-shadow:3px 3px 0 var(--shade); }
   .to-top:hover { background:var(--ink); color:var(--paper); }
   dialog[open] ~ .to-top { display:none; }
+  @media (max-width:560px) {
+    dialog:is(#week, #backup, #manager, #map, #torwand, #transfers, #news-all, #notify, #features, #quiz, #friends) { width:100vw; max-width:100vw; max-height:90dvh; margin:auto 0 0; padding:0 16px calc(20px + env(safe-area-inset-bottom)); border-width:2px 0 0; border-radius:16px 16px 0 0; box-shadow:none; overscroll-behavior:contain; }
+    dialog:is(#week, #backup, #manager, #map, #torwand, #transfers, #news-all, #notify, #features, #quiz, #friends)[open] { animation:sheet-up .28s cubic-bezier(.16,1,.3,1); }
+    dialog:not(#search) > .nt-head { position:sticky; top:0; z-index:5; margin:0 -16px 8px; padding:20px 16px 10px; background:var(--paper); touch-action:none; }
+    dialog:not(#search) > .nt-head::before { content:""; position:absolute; top:8px; left:50%; width:40px; height:4px; margin-left:-20px; border-radius:2px; background:var(--line); }
+    .nt-head h2 { font-size:34px; }
+    dialog .pk-go { white-space:nowrap; font-size:clamp(20px, 6.4vw, 27px); }
+  }
+  @keyframes sheet-up { from { transform:translateY(100%); } }
+  @media (prefers-reduced-motion: reduce) { dialog[open] { animation:none !important; } }
   .nt-bot { display:flex; align-items:center; gap:9px; margin:0 0 12px; padding:9px 12px; border:2px solid var(--line); border-radius:5px; font-size:14px; font-weight:600; }
   .nt-bot i { flex:none; width:11px; height:11px; border-radius:50%; background:var(--muted); }
   .nt-bot.on i { background:var(--win); }
@@ -1523,7 +1540,7 @@
       <li><b>Torjäger</b>-Liste und <b>Prognose</b>: die Saison tausendfach durchgespielt, Chancen auf Meister, Europa und Abstieg</li></ul>
       <button data-feat-go="table">Zur Tabelle ›</button> <button data-feat-go="outlook">Prognose ansehen ›</button></section>
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-ball"/></svg></i>Spiele</h3><ul>
-      <li>Alle Spieltage zum Durchblättern, Siegchance für jedes offene Spiel, <b>Rückblick</b> auf jeden fertigen Spieltag</li>
+      <li>Alle Spieltage zum Durchblättern (am Handy auch durch Wischen), Siegchance für jedes offene Spiel, <b>Rückblick</b> auf jeden fertigen Spieltag</li>
       <li>Torschützen mit Minute direkt an jedem Ergebnis</li>
       <li>Spiel antippen: Aufstellungen auf dem Feld, Wechsel, Tore, Karten, live</li>
       <li>Vor dem Anpfiff ein <b>Vorbericht</b>: Platz, Form, Tore, erwartete Tore, direkter Vergleich</li></ul>
@@ -3741,8 +3758,8 @@ const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => b
   <ul class="badges">${BADGES.map(([id, icon, name, how]) => `<li class="${badges[id] ? 'got' : ''}" title="${esc(how)}${badges[id] ? ` · seit ${new Date(badges[id]).toLocaleDateString('de-DE')}` : ''}"><span aria-hidden="true">${icon}</span><b>${esc(name)}</b><small>${esc(how)}</small></li>`).join('')}</ul>`;
 
 /* ---------- Was ist neu: einmal pro Version ---------- */
-const VERSION = '2026-12-22c';
-const NEWS = ['Vereinsseite: Torschützen und Abstände zu Europa und Klassenerhalt', 'Suche mit Fragen zum Antippen', 'Torschützen direkt an jedem Ergebnis'];
+const VERSION = '2026-12-22d';
+const NEWS = ['Am Handy: Spieltag durch Wischen wechseln, Fenster nach unten wegwischen', 'Spielerseite mit Foto und Saisonwerten zuerst', 'Vereinsseite: Torschützen und Abstände'];
 function showNews() {
   const seen = store.get('seenVersion');
   store.set('seenVersion', VERSION);
@@ -3924,9 +3941,10 @@ async function renderPlayer(page, refresh, token) {
   const st = over?.statistics, names = st?.names ?? [];
   const col = (split, key) => { const i = names.indexOf(key); return i < 0 ? '–' : split.stats?.[i] ?? '–'; };
   const keeper = a.position?.abbreviation === 'G';
-  const cols = keeper ? [['starts', 'Startelf'], ['goalsConceded', 'Gegentore'], ['saves', 'Paraden'], ['cleanSheet', 'Zu null'], ['yellowCards', 'Gelb'], ['redCards', 'Rot']]
-    : [['starts', 'Startelf'], ['totalGoals', 'Tore'], ['goalAssists', 'Vorl.'], ['totalShots', 'Schüsse'], ['yellowCards', 'Gelb'], ['redCards', 'Rot']];
-  const usable = cols.filter(([k]) => names.includes(k));
+  const cols = keeper ? [['starts', 'Start'], ['goalsConceded', 'Gegentore'], ['saves', 'Paraden'], ['cleanSheet', 'Zu null'], ['cards', 'Karten']]
+    : [['starts', 'Start'], ['totalGoals', 'Tore'], ['goalAssists', 'Vorl.'], ['totalShots', 'Schüsse'], ['cards', 'Karten']];
+  const usable = cols.filter(([k]) => names.includes(k === 'cards' ? 'yellowCards' : k));
+  const cell = (split, k) => k === 'cards' ? `${col(split, 'yellowCards')}/${col(split, 'redCards')}` : col(split, k);
   const season = (st?.splits ?? []).filter(s => s.stats?.length);
   // Die letzten Spiele
   const log = over?.gameLog, logNames = log?.statistics?.[0]?.names ?? [], logRows = log?.statistics?.[0]?.events ?? [];
@@ -3940,12 +3958,20 @@ async function renderPlayer(page, refresh, token) {
       <span class="pl-opp">${e.atVs === '@' ? 'bei' : 'gegen'} <b>${esc(oppName)}</b><small>${esc(bits)}</small></span>
       <span class="pl-res"><i class="${res}">${res}</i>${esc(e.score ?? '')}</span></li>`;
   });
-  setMain(`<div class="box"><h3>Steckbrief</h3><dl class="pl-facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${k === 'Verein' ? v : esc(v)}</dd>`).join('')}</dl></div>
-    ${season.length && usable.length ? `<div class="box"><h3>Diese Saison</h3><div class="pl-scroll"><table class="pre-table pl-table"><thead><tr><th>Wettbewerb</th>${usable.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead>
-      <tbody>${season.map(s => `<tr><td>${esc(compDe(s.displayName))}</td>${usable.map(([k]) => `<td>${esc(col(s, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>` : ''}
+  setMain(`${season.length && usable.length ? `<div class="box"><h3>Diese Saison</h3><div class="pl-scroll"><table class="pre-table pl-table"><thead><tr><th>Wettbewerb</th>${usable.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead>
+      <tbody>${season.map(s => `<tr><td>${esc(compDe(s.displayName))}</td>${usable.map(([k]) => `<td>${esc(cell(s, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Start: Spiele von Beginn an. Karten: gelb/rot.</p></div>` : ''}
     ${games.length ? `<div class="box"><h3>Letzte Spiele</h3><ol class="pl-games">${games.join('')}</ol></div>` : ''}
+    <div class="box"><h3>Steckbrief</h3><dl class="pl-facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${k === 'Verein' ? v : esc(v)}</dd>`).join('')}</dl></div>
     <div class="box"><h3>Vergleichen</h3><label class="search-field"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="pl-cmp-q" type="search" placeholder="Zweiten Spieler suchen, z. B. Kane" autocomplete="off"></label><div id="pl-cmp-res"></div></div>
     <p class="note">Daten von ESPN. Nicht jeder Spieler hat dort alle Angaben.</p>`, refresh);
+  // Freies Foto von Wikimedia Commons, nur wenn der ganze Name passt (sonst käme leicht ein Namensvetter).
+  if (a.headshot?.href) return;
+  const pic = await personPic(a.displayName, team?.teamName ?? '');
+  const title = norm(pic?.title), slot = $('sheet-hero').querySelector('.pl-no');
+  if (!pic || token !== clubRequest || !slot || !norm(a.displayName).split(/[\s-]+/).every(w => title.includes(w))) return;
+  slot.classList.add('has-pic');
+  slot.innerHTML = `<img src="${esc(pic.src)}" alt="${esc(a.displayName)}">`;
+  $('sheet-hero').querySelector('.hero').insertAdjacentHTML('beforeend', `<small class="hero-credit">Foto: ${esc(pic.artist)}, ${esc(pic.license)}, <a href="${esc(pic.page)}" target="_blank" rel="noopener">Wikimedia Commons</a></small>`);
 }
 
 function renderClub(page, refresh, token) {
@@ -5555,6 +5581,42 @@ addEventListener('scroll', markTab, { passive:true });
 // Auch wenn Inhalte nachladen und sich die Bereiche verschieben.
 new ResizeObserver(markTab).observe(document.body);
 markTab();
+// Fenster am Handy am Kopf nach unten wegwischen.
+let pull = null;
+document.addEventListener('pointerdown', e => {
+  const head = e.target.closest('dialog > .nt-head');
+  if (!head || e.target.closest('button') || innerWidth > 560 || head.parentElement.id === 'search') return;
+  pull = { dlg:head.parentElement, head, y:e.clientY, d:0 };
+  try { head.setPointerCapture(e.pointerId); } catch {}
+});
+document.addEventListener('pointermove', e => {
+  if (!pull) return;
+  pull.d = Math.max(0, e.clientY - pull.y);
+  pull.dlg.style.transform = pull.d ? `translateY(${pull.d}px)` : '';
+});
+for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, () => {
+  if (!pull) return;
+  const { dlg, head, d } = pull; pull = null;
+  dlg.style.transform = '';
+  if (type === 'pointerup' && d > 90) (head.querySelector('button') ?? { click:() => dlg.close() }).click();
+});
+// Spieltag wechseln durch Wischen über die Spiele.
+let swipe = null;
+$('matches').addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  swipe = e.touches.length === 1 && t.clientX > 24 && t.clientX < innerWidth - 24 && !e.target.closest('.days, .tipp, input') ? { x:t.clientX, y:t.clientY, at:Date.now() } : null;
+}, { passive:true });
+$('matches').addEventListener('touchend', e => {
+  if (!swipe) return;
+  const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, quick = Date.now() - swipe.at < 700;
+  swipe = null;
+  if (!quick || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+  const arrow = $('matches').querySelectorAll('.day-arrow')[dx < 0 ? 1 : 0];
+  if (!arrow || arrow.disabled) return;
+  arrow.click();
+  const nav = $('matches').querySelector('.days');
+  if (nav && nav.getBoundingClientRect().top < 0) scrollTo({ top:nav.getBoundingClientRect().top + scrollY - 10, behavior:'instant' });
+}, { passive:true });
 // Links wie #bl2 oder #bl1/spiel/123 auch in einem schon offenen Tab folgen.
 addEventListener('hashchange', () => {
   if (/^#(tipps|manager)\//.test(location.hash)) { location.reload(); return; }
