@@ -760,6 +760,12 @@
   .bench li { padding:4px 10px; border-radius:999px; background:var(--tint); font-size:14px; }
   .bench li b { font-weight:800; margin-right:4px; }
   .bench-pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .goal-list { list-style:none; margin:0; padding:0; }
+  .goal-list li { display:grid; grid-template-columns:44px 1fr auto; gap:10px; align-items:baseline; padding:8px 0; border-top:1px solid var(--rule); font-size:15px; }
+  .goal-list li:first-child { border-top:0; }
+  .goal-list b { font:italic 900 18px/1 var(--f); font-variant-numeric:tabular-nums; }
+  .goal-list small { color:var(--muted); font-size:13px; }
+  .goal-list .away span { color:var(--accent); }
   .timeline { list-style:none; margin:18px 0 0; padding:0; border-top:1px solid var(--rule); }
   .timeline li { display:grid; grid-template-columns:52px 20px 1fr; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--rule); font-size:15px; }
   .timeline li.away-event { color:var(--away); }
@@ -868,6 +874,11 @@
   .lc .tor { padding:3px 7px; border-radius:3px; background:oklch(0.72 0.18 35); color:var(--ink); font-size:12px; letter-spacing:.08em; }
   .lc.goal { animation:goal-band 1.4s ease-out 3; }
   @keyframes goal-band { from { background:oklch(0.72 0.18 35 / .6); } }
+  .scorers-row { display:grid; grid-template-columns:1fr 16px 1fr; gap:10px; align-items:start; padding:8px 14px 10px; border-top:1px solid var(--line); font-size:13px; line-height:1.35; }
+  .scorers-row > div { display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
+  .scorers-row > div:last-child { text-align:right; }
+  .scorers-row small { color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+  .scorers-row .ico { width:15px; height:15px; margin-top:1px; color:var(--muted); }
   .game .last-goal { margin:0; padding:7px 12px 9px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
   .game.goal-flash { animation:goal-card 1.4s ease-out 3; }
   @keyframes goal-card { from { box-shadow:0 0 0 5px var(--accent); } }
@@ -1388,10 +1399,12 @@
     .tabbar button:focus-visible { outline-offset:-4px; }
     main > .panel-switch { display:none; }
     .board { padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
-    .to-top, .news, .offline, body > .toast { bottom:calc(74px + env(safe-area-inset-bottom)); }
+    .to-top { display:none; }
+    .news, .offline, body > .toast { bottom:calc(74px + env(safe-area-inset-bottom)); }
     .pick-club { grid-auto-flow:column; grid-template-columns:none; grid-template-rows:repeat(2, auto); grid-auto-columns:84px; overflow-x:auto; padding-bottom:4px; scrollbar-width:thin; }
   }
-  @media (max-width:560px) { .brand-row { gap:10px; } .brand-row .slashes { padding-left:6px; gap:4px; } .brand-row .slashes i { width:7px; height:36px; } .head-meta { margin-top:9px; } .season-pick > span { display:none; } }
+  @media (max-width:560px) { .brand-row { gap:10px; } .brand-row .slashes { padding-left:6px; gap:4px; } .brand-row .slashes i { width:7px; height:36px; } .head-meta { margin-top:9px; } .season-pick > span { display:none; } .brand { position:relative; width:100%; } .season-pick { position:absolute; right:0; top:2px; } .season-pick select { height:36px; } }
+  @media (max-width:350px) { .brand-row h1 { font-size:36px; } .season-pick select { padding:0 4px; font-size:13px; } .top-tools { grid-template-columns:repeat(4, minmax(0, 1fr)); } .top-tools .seg.league { grid-column:1 / -1; } .top-tools .theme-btn, .top-tools .search-btn { width:100%; } }
   @media (max-width:560px) { .fav-star { display:none; } }   /* die Zeile ist ohnehin eingefärbt */
   @media print { .tabbar { display:none !important; } }
   @media (prefers-reduced-motion: reduce) { .more-tile { transition:none; } .more-tile:hover { transform:none; } }
@@ -1703,7 +1716,7 @@ function seasonPick() {
   if (!from) { viewSeason = season; return; }
   viewSeason = Math.min(season, Math.max(from, viewSeason));
   sel.innerHTML = Array.from({ length:season - from + 1 }, (_, i) => season - i)
-    .map(y => `<option value="${y}" ${y === viewSeason ? 'selected' : ''}>${y}/${String(y + 1).slice(2)}${y === season ? ' · aktuell' : ''}</option>`).join('');
+    .map(y => `<option value="${y}" ${y === viewSeason ? 'selected' : ''}>${y}/${String(y + 1).slice(2)}</option>`).join('');
 }
 
 /* ---------- DFB-Pokal: Runden statt Tabelle ---------- */
@@ -1919,9 +1932,39 @@ function gameCard(m) {
       <p><span><b>${p1} %</b> ${esc(short(m.team1))}</span><span><b>${x} %</b> Remis</span><span>${esc(short(m.team2))} <b>${p2} %</b></span></p></div>`;
   }
   return `<article class="game ${[m.team1.teamId, m.team2.teamId].includes(favId()) ? 'is-fav' : ''} ${flash ? 'goal-flash' : ''}" data-teams="${m.team1.teamId},${m.team2.teamId}">
-    <button class="game-top" data-match="${m.matchID}">${head}<span class="go">Aufstellung ›</span></button>
-    ${side(m.team1, s1, s2)}${side(m.team2, s2, s1)}${done && m.pens ? `<p class="last-goal">Im Elfmeterschießen ${m.pens[0]}:${m.pens[1]}</p>` : done && m.extra ? '<p class="last-goal">Nach Verlängerung</p>' : ''}${lastGoal ? `<p class="last-goal">⚽ ${goalText(lastGoal, m)}</p>` : ''}${chance}${tippRow(m, ns)}
+    <button class="game-top" data-match="${m.matchID}">${head}<span class="go">${done || ns.st === 'done' ? 'Spielbericht' : ns.st === 'live' || date - new Date() < 5400e3 ? 'Aufstellung' : 'Vorbericht'} ›</span></button>
+    ${side(m.team1, s1, s2)}${side(m.team2, s2, s1)}${done && m.pens ? `<p class="last-goal">Im Elfmeterschießen ${m.pens[0]}:${m.pens[1]}</p>` : done && m.extra ? '<p class="last-goal">Nach Verlängerung</p>' : ''}${done ? scorerRow(m) : ''}${lastGoal ? `<p class="last-goal">⚽ ${goalText(lastGoal, m)}</p>` : ''}${chance}${tippRow(m, ns)}
   </article>`;
+}
+// Torschützen aus OpenLigaDB, je Mannschaft zusammengefasst. Nur wenn die Tore lückenlos zum Ergebnis passen.
+const lastName = n => { const w = String(n).split(',')[0].trim().split(/\s+/); return w.length > 1 ? w.slice(1).join(' ') : w[0]; };
+const goalMinute = (g, m) => !g.matchMinute ? '' : g.matchMinute > 90 && !m.extra && !m.pens ? `90+${g.matchMinute - 90}` : String(g.matchMinute);
+function goalList(m) {
+  const end = endResult(m);
+  if (!m.matchIsFinished || !end) return null;
+  let s1 = 0, s2 = 0;
+  const out = [];
+  for (const g of [...(m.goals ?? [])].sort((a, b) => a.scoreTeam1 + a.scoreTeam2 - b.scoreTeam1 - b.scoreTeam2)) {
+    if (s1 === end.pointsTeam1 && s2 === end.pointsTeam2) break;   // danach nur noch Elfmeterschießen
+    const d1 = g.scoreTeam1 - s1, d2 = g.scoreTeam2 - s2;
+    if (d1 + d2 !== 1 || d1 < 0 || d2 < 0 || !g.goalGetterName) return null;
+    s1 = g.scoreTeam1; s2 = g.scoreTeam2;
+    out.push({ home:d1 === 1, name:g.goalGetterName, min:goalMinute(g, m), own:g.isOwnGoal, pen:g.isPenalty, score:`${s1}:${s2}` });
+  }
+  return out.length && s1 === end.pointsTeam1 && s2 === end.pointsTeam2 ? out : null;
+}
+function scorerRow(m) {
+  const goals = goalList(m);
+  if (!goals) return '';
+  const side = home => {
+    const by = new Map();
+    for (const g of goals.filter(g => g.home === home)) {
+      const key = lastName(g.name) + (g.own ? ' (ET)' : '');
+      by.set(key, [...(by.get(key) ?? []), `${g.min ? `${g.min}.` : ''}${g.pen ? ' (E)' : ''}`.trim()].filter(Boolean));
+    }
+    return [...by].map(([n, mins]) => `<span>${esc(n)}${mins.length ? ` <small>${mins.join(', ')}</small>` : ''}</span>`).join('');
+  };
+  return `<div class="scorers-row" aria-label="Torschützen"><div>${side(true)}</div><svg class="ico" aria-hidden="true"><use href="#i-ball"/></svg><div>${side(false)}</div></div>`;
 }
 // Spieltag, um den es gerade geht: der des nächsten Spiels, sonst der letzte gespielte.
 function currentDay() {
@@ -3665,8 +3708,8 @@ const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => b
   <ul class="badges">${BADGES.map(([id, icon, name, how]) => `<li class="${badges[id] ? 'got' : ''}" title="${esc(how)}${badges[id] ? ` · seit ${new Date(badges[id]).toLocaleDateString('de-DE')}` : ''}"><span aria-hidden="true">${icon}</span><b>${esc(name)}</b><small>${esc(how)}</small></li>`).join('')}</ul>`;
 
 /* ---------- Was ist neu: einmal pro Version ---------- */
-const VERSION = '2026-12-22a';
-const NEWS = ['Tabelle und Spiele stehen jetzt gleich oben', 'Verein direkt auf der Startseite wählen', 'Am Handy: Leiste unten für Live, Tabelle, Spiele, News und Mehr'];
+const VERSION = '2026-12-22b';
+const NEWS = ['Torschützen direkt an jedem Ergebnis', 'Vorbericht und Tore öffnen sich sofort, die Aufstellung kommt nach', 'Tabelle und Spiele stehen jetzt gleich oben'];
 function showNews() {
   const seen = store.get('seenVersion');
   store.set('seenVersion', VERSION);
@@ -4148,17 +4191,25 @@ async function renderGame(page, refresh, token) {
       <button class="t" data-club="${m.team2.teamId}" data-push><span class="hero-crest">${crest(m.team2)}</span>${esc(short(m.team2))}</button>
     </div></div>`;
   const fallback = m.matchIsFinished && end ? [`${end.pointsTeam1}:${end.pointsTeam2}`, 'Endstand'] : [clock(date), `${dateShort(date)} · ${dayName(m)}`];
-  if (!refresh) { $('sheet-hero').innerHTML = hero(...fallback, false); setMain('<p class="wait">Aufstellung wird geladen …</p>', false); }
-  const summary = await matchInfo(m, data.league);
+  const [p1, x, p2] = percent(data.predict(m.team1.teamId, m.team2.teamId)), goals = goalList(m);
+  const base = m.matchIsFinished
+    ? goals ? `<div class="box"><h3>Tore</h3><ol class="goal-list">${goals.map(g => `<li class="${g.home ? '' : 'away'}"><b>${g.score}</b><span>${esc(g.name)}${g.own ? ' (Eigentor)' : g.pen ? ' (Elfmeter)' : ''}</span><small>${g.min ? `${g.min}. Min.` : ''}</small></li>`).join('')}</ol></div>` : ''
+    : `<div class="box"><h3>Siegchance</h3><div class="chance" style="padding:0"><div class="bar" aria-hidden="true"><i style="flex:${p1}"></i><i style="flex:${x}"></i><i style="flex:${p2}"></i></div>
+      <p><span><b>${p1} %</b> ${esc(short(m.team1))}</span><span><b>${x} %</b> Remis</span><span>${esc(short(m.team2))} <b>${p2} %</b></span></p></div></div>${preview(m)}`;
+  const early = date - new Date() > 864e5, soon = 'Die Aufstellungen erscheinen meist etwa eine Stunde vor Anpfiff.';
+  if (!refresh) { $('sheet-hero').innerHTML = hero(...fallback, false); setMain(early ? `${base}${cmpLink(m)}<p class="wait">${soon}</p>` : `${base}<p class="wait">Aufstellung wird geladen …</p>${cmpLink(m)}`, false); }
+  if (early) return;
+  let failed = false;
+  const summary = await matchInfo(m, data.league).catch(() => { failed = true; return null; });
   if (token !== clubRequest) return;
+  if (failed && refresh) return;
   const status = summary ? statusText(summary) : { live:false, text:'' }, score = summary && scoreOf(summary);
   $('sheet-hero').innerHTML = score && status.text ? hero(score, status.text, status.live) : hero(...fallback, false);
   const homeRoster = summary && rosterFor(summary, 'home'), awayRoster = summary && rosterFor(summary, 'away');
   if (!homeRoster?.roster?.some(p => p.starter) || !awayRoster?.roster?.some(p => p.starter)) {
-    const [p1, x, p2] = percent(data.predict(m.team1.teamId, m.team2.teamId));
-    setMain(`${!m.matchIsFinished ? `<div class="box"><h3>Siegchance</h3><div class="chance" style="padding:0"><div class="bar" aria-hidden="true"><i style="flex:${p1}"></i><i style="flex:${x}"></i><i style="flex:${p2}"></i></div>
-      <p><span><b>${p1} %</b> ${esc(short(m.team1))}</span><span><b>${x} %</b> Remis</span><span>${esc(short(m.team2))} <b>${p2} %</b></span></p></div></div>` : ''}
-      ${!m.matchIsFinished ? preview(m) : ''}${cmpLink(m)}<p class="wait">${summary ? 'Die Aufstellungen erscheinen meist etwa eine Stunde vor Anpfiff.' : 'Zu diesem Spiel wurden noch keine Daten gefunden.'}</p>`, refresh);
+    const note = failed ? 'Die Aufstellung ließ sich gerade nicht laden. <button class="tipp-act" data-retry>Noch einmal versuchen</button>'
+      : m.matchIsFinished ? 'Zu diesem Spiel gibt es keine Aufstellung.' : soon;
+    setMain(`${base}${cmpLink(m)}<p class="wait">${note}</p>`, true);
     return;
   }
   const home = teamLineup(homeRoster), away = teamLineup(awayRoster), { marks, timeline } = eventMarks(summary);
@@ -4169,7 +4220,7 @@ async function renderGame(page, refresh, token) {
     const who = e.kind === 'sub' ? `${esc(e.people[0].displayName)} für ${esc(e.people[1]?.displayName ?? '')}` : esc(e.people[0].displayName) + (e.kind === 'own' ? ' (Eigentor)' : '');
     return `<li class="${e.team === awayId ? 'away-event' : ''}"><span class="min">${esc(e.min)}</span>${mark}<span>${who}</span></li>`;
   });
-  setMain(`<h3 class="lineup-title">${status.live ? 'Jetzt auf dem Platz' : m.matchIsFinished ? 'Aufstellung zum Schluss' : 'Startaufstellung'}</h3>
+  setMain(`${m.matchIsFinished ? base : ''}<h3 class="lineup-title">${status.live ? 'Jetzt auf dem Platz' : m.matchIsFinished ? 'Aufstellung zum Schluss' : 'Startaufstellung'}</h3>
     <p class="lineup-sub">Oben ${esc(short(m.team2))}${away.formation ? ` (${esc(away.formation)})` : ''}, unten ${esc(short(m.team1))}${home.formation ? ` (${esc(home.formation)})` : ''}</p>
     <div class="pitch">${half(away, marks, false, 'top away-team')}<div class="halfway"></div>${half(home, marks, true, 'bottom')}</div>
     <div class="bench-pair">${benchBox(`Bank ${esc(short(m.team1))}`, home, marks)}${benchBox(`Bank ${esc(short(m.team2))}`, away, marks)}</div>
@@ -4249,7 +4300,8 @@ function toggleFav(id) {
 function countdown(date) {
   const min = Math.max(0, Math.round((date - new Date()) / 60000));
   const days = Math.floor(min / 1440), hours = Math.floor(min % 1440 / 60), rest = min % 60;
-  if (days) return `in ${days} ${days === 1 ? 'Tag' : 'Tagen'}${hours ? ` und ${hours} Std.` : ''}`;
+  if (days > 1) return `in ${days} Tagen`;
+  if (days) return `in 1 Tag${hours ? ` und ${hours} Std.` : ''}`;
   return hours ? `in ${hours} Std. ${rest} Min.` : min ? `in ${rest} Min.` : 'gleich';
 }
 const isLive = (m, now = new Date()) => nowState(m, now).st === 'live';
@@ -5400,7 +5452,7 @@ const TAB_AT = { live:() => document.querySelector('.top'), table:() => document
 function markTab() {
   if (!$('tabbar').offsetHeight) return;
   const line = innerHeight * .4, seen = el => !el.hidden && el.getBoundingClientRect().top < line;
-  const at = seen($('more')) || scrollY + innerHeight > document.documentElement.scrollHeight - 4 ? 'more' : seen($('news')) ? 'news' : seen(document.querySelector('.layout')) ? document.body.dataset.panel : 'live';
+  const at = seen($('more')) || scrollY > 0 && scrollY + innerHeight > document.documentElement.scrollHeight - 4 ? 'more' : seen($('news')) ? 'news' : seen(document.querySelector('.layout')) ? document.body.dataset.panel : 'live';
   for (const b of $('tabbar').children) { if (b.dataset.go === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
 }
 $('tabbar').addEventListener('click', e => {
@@ -5411,10 +5463,23 @@ $('tabbar').addEventListener('click', e => {
   scrollTo({ top:tab === 'live' ? 0 : Math.max(0, TAB_AT[tab]().getBoundingClientRect().top + scrollY - 10), behavior:'instant' });
   markTab();
 });
-let tabTick = 0;
-addEventListener('scroll', () => { tabTick ||= requestAnimationFrame(() => { tabTick = 0; markTab(); }); }, { passive:true });
-addEventListener('resize', markTab);
+addEventListener('scroll', markTab, { passive:true });
+// Auch wenn Inhalte nachladen und sich die Bereiche verschieben.
+new ResizeObserver(markTab).observe(document.body);
 markTab();
+// Links wie #bl2 oder #bl1/spiel/123 auch in einem schon offenen Tab folgen.
+addEventListener('hashchange', () => {
+  if (/^#(tipps|manager)\//.test(location.hash)) { location.reload(); return; }
+  const hit = /^#(bl1|bl2|cl|dfb)(?:\/(spiel|verein|spieler)\/(\d+))?$/.exec(location.hash);
+  if (!hit) return;
+  const page = hit[2] ? { league:hit[1], type:{ verein:'club', spieler:'player', spiel:'match' }[hit[2]], id:Number(hit[3]) } : null;
+  if ($('sheet').open) { $('sheet').close(); history.replaceState(null, '', hit[0]); }
+  if (hit[1] === liga && data?.league === liga) {
+    if (page && (page.type === 'player' || (page.type === 'club' ? data.teams[page.id] : data.matches.some(m => m.matchID === page.id)))) openSheet(page);
+    return;
+  }
+  fromLink = page; liga = hit[1]; day = null; shownDays = STEP; store.set('liga', liga); setStatus('Lädt …'); load();
+});
 // „Nach oben“ erst zeigen, wenn man weit gescrollt hat.
 addEventListener('scroll', () => { const off = scrollY < 1400; if ($('to-top').hidden !== off) $('to-top').hidden = off; }, { passive:true });
 $('friends').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
