@@ -101,11 +101,11 @@
   .rank { display:inline-grid; place-items:center; width:34px; height:28px; font:italic 900 17px/1 var(--f); clip-path:var(--slant); }
   .rank.cl { background:var(--blue); color:#fff; }
   .rank.up { background:var(--win); color:#fff; }
-  .rank.eu { background:var(--orange); color:var(--ink); }
-  .rank.po { background:var(--accent-soft); color:var(--loss-ink); }
+  .rank.eu { background:var(--orange); color:oklch(0.2 0.01 260); }
+  .rank.po { background:var(--accent-soft); color:color-mix(in srgb, var(--loss-ink) 78%, var(--ink)); }
   .rank.down { background:var(--loss); color:#fff; }
   .rank.out { background:var(--soft); color:var(--muted); }
-  .move { display:inline-flex; align-items:center; gap:2px; min-width:28px; justify-content:flex-end; font:italic 800 14px/1 var(--f); color:var(--draw); }
+  .move { display:inline-flex; align-items:center; gap:2px; min-width:28px; justify-content:flex-end; font:italic 800 14px/1 var(--f); color:var(--muted); }
   .move svg { width:10px; height:10px; }
   .move.up { color:var(--win-ink); }
   .move.down { color:var(--loss-ink); }
@@ -412,7 +412,7 @@
   .credits p, .credits li { font-size:13px; color:var(--muted); }
   .credits ul { padding-left:18px; display:grid; gap:4px; }
   .tr-tag.done { background:color-mix(in oklch, var(--win) 20%, var(--card)); color:var(--win-ink); }
-  .tr-tag.rumor { background:var(--accent-soft); color:var(--accent); }
+  .tr-tag.rumor { background:var(--accent-soft); color:color-mix(in srgb, var(--accent) 75%, var(--ink)); }
   .tr-list { margin:12px 0 0; padding:0; list-style:none; }
   .tr-list li { display:grid; grid-template-columns:4.6em minmax(0, 1fr) auto; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
   .tr-date { color:var(--muted); font-size:12.5px; }
@@ -1077,6 +1077,8 @@
   }
   /* Saison in Zahlen, Rückblick */
   .season { margin-top:18px; padding-top:14px; border-top:2px solid var(--ink); }
+  .hero-streak { display:inline-block; margin-left:10px; font-weight:700; font-size:14px; vertical-align:middle; }
+  .st-sub { margin:18px 0 2px; font:italic 900 extra-condensed 22px/1 var(--f); text-transform:uppercase; }
   .season h3 { margin:0 0 6px; font:italic 900 extra-condensed 28px/1 var(--f); text-transform:uppercase; }
   .stats { margin:0; padding:0; list-style:none; }
   .stats li { display:grid; grid-template-columns:minmax(0, 10em) minmax(0, 1fr) auto; align-items:center; gap:2px 12px; padding:7px 0; border-bottom:1px solid var(--line); font-size:14px; }
@@ -1584,7 +1586,7 @@
       <li>Pfeile zeigen, wer seit dem letzten Spieltag gestiegen oder gefallen ist</li>
       <li><b>Kreuztabelle</b> unter „Mehr …“: alle Ergebnisse, jeder gegen jeden</li>
       <li><b>Zeitreise</b>: Schieberegler über der Tabelle zeigt den Stand nach jedem früheren Spieltag</li>
-      <li><b>Saison in Zahlen</b> unter der Tabelle: meiste Tore, beste Abwehr, höchster Sieg</li>
+      <li><b>Saison in Zahlen</b> unter der Tabelle: meiste Tore, beste Abwehr, höchster Sieg und aktuelle Serien</li>
       <li><b>Torjäger</b>-Liste und <b>Prognose</b>: die Saison tausendfach durchgespielt, Chancen auf Meister, Europa und Abstieg</li></ul>
       <button data-feat-go="table">Zur Tabelle ›</button> <button data-feat-go="outlook">Prognose ansehen ›</button></section>
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-ball"/></svg></i>Spiele</h3><ul>
@@ -2259,6 +2261,24 @@ const clubLink = id => { const t = data.teams[id]; return t ? `<button class="st
 const gameLink = m => { const r = endResult(m); return `<button class="st-game" data-match="${m.matchID}">${esc(short(m.team1))} <b>${r.pointsTeam1}:${r.pointsTeam2}</b> ${esc(short(m.team2))}</button>`; };
 const whoList = list => list.length === 1 ? clubLink(list[0].id) : list.length === 2 ? `${clubLink(list[0].id)}<span class="st-and">und</span>${clubLink(list[1].id)}` : `<span class="st-many">${list.length} Vereine gleichauf</span>`;
 const num = (v, d = 1) => v.toFixed(d).replace('.', ',');
+// Laufende Serien: wie viele Spiele am Stück gilt etwas, vom letzten Spiel rückwärts gezählt.
+const STREAKS = [['win', 'Siege in Folge', g => g.letter === 'S', 3], ['unbeaten', 'Ungeschlagen', g => g.letter !== 'N', 4], ['scored', 'Immer getroffen', g => g.own > 0, 6],
+  ['clean', 'Ohne Gegentor', g => g.other === 0, 2], ['nowin', 'Ohne Sieg', g => g.letter !== 'S', 4], ['loss', 'Niederlagen in Folge', g => g.letter === 'N', 3], ['blank', 'Ohne eigenes Tor', g => g.own === 0, 2]];
+function streaksOf(id) {
+  const list = formOf(id, Infinity).reverse();
+  return Object.fromEntries(STREAKS.map(([key, , test]) => { const i = list.findIndex(g => !test(g)); return [key, i < 0 ? list.length : i]; }));
+}
+// Die auffälligste Serie eines Vereins in Worten, z. B. „3 Siege in Folge“; leer, wenn gerade nichts Besonderes läuft.
+function streakText(id) {
+  const n = streaksOf(id), word = { win:'Siege in Folge', loss:'Niederlagen in Folge', blank:'Spiele ohne eigenes Tor', clean:'Spiele ohne Gegentor', unbeaten:'Spiele ungeschlagen', nowin:'Spiele ohne Sieg' };
+  const key = ['win', 'loss', 'blank', 'clean', 'unbeaten', 'nowin'].find(k => n[k] >= STREAKS.find(x => x[0] === k)[3]);
+  return key ? `${n[key]} ${word[key]}` : '';
+}
+function streakRows() {
+  const all = data.table.map(t => ({ id:t.teamInfoId, ...streaksOf(t.teamInfoId) }));
+  const rows = STREAKS.map(([key, label, , min]) => { const best = topOf(all, key); return best.value >= min && best.list.length <= 3 ? statRow(label, whoList(best.list), `${best.value} Spiele`) : ''; }).join('');
+  return rows ? `<h4 class="st-sub">${data.archive ? 'Serien am Saisonende' : 'Aktuelle Serien'}</h4><ul class="stats">${rows}</ul>` : '';
+}
 function renderSeason() {
   const box = $('season'), done = data.matches.filter(isDone);
   if (done.length < 9 || !data.table.length) return;
@@ -2267,20 +2287,17 @@ function renderSeason() {
   const home = topOf(splitTable('home'), 'pts'), away = topOf(splitTable('away'), 'pts');
   const big = [...done].sort((a, b) => diffOf(b) - diffOf(a) || sumOf(b) - sumOf(a) || kickoff(a) - kickoff(b))[0];
   const wild = [...done].sort((a, b) => sumOf(b) - sumOf(a) || kickoff(a) - kickoff(b))[0];
-  // Laufende Serie ohne Niederlage
-  const runs = data.table.map(t => { const f = formOf(t.teamInfoId, Infinity); let n = 0; for (let i = f.length - 1; i >= 0 && f[i].letter !== 'N'; i--) n++; return { id:t.teamInfoId, n }; });
-  const run = topOf(runs, 'n'), total = done.reduce((a, m) => a + sumOf(m), 0);
+  const total = done.reduce((a, m) => a + sumOf(m), 0);
   box.innerHTML = `<h3 id="season-title">Saison in Zahlen</h3><ul class="stats">
     ${statRow('Meiste Tore', whoList(goals.list), `${goals.value} Tore`)}
     ${statRow('Beste Abwehr', whoList(defence.list), `${defence.value} Gegentore`)}
     ${statRow('Meiste Siege', whoList(wins.list), `${wins.value} Siege`)}
     ${statRow('Bestes Heimteam', whoList(home.list), `${home.value} Punkte`)}
     ${statRow('Bestes Auswärtsteam', whoList(away.list), `${away.value} Punkte`)}
-    ${run.value >= 3 ? statRow('Ungeschlagen in Folge', whoList(run.list), `${run.value} Spiele`) : ''}
     ${statRow('Höchster Sieg', gameLink(big), esc(dayName(big)))}
     ${statRow('Torreichstes Spiel', gameLink(wild), `${sumOf(wild)} Tore`)}
     ${statRow('Tore pro Spiel', `<span class="st-many">${total} Tore in ${done.length} Spielen</span>`, num(total / done.length, 2))}
-  </ul><div id="race">${raceHtml()}</div>`;
+  </ul>${streakRows()}<div id="race">${raceHtml()}</div>`;
   box.hidden = false;
 }
 // Kurzer Rückblick, sobald alle Spiele eines Spieltags vorbei sind.
@@ -3842,8 +3859,8 @@ const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => b
   <ul class="badges">${BADGES.map(([id, icon, name, how]) => `<li class="${badges[id] ? 'got' : ''}" title="${esc(how)}${badges[id] ? ` · seit ${new Date(badges[id]).toLocaleDateString('de-DE')}` : ''}"><span aria-hidden="true">${icon}</span><b>${esc(name)}</b><small>${esc(how)}</small></li>`).join('')}</ul>`;
 
 /* ---------- Was ist neu: einmal pro Version ---------- */
-const VERSION = '2026-12-22g';
-const NEWS = ['Blitztabelle: laufende Spiele fließen sofort in die Tabelle ein', 'Konferenz zeigt alle Tore jedes Spiels', '„Mein Verein“ jetzt auch im DFB-Pokal'];
+const VERSION = '2026-12-22h';
+const NEWS = ['Aktuelle Serien: Wer ist ungeschlagen, wer wartet auf einen Sieg? (unter der Tabelle)', 'Blitztabelle: laufende Spiele fließen sofort in die Tabelle ein', 'Konferenz zeigt alle Tore jedes Spiels'];
 function showNews() {
   const seen = store.get('seenVersion');
   store.set('seenVersion', VERSION);
@@ -4069,7 +4086,7 @@ function renderClub(page, refresh, token) {
     <div class="hero-main"><span class="hero-crest">${crest(team)}</span>
       <div><h2 id="sheet-name">${esc(team.teamName)}</h2>
       <p>${[place ? `Platz ${place}` : '', row ? `${row.points} Punkte` : '', cupRow ? (cupRow.out ? 'ausgeschieden' : 'noch dabei') : '', LEAGUE_NAME[data.league]].filter(Boolean).join(' · ')}</p>
-      ${formHtml(formOf(id))}
+      ${formHtml(formOf(id))}${streakText(id) ? `<span class="hero-streak">${streakText(id)}</span>` : ''}
       <div class="hero-acts"><button class="fav-btn" data-fav="${id}" aria-pressed="${favId() === id}" title="Als meinen Verein merken">${favId() === id ? '★' : '☆'} Mein Verein</button>${cup ? '' : `<button class="fav-btn" data-wrapped="${id}">Saison-Story ▶</button>`}</div></div></div></div>`;
   tabs(page, cup ? [['games', 'Alle Spiele'], ['lineup', 'Aufstellung']] : [['info', 'Übersicht'], ['ha', 'Heim & Auswärts'], ['games', 'Alle Spiele'], ['cmp', 'Vergleich'], ['lineup', 'Aufstellung']]);
   if (page.tab === 'info') return setMain(clubInfo(id, team), refresh), drawChart(id), clubFacts(id).catch(() => {});
@@ -4323,6 +4340,7 @@ function preview(m) {
     ${row('Platz', `${place.get(id1)}.`, `${place.get(id2)}.`)}
     ${row('Punkte', r1.pts, r2.pts)}
     ${row('Form', formHtml(formOf(id1)), formHtml(formOf(id2)))}
+    ${streakText(id1) || streakText(id2) ? row('Serie', streakText(id1) || '–', streakText(id2) || '–') : ''}
     ${row('Tore pro Spiel', per(r1.gf, r1.n), per(r2.gf, r2.n))}
     ${row('Gegentore pro Spiel', per(r1.ga, r1.n), per(r2.ga, r2.n))}
     ${row('Bilanz heim / auswärts<small>Siege-Remis-Niederl.</small>', bilanz(h1), bilanz(a2))}
@@ -4792,7 +4810,7 @@ function renderMine() {
       <span><small>Mein Verein</small><b>${esc(short(team))}</b><em>${cup ? (row?.out ? 'Ausgeschieden' : next || live ? `Im ${esc(dayName(next ?? live))}` : 'Noch dabei') : blitzPlace ? `Jetzt ${blitzPlace}. Platz · ${points(blitz.list[blitzPlace - 1].pts)}` : `${place ? `${place}. Platz · ` : ''}${row?.points ?? 0} Punkte`}</em></span></button>
     <div class="mine-cell">${nextCell}</div>
     <div class="mine-cell">${lastCell}</div>
-    <div class="mine-cell">${cup ? `<small>Weg im Pokal</small><ul class="cup-way">${games.filter(isDone).map(m => { const o = outcome(m, id), won = cupWinner(m)?.teamId === id; return `<li><button data-match="${m.matchID}"><span class="res ${won ? 'S' : 'N'}">${o.own}:${o.other}</span>${esc(short(o.rival))}<small>${m.pens ? 'n. E.' : m.extra ? 'n. V.' : ''}</small></button></li>`; }).join('')}</ul>` : `<small>Form, letzte 5</small>${formHtml(formOf(id))}`}<span class="meta">${row && !cup ? `${row.won} S · ${row.draw} U · ${row.lost} N · Tore ${row.goals}:${row.opponentGoals}` : ''}</span>${aimLine(id) ? `<span class="meta aim">${aimLine(id)}</span>` : ''}
+    <div class="mine-cell">${cup ? `<small>Weg im Pokal</small><ul class="cup-way">${games.filter(isDone).map(m => { const o = outcome(m, id), won = cupWinner(m)?.teamId === id; return `<li><button data-match="${m.matchID}"><span class="res ${won ? 'S' : 'N'}">${o.own}:${o.other}</span>${esc(short(o.rival))}<small>${m.pens ? 'n. E.' : m.extra ? 'n. V.' : ''}</small></button></li>`; }).join('')}</ul>` : `<small>Form, letzte 5</small>${formHtml(formOf(id))}${streakText(id) ? `<span class="meta aim">${streakText(id)}</span>` : ''}`}<span class="meta">${row && !cup ? `${row.won} S · ${row.draw} U · ${row.lost} N · Tore ${row.goals}:${row.opponentGoals}` : ''}</span>${aimLine(id) ? `<span class="meta aim">${aimLine(id)}</span>` : ''}
       <span class="mine-acts"><button class="alarm-btn" data-alarm aria-pressed="${alarm}" title="Ton, Vibration und Hinweis bei Toren deines Vereins, solange die Seite offen ist">Tor-Alarm: ${alarm ? 'an' : 'aus'}</button><button class="alarm-btn" data-week-open><svg class="ico" aria-hidden="true"><use href="#i-week"/></svg>Deine Woche</button></span></div>`;
 }
 // "in 3 Std. 20 Min." bis zum Anpfiff
