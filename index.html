@@ -1575,7 +1575,7 @@
   <p class="nt-lead">Kurze Nachrichten per <b>Telegram</b>, auch wenn die Seite zu ist. Kreuz an, was du willst.</p>
   <p class="nt-bot" id="nt-bot" role="status" hidden></p>
   <div id="nt-body"></div>
-  <p class="note">Den Bot kannst du auch fragen: <b>/heute</b> (Spiele mit Live-Stand), <b>/naechstes</b> (nächstes Spiel deines Vereins), <b>/tabelle</b>. Abbestellen: <b>/stop</b>, nachsehen: <b>/status</b>. Deine Auswahl liegt verschlüsselt im Projekt bei GitHub.</p>
+  <p class="note">Den Bot kannst du auch fragen: <b>/heute</b> (Spiele mit Live-Stand), <b>/naechstes</b> (die nächsten Spiele deines Vereins), <b>/spieltag</b>, <b>/tabelle</b>, <b>/torjaeger</b>. Oder schreib einfach einen Namen wie Bayern oder Musiala. Abbestellen: <b>/stop</b>, nachsehen: <b>/status</b>. Deine Auswahl liegt verschlüsselt im Projekt bei GitHub.</p>
 </dialog>
 <dialog id="sim" aria-labelledby="sim-title">
   <div class="sim-head"><h2 id="sim-title">Elfmeter-<span>Duell</span></h2><button class="round" data-sim-close aria-label="Schließen">×</button></div>
@@ -1639,7 +1639,7 @@
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-bell"/></svg></i>Mitteilungen per Telegram</h3><ul>
       <li>Freitag: wer am Wochenende spielt · Montag: Ergebnisse · Dienstag: Champions League</li>
       <li>Tore deines Vereins sofort aufs Handy, auch wenn die Seite zu ist</li>
-      <li>Den Bot fragen: <b>/heute</b>, <b>/naechstes</b>, <b>/tabelle</b>, <b>/test</b></li></ul>
+      <li>Den Bot fragen: per Knopf, mit <b>/heute</b>, <b>/spieltag</b>, <b>/torjaeger</b> oder einfach mit einem Namen wie Bayern</li></ul>
       <button data-feat-go="notify">Mitteilungen einrichten ›</button></section>
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-phone"/></svg></i>Extras</h3><ul>
       <li><b>Als App</b> auf den Startbildschirm, zeigt ohne Internet den letzten Stand</li>
@@ -1926,10 +1926,27 @@ let view = 'next', shownDays = STEP, data = null, request = 0, clubRequest = 0;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// Abruf mit Zeitgrenze. Bremst oder stolpert der Dienst (429, 5xx, Aussetzer), folgt ein zweiter Versuch.
+async function grab(url, ms = 15000) {
+  for (let again = navigator.onLine !== false; ; again = false) {
+    let res = null, fault = null;
+    try { res = await fetch(url, { signal:AbortSignal.timeout(ms) }); } catch (e) { fault = e; }
+    const shaky = fault ? fault.name !== 'TimeoutError' : res.status === 429 || res.status >= 500;
+    if (!shaky || !again) { if (fault) throw fault; return res; }
+    await new Promise(r => setTimeout(r, res?.status === 429 ? 2500 : 1000));
+  }
+}
+// Kommt die Antwort aus dem Offline-Speicher (sw.js), steht dabei, von wann sie ist.
+let savedAt = null;
+async function readJson(res) {
+  const json = await res.json(), time = Number(res.headers.get('x-gespeichert')) || 0;
+  if (time) { savedAt = Math.min(savedAt ?? time, time); if (json && typeof json === 'object') Object.defineProperty(json, 'savedAt', { value:time }); }
+  return json;
+}
 const get = async path => {
-  const res = await fetch(API + path);
+  const res = await grab(API + path);
   if (!res.ok) throw new Error('HTTP ' + res.status);
-  return res.json();
+  return readJson(res);
 };
 // Wappen; lädt es nicht, steht dort ein Kürzel des Vereins statt einer Lücke.
 const crestIni = t => { const w = String(t.shortName || t.teamName || '?').replace(/[^\p{L}\d ]/gu, '').trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 3)).toUpperCase(); };
@@ -2521,8 +2538,8 @@ const espnCache = new Map();
 function espn(path, maxAge) {
   const hit = espnCache.get(path);
   if (hit && Date.now() - hit.time < maxAge) return hit.promise;
-  const promise = fetch(ESPN + path).then(
-    res => { if (!res.ok) throw new Error(`ESPN antwortet nicht (Fehler ${res.status}).`); return res.json(); },
+  const promise = grab(ESPN + path).then(
+    res => { if (!res.ok) throw new Error(`ESPN antwortet nicht (Fehler ${res.status}).`); return readJson(res); },
     () => { throw new Error('Die Aufstellungen sind gerade nicht erreichbar. Internetverbindung prüfen.'); });
   espnCache.set(path, { time:Date.now(), promise });
   promise.catch(() => espnCache.delete(path));
@@ -2964,7 +2981,7 @@ function renderSheet(refresh) {
     $('sheet-main').innerHTML = failBox('Diese Seite ließ sich gerade nicht laden.', e.message, 'data-retry');
   });
 }
-const failBox = (title, detail, attr) => `<div class="fail" role="alert"><p><b>${esc(title)}</b></p><p class="why">${/429/.test(detail ?? '') ? 'Der Datendienst bremst gerade, weil zu viele Abrufe kamen. In einer Minute geht es wieder' : `${esc(!detail || /fetch|network|load failed|abort|timeout/i.test(detail) ? 'Keine Verbindung zum Server' : detail)}. Prüfe die Internetverbindung`}.</p><button ${attr}>Erneut versuchen</button></div>`;
+const failBox = (title, detail, attr) => `<div class="fail" role="alert"><p><b>${esc(title)}</b></p><p class="why">${/429/.test(detail ?? '') ? 'Der Datendienst bremst gerade, weil zu viele Abrufe kamen. In einer Minute geht es wieder' : `${esc(!detail || /fetch|network|load failed|abort|timeout|timed out/i.test(detail) ? 'Keine Verbindung zum Server' : detail)}. Prüfe die Internetverbindung`}.</p><button ${attr}>Erneut versuchen</button></div>`;
 const setMain = (html, refresh) => { $('sheet-main').innerHTML = html; $('sheet-main').classList.toggle('calm', refresh); };
 const heroBar = () => `<div class="hero-bar">${stack.length > 1 ? `<button class="round" data-back>${arrow('up').replace('M5 1 9.5 8h-9z', 'M1 5 8 .5v9z')} Zurück</button>` : ''}
   <span class="hero-actions">${icsGames(current()).length ? `<button class="round" data-ics aria-label="${current().type === 'club' ? 'Alle kommenden Spiele in den Kalender eintragen' : 'Spiel in den Kalender eintragen'}" title="In den Kalender"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Kalender</span></button>` : ''}<button class="round" data-share aria-label="Link zu dieser Seite teilen">Teilen</button><button class="round icon" data-close aria-label="Schließen"><svg><use href="#cross"/></svg></button></span></div>`;
@@ -3879,8 +3896,8 @@ const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => b
   <ul class="badges">${BADGES.map(([id, icon, name, how]) => `<li class="${badges[id] ? 'got' : ''}" title="${esc(how)}${badges[id] ? ` · seit ${new Date(badges[id]).toLocaleDateString('de-DE')}` : ''}"><span aria-hidden="true">${icon}</span><b>${esc(name)}</b><small>${esc(how)}</small></li>`).join('')}</ul>`;
 
 /* ---------- Was ist neu: einmal pro Version ---------- */
-const VERSION = '2026-12-22l';
-const NEWS = ['Vergleich zum Vorjahr: Steht dein Verein besser da als letzte Saison? (Verein antippen)', 'Die Prognose zeigt ihre eigene Trefferquote (Tabelle → Prognose)', 'Kreuztabelle am PC in voller Breite'];
+const VERSION = '2026-12-22m';
+const NEWS = ['Der Telegram-Bot hat jetzt Knöpfe, Torjäger und den Spieltag. Du kannst ihm auch einfach „Bayern“ schreiben.', 'Fällt der Datendienst aus, siehst du den letzten gespeicherten Stand mit Uhrzeit', 'Vergleich zum Vorjahr: Steht dein Verein besser da als letzte Saison? (Verein antippen)'];
 function showNews() {
   const seen = store.get('seenVersion');
   store.set('seenVersion', VERSION);
@@ -4021,7 +4038,7 @@ const espnWebCache = new Map();
 function espnWeb(path, maxAge = 1800e3) {
   const hit = espnWebCache.get(path);
   if (hit && Date.now() - hit.time < maxAge) return hit.promise;
-  const promise = fetch(ESPN_WEB + path).then(
+  const promise = grab(ESPN_WEB + path).then(
     res => { if (!res.ok) throw new Error(`ESPN hat zu diesem Spieler gerade keine Daten (Fehler ${res.status})`); return res.json(); },
     () => { throw new Error('Die Spielerdaten sind gerade nicht erreichbar'); });
   espnWebCache.set(path, { time:Date.now(), promise });
@@ -4531,7 +4548,7 @@ async function clData() {
   const thisMonth = berlinDay(new Date()).slice(0, 6);
   const [boards, standing] = await Promise.all([
     Promise.all(months.map(ym => espn(`uefa.champions/scoreboard?dates=${ym}&limit=300`, ym < thisMonth ? 6 * 3600e3 : ym === thisMonth ? 50e3 : 600e3))),
-    fetch(`https://site.api.espn.com/apis/v2/sports/soccer/uefa.champions/standings?season=${season}`).then(r => { if (!r.ok) throw new Error(`ESPN antwortet nicht (Fehler ${r.status}).`); return r.json(); })
+    grab(`https://site.api.espn.com/apis/v2/sports/soccer/uefa.champions/standings?season=${season}`).then(r => { if (!r.ok) throw new Error(`ESPN antwortet nicht (Fehler ${r.status}).`); return readJson(r); })
   ]);
   const events = [...new Map(boards.flatMap(b => b.events ?? []).map(e => [e.id, e])).values()]
     .filter(e => !/qual/i.test(e.season?.slug ?? '')).sort((a, b) => new Date(a.date) - new Date(b.date));
@@ -4606,13 +4623,13 @@ async function liveSync() {
   if (!data || data.archive) return;
   const league = data.league, now = new Date(), today = berlinDay(now), request = ++liveRequest;
   const others = Object.keys(LEAGUE_NAME).filter(l => l !== league);
-  const boards = await Promise.all([league, ...others].map(l => espn(`${ESPN_LEAGUE[l]}/scoreboard?dates=${today}`, 25e3).catch(() => null)));
+  const boards = await Promise.all([league, ...others].map(l => espn(`${ESPN_LEAGUE[l]}/scoreboard?dates=${today}`, 25e3).then(b => b.savedAt && Date.now() - b.savedAt > 120e3 ? null : b).catch(() => null)));
   if (request !== liveRequest || data?.league !== league) return;
   const before = JSON.stringify([...liveInfo].map(([id, i]) => [id, i.state, i.s1, i.s2, i.clock]));
   const next = new Map(), alerts = [];
   for (const m of data.matches.filter(m => berlinDay(kickoff(m)) === today)) {
     const ev = boards[0] && pickEvent(m, boards[0].events ?? []);
-    if (!ev) continue;
+    if (!ev) { if (!boards[0] && liveInfo.has(m.matchID)) next.set(m.matchID, liveInfo.get(m.matchID)); continue; }
     const info = eventInfo(ev), old = liveInfo.get(m.matchID);
     if (old && info.s1 + info.s2 > old.s1 + old.s2) { info.flash = Date.now(); if (alarm && [m.team1.teamId, m.team2.teamId].includes(favId())) alerts.push([m, info]); }
     else if (old?.flash) info.flash = old.flash;
@@ -5538,8 +5555,17 @@ async function renderScorers() {
     }).join('')}</ol>` : '<p class="wait">Noch keine Torjäger in dieser Saison.</p>'}</div>`;
 }
 
+// Rund um die Spiele jede Minute neu laden, sonst reicht alle zehn Minuten.
+let loadedAt = 0;
+const busy = (now = Date.now()) => !!data?.matches.some(m => { const t = now - kickoff(m); return t > -15 * 60e3 && t < 5 * 3600e3; });
+const loadDue = () => !data || (!data.archive && Date.now() - loadedAt > (busy() ? 55e3 : 595e3));
+function everyMinute() {
+  if (document.hidden) { if (alarm && needsLive()) liveSync(); return; }   // im Hintergrund nur für den Tor-Alarm
+  if (loadDue()) load(); else renderMine();   // „Mein Verein“ zählt die Minuten bis zum Anpfiff
+}
 async function load() {
   const id = ++request, league = liga;
+  savedAt = null;
   pressed();
   seasonPick();
   const yr = league === 'cl' ? season : viewSeason, prevKey = `${league}:${yr - 1}`;
@@ -5558,6 +5584,8 @@ async function load() {
       if (league === 'dfb') { cupPrepare(matches); cupPrepare(lastSeason[prevKey]); table = cupTable(matches); }
     }
     if (id !== request) return;
+    const stale = savedAt;
+    loadedAt = stale ? 0 : Date.now();   // gespeicherter Stand: in einer Minute wieder versuchen
     const previous = lastSeason[prevKey] ?? [];
     const known = new Set(previous.flatMap(m => [m.team1.teamId, m.team2.teamId]));
     // Neulinge in der 1. Liga kommen immer von unten und starten etwas schwächer.
@@ -5597,12 +5625,13 @@ async function load() {
     }
     const next = matches.filter(isUpcoming).sort((a, b) => kickoff(a) - kickoff(b))[0];
     setStatus(data.archive ? `${LEAGUE_NAME[league]} ${yr}/${String(yr + 1).slice(2)} · <span class="circled">Archiv</span> · Endstand der Saison`
-      : `${LEAGUE_NAME[league]} ${yr}/${String(yr + 1).slice(2)}${next ? ` · als Nächstes <span class="circled">${dayName(next)}</span>` : ''} · Stand ${clock(new Date())} Uhr`);
+      : `${LEAGUE_NAME[league]} ${yr}/${String(yr + 1).slice(2)}${next ? ` · als Nächstes <span class="circled">${dayName(next)}</span>` : ''} · Stand ${stale ? `${berlinDay(new Date(stale)) === berlinDay(new Date()) ? '' : `${dateShort(new Date(stale))}, `}${clock(new Date(stale))} Uhr (gespeichert, der Datendienst antwortet gerade nicht)` : `${clock(new Date())} Uhr`}`);
   } catch (e) {
     if (id !== request) return;
+    loadedAt = 0;
     // Ohne Daten keine leere Fläche: verständlicher Hinweis und ein Knopf für den neuen Versuch.
     if (data?.league !== league) $('matches').innerHTML = $('table').innerHTML = failBox(league === 'cl' ? 'Die Daten der Champions League kommen gerade nicht an.' : 'Die Spieldaten von OpenLigaDB kommen gerade nicht an.', e.message, 'data-reload');
-    setStatus(`Laden fehlgeschlagen (${esc(e.message)}). Internetverbindung prüfen, neuer Versuch in einer Minute.`);
+    setStatus(`Laden fehlgeschlagen (${/429/.test(e.message) ? 'der Datendienst bremst gerade' : esc(e.message)}). ${/429|HTTP 5|Fehler 5/.test(e.message) ? 'Neuer' : 'Internetverbindung prüfen, neuer'} Versuch in einer Minute.`);
   }
 }
 
@@ -5868,13 +5897,17 @@ $('features').addEventListener('click', e => { const r = e.currentTarget.getBoun
 $('notify').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.currentTarget.close(); });
 $('sim').addEventListener('close', () => { pkStop(); pk.game = null; });
 $('toast').addEventListener('click', e => { e.currentTarget.hidden = true; });
-setInterval(() => { if (!data?.archive) load(); }, 60000);
+setInterval(everyMinute, 60000);
 addEventListener('load', () => setTimeout(showNews, 1500));
 // Gibt es eine neuere Fassung der Seite? Dann Hinweis zum Neuladen statt tagelang die alte zu zeigen.
-let versionShown = false;
+let versionShown = false, versionTag = null, versionTime = 0;
 async function checkVersion() {
-  if (versionShown || location.protocol !== 'https:') return;
+  if (versionShown || location.protocol !== 'https:' || Date.now() - versionTime < 300e3) return;
+  versionTime = Date.now();
   try {
+    const head = await fetch(location.pathname, { method:'HEAD', cache:'no-store' }), tag = head.headers.get('etag') ?? head.headers.get('last-modified');
+    if (!head.ok || (tag && tag === versionTag)) return;
+    versionTag = tag;
     const html = await (await fetch(location.pathname + '?v=' + Date.now(), { cache:'no-store' })).text();
     const live = /const VERSION = '([^']+)'/.exec(html)?.[1];
     if (!live || live === VERSION) return;
@@ -5890,7 +5923,7 @@ setInterval(checkVersion, 600000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 $('season-pick').addEventListener('change', e => { viewSeason = Number(e.target.value); day = null; if ($('sheet').open) $('sheet').close(); setStatus('Lädt …'); load(); });
 setInterval(() => { if (!document.hidden && needsLive()) liveSync(); }, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && data) liveSync(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && data) { if (loadDue()) load(); else liveSync(); } });
 load();
 
 // Als App: Seite und letzte Daten offline speichern (nur auf der echten Seite, nicht beim lokalen Testen).
