@@ -151,6 +151,10 @@
   .search-field:focus-within { outline:3px solid var(--accent); outline-offset:2px; }
   .search-hint { margin:8px 0 6px; color:var(--muted); font-size:13px; }
   .sr-h { margin:14px 0 6px; font:italic 900 extra-condensed 20px/1 var(--f); text-transform:uppercase; }
+  .sr-chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .sr-chips button { display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:6px 12px; border:1.5px solid var(--ink); border-radius:6px; background:var(--card); color:var(--ink); font:700 14px/1.2 var(--f); text-align:left; }
+  .sr-chips button:hover { background:var(--soft); }
+  .sr-chips img { width:20px; height:20px; object-fit:contain; }
   .sr-list { margin:0; padding:0; list-style:none; }
   .sr-item { display:flex; align-items:center; gap:12px; width:100%; padding:9px 8px; border-radius:6px; text-align:left; }
   .sr-item:hover, .sr-item:focus-visible { background:var(--soft); }
@@ -760,6 +764,17 @@
   .bench li { padding:4px 10px; border-radius:999px; background:var(--tint); font-size:14px; }
   .bench li b { font-weight:800; margin-right:4px; }
   .bench-pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .aims dt small, .aims dd small { display:block; margin-top:2px; font:500 12.5px/1.3 var(--f); color:var(--muted); }
+  .aims dd { text-align:right; }
+  .aims dd.in { color:var(--win); }
+  .mine .meta.aim { color:var(--ink); font-weight:700; }
+  .club-scorers { list-style:none; margin:0; padding:0; }
+  .club-scorers li { display:grid; grid-template-columns:minmax(0, 1fr) minmax(50px, 32%) 28px; gap:12px; align-items:center; padding:8px 0; border-top:1px solid var(--rule); font-size:15px; font-weight:700; }
+  .club-scorers li:first-child { border-top:0; }
+  .club-scorers small { display:block; color:var(--muted); font-size:12.5px; font-weight:500; }
+  .club-scorers li > i { height:10px; background:var(--soft); border-radius:2px; overflow:hidden; }
+  .club-scorers li > i > i { display:block; height:100%; background:var(--ink); }
+  .club-scorers b { font:italic 900 20px/1 var(--f); text-align:right; }
   .goal-list { list-style:none; margin:0; padding:0; }
   .goal-list li { display:grid; grid-template-columns:44px 1fr auto; gap:10px; align-items:baseline; padding:8px 0; border-top:1px solid var(--rule); font-size:15px; }
   .goal-list li:first-child { border-top:0; }
@@ -1267,6 +1282,8 @@
   .fav-star { margin-left:2px; color:var(--accent); font-size:15px; }
   .game.is-fav { border:2px solid var(--accent); box-shadow:4px 4px 0 var(--accent); }
   .fav-btn { position:relative; z-index:1; display:inline-block; margin-top:12px; padding:7px 12px; border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--ink); font-weight:800; font-size:14px; }
+  .hero-acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .hero-acts .fav-btn { margin-top:0; }
   .fav-btn:hover { background:var(--soft); }
   .fav-btn[aria-pressed="true"] { background:var(--accent); color:#fff; }
 
@@ -1317,6 +1334,9 @@
     .form i { width:18px; height:18px; font-size:11px; }
     .move { min-width:20px; }
     .hero { padding:12px 14px 20px; }
+    .hero-main { gap:14px; }
+    .hero-acts { gap:6px; }
+    .hero-acts .fav-btn { padding:8px 8px; font-size:13px; white-space:nowrap; }
     .hero-crest { width:68px; height:68px; box-shadow:3px 3px  0 var(--shade); }
     .hero-crest img { width:46px; height:46px; }
     .hero .big-name { font-size:120px; }
@@ -1381,6 +1401,7 @@
   @media (max-width:720px) {
     .more-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
     .more-tile { min-height:124px; padding:12px; }
+    .more-tile .ico { margin-bottom:4px; }
     .more-tile b { font-size:22px; }
     .more-tile.lead, .more-tile.wide, a.more-tile { grid-column:1 / -1; min-height:0; }
     .more-tile.wide { min-height:0; }
@@ -1479,7 +1500,7 @@
 </dialog>
 <dialog id="features" aria-labelledby="feat-title">
   <div class="nt-head"><h2 id="feat-title">Was die Seite <span>kann</span></h2><button class="round" data-feat-close aria-label="Schließen">×</button></div>
-  <p class="feat-lead">Alles für die <b>1. und 2. Bundesliga</b> und die <b>Champions League</b>: oben den Wettbewerb wählen, der Rest passt sich an. Daten von OpenLigaDB und ESPN, live etwa jede Minute neu.</p>
+  <p class="feat-lead">Alles für die <b>1. und 2. Bundesliga</b>, die <b>Champions League</b> und den <b>DFB-Pokal</b>: oben den Wettbewerb wählen, der Rest passt sich an. Daten von OpenLigaDB und ESPN, live etwa jede Minute neu.</p>
   <div class="feat-grid">
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-live"/></svg></i>Live und heute</h3><ul>
       <li>Live-Stand aller Spiele des Tages, Tore mit Torschütze und Minute</li>
@@ -1488,8 +1509,8 @@
       <li><b>Transfers</b>: Gerüchte und Berichte (kicker), dazu die bei ESPN eingetragenen Wechsel</li>
       <li><b>Schlag die Prognose</b>: deine Tipp-Punkte gegen die Rechnung der Seite</li>
       <li><b>Ewige Duelle</b> (Vereinsfenster → Vergleich) und <b>Spieler-Vergleich</b> (Spielerfenster)</li>
-      <li><b>Stadion-Karte</b>: alle Stadien der Liga mit Plätzen und Entfernung von dir (Funktionsliste → Extras)</li>
-      <li><b>Torwand</b>: sechs Schüsse auf die zwei Löcher, mit Bestwert (im Elfmeter-Fenster)</li>
+      <li><b>Stadion-Karte</b>: alle Stadien der Liga mit Plätzen und Entfernung von dir</li>
+      <li><b>Torwand</b>: sechs Schüsse auf die zwei Löcher, mit Bestwert</li>
       <li><b>Konferenz</b>: alle Spiele des Tages groß auf einem Bildschirm, mit Ton bei Toren und Vollbild (Knopf in der Heute-Leiste)</li>
       <li><b>Saison-Story</b>: die Saison deines Vereins als Story zum Durchwischen und Teilen</li>
       <li><b>Top-Nachrichten</b> zum gewählten Wettbewerb auf Deutsch (kicker), mit Link zum Artikel; Filter „Mein Verein“</li></ul>
@@ -1503,12 +1524,14 @@
       <button data-feat-go="table">Zur Tabelle ›</button> <button data-feat-go="outlook">Prognose ansehen ›</button></section>
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-ball"/></svg></i>Spiele</h3><ul>
       <li>Alle Spieltage zum Durchblättern, Siegchance für jedes offene Spiel, <b>Rückblick</b> auf jeden fertigen Spieltag</li>
+      <li>Torschützen mit Minute direkt an jedem Ergebnis</li>
       <li>Spiel antippen: Aufstellungen auf dem Feld, Wechsel, Tore, Karten, live</li>
       <li>Vor dem Anpfiff ein <b>Vorbericht</b>: Platz, Form, Tore, erwartete Tore, direkter Vergleich</li></ul>
       <button data-feat-go="games">Zu den Spielen ›</button></section>
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-shield"/></svg></i>Vereine und „Mein Verein“</h3><ul>
+      <li><b>Abstände</b> zu Spitze, Europa und Klassenerhalt und die <b>Torschützen</b> jedes Vereins</li>
       <li>Verein antippen: Bilanz, Platzierungskurve, Heim und Auswärts, alle Spiele, Vergleich mit einem anderen Verein, Aufstellung</li>
-      <li>☆ <b>Als meinen Verein merken</b>: steht oben mit Countdown zum nächsten Spiel, ist überall markiert</li>
+      <li>☆ <b>Mein Verein</b>: steht oben mit Countdown zum nächsten Spiel, ist überall markiert</li>
       <li><b>Tor-Alarm</b> mit Pfiff und Pop-up, solange die Seite offen ist</li></ul>
       <button data-feat-go="club">Vereinsseite öffnen ›</button></section>
     <section class="feat"><h3><i aria-hidden="true"><svg class="ico"><use href="#i-target"/></svg></i>Tippspiel</h3><ul>
@@ -1559,8 +1582,8 @@
 </dialog>
 <dialog id="search" aria-labelledby="search-title">
   <div class="nt-head"><h2 id="search-title">Suche</h2><button class="round" data-search-close aria-label="Schließen">×</button></div>
-  <label class="search-field"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="search-q" type="search" placeholder="Verein, Spieler oder Frage" autocomplete="off" enterkeyhint="search" aria-describedby="search-hint"><button class="mic" id="mic" data-mic hidden aria-label="Frage sprechen" title="Frage sprechen"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></button></label>
-  <p class="search-hint" id="search-hint">Vereine und Spieler suchen oder einfach fragen: „Wie hat Dortmund gespielt?“, „Wann spielt Bayern?“, „Wer ist Tabellenführer?“</p>
+  <label class="search-field"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="search-q" type="search" placeholder="Name oder Frage" autocomplete="off" enterkeyhint="search" aria-describedby="search-hint"><button class="mic" id="mic" data-mic hidden aria-label="Frage sprechen" title="Frage sprechen"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></button></label>
+  <p class="search-hint" id="search-hint">Vereine, Spieler oder eine ganze Frage.</p>
   <div id="search-results" aria-live="polite"></div>
 </dialog>
 <dialog id="backup" aria-labelledby="backup-title">
@@ -2812,16 +2835,26 @@ const heroBar = () => `<div class="hero-bar">${stack.length > 1 ? `<button class
 function tabs(page, list) {
   $('sheet-tabs').hidden = false;
   $('sheet-tabs').innerHTML = list.map(([id, label]) => `<button role="tab" data-tab="${id}" aria-selected="${page.tab === id}">${label}</button>`).join('');
+  const bar = $('sheet-tabs'), on = bar.querySelector('[aria-selected="true"]');
+  if (on && (on.offsetLeft < bar.scrollLeft || on.offsetLeft + on.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
 }
 
 /* ---------- Suche: Vereine aus den Daten, Spieler über ESPN ---------- */
 let searchTimer = 0, searchSeq = 0;
 const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
+// Leeres Suchfeld: Fragen und Vereine zum Antippen.
+function searchIdeas() {
+  const cup = data.league === 'dfb', fav = data.teams[favId()], top = cup ? [] : data.table.slice(0, 4).map(t => data.teams[t.teamInfoId]);
+  const who = fav ?? top[0], asks = [who && `Wann spielt ${short(who)}?`, who && `Wie hat ${short(who)} gespielt?`, 'Wer spielt heute?', !cup && 'Wer ist Tabellenführer?'].filter(Boolean);
+  const clubs = [...new Set([fav, ...top].filter(Boolean))].slice(0, 4);
+  return `<h3 class="sr-h">Frag zum Beispiel</h3><div class="sr-chips">${asks.map(a => `<button data-search-ask="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+    ${clubs.length ? `<h3 class="sr-h">Vereine</h3><div class="sr-chips">${clubs.map(t => `<button data-search-club="${t.teamId}">${crest(t)}${esc(short(t))}</button>`).join('')}</div>` : ''}`;
+}
 function openSearch() {
   if (!data) return;
   $('search').showModal();
   $('search-q').value = '';
-  $('search-results').innerHTML = '';
+  $('search-results').innerHTML = searchIdeas();
   $('search-q').focus();
   $('mic').hidden = !SR;
 }
@@ -2875,7 +2908,7 @@ function listen() {
 function runSearch(q, spoken = false) {
   const box = $('search-results'), want = norm(q).trim(), seq = ++searchSeq;
   clearTimeout(searchTimer);
-  if (want.length < 2) { box.innerHTML = ''; return; }
+  if (want.length < 2) { box.innerHTML = searchIdeas(); return; }
   if (isQuestion(q) || spoken) {
     const ans = answerQuestion(q) ?? 'Das habe ich nicht verstanden. Frag zum Beispiel: „Wie hat Dortmund gespielt?“, „Wann spielt Bayern?“ oder „Wer ist Tabellenführer?“';
     box.innerHTML = `<div class="sr-answer" role="status"><p>${esc(ans)}</p><button class="tipp-act" data-speak="${esc(ans)}">Vorlesen</button></div>`;
@@ -3708,8 +3741,8 @@ const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => b
   <ul class="badges">${BADGES.map(([id, icon, name, how]) => `<li class="${badges[id] ? 'got' : ''}" title="${esc(how)}${badges[id] ? ` · seit ${new Date(badges[id]).toLocaleDateString('de-DE')}` : ''}"><span aria-hidden="true">${icon}</span><b>${esc(name)}</b><small>${esc(how)}</small></li>`).join('')}</ul>`;
 
 /* ---------- Was ist neu: einmal pro Version ---------- */
-const VERSION = '2026-12-22b';
-const NEWS = ['Torschützen direkt an jedem Ergebnis', 'Vorbericht und Tore öffnen sich sofort, die Aufstellung kommt nach', 'Tabelle und Spiele stehen jetzt gleich oben'];
+const VERSION = '2026-12-22c';
+const NEWS = ['Vereinsseite: Torschützen und Abstände zu Europa und Klassenerhalt', 'Suche mit Fragen zum Antippen', 'Torschützen direkt an jedem Ergebnis'];
 function showNews() {
   const seen = store.get('seenVersion');
   store.set('seenVersion', VERSION);
@@ -3927,7 +3960,7 @@ function renderClub(page, refresh, token) {
       <div><h2 id="sheet-name">${esc(team.teamName)}</h2>
       <p>${[place ? `Platz ${place}` : '', row ? `${row.points} Punkte` : '', cupRow ? (cupRow.out ? 'ausgeschieden' : 'noch dabei') : '', LEAGUE_NAME[data.league]].filter(Boolean).join(' · ')}</p>
       ${formHtml(formOf(id))}
-      <button class="fav-btn" data-fav="${id}" aria-pressed="${favId() === id}">${favId() === id ? '★ Mein Verein' : '☆ Als meinen Verein merken'}</button>${cup ? '' : ` <button class="fav-btn" data-wrapped="${id}">Saison-Story ▶</button>`}</div></div></div>`;
+      <div class="hero-acts"><button class="fav-btn" data-fav="${id}" aria-pressed="${favId() === id}" title="Als meinen Verein merken">${favId() === id ? '★' : '☆'} Mein Verein</button>${cup ? '' : `<button class="fav-btn" data-wrapped="${id}">Saison-Story ▶</button>`}</div></div></div></div>`;
   tabs(page, cup ? [['games', 'Alle Spiele'], ['lineup', 'Aufstellung']] : [['info', 'Übersicht'], ['ha', 'Heim & Auswärts'], ['games', 'Alle Spiele'], ['cmp', 'Vergleich'], ['lineup', 'Aufstellung']]);
   if (page.tab === 'info') return setMain(clubInfo(id, team), refresh), drawChart(id), clubFacts(id).catch(() => {});
   if (page.tab === 'games') return setMain(clubGames(id), refresh);
@@ -3935,6 +3968,58 @@ function renderClub(page, refresh, token) {
   if (page.tab === 'cmp') return setMain(clubCompare(page), refresh), loadH2H(page);
   if (!refresh) setMain('<p class="wait">Aufstellung wird geladen …</p>', false);
   return clubLineup(id, refresh, token);
+}
+
+// Abstand zu den Plätzen, auf die es ankommt. gap > 0: Vorsprung auf den ersten Platz dahinter, gap < 0: Rückstand.
+const AIMS = { bl1:[['Tabellenspitze', 1], ['Champions League', 4], ['Europapokal', 6], ['Sicherer Klassenerhalt', 15]], bl2:[['Tabellenspitze', 1], ['Direkter Aufstieg', 2], ['Aufstiegs-Relegation', 3], ['Sicherer Klassenerhalt', 15]] };
+function aimsOf(id) {
+  const place = data.positions[id], me = data.table[place - 1], n = data.table.length;
+  if (data.archive || !AIMS[data.league] || !me?.matches || n < 18) return [];
+  return AIMS[data.league].map(([label, p]) => {
+    const inside = place <= p, other = data.table[inside ? p : p - 1];
+    return { label, p, inside, rival:inside ? p + 1 : p, gap:me.points - other.points };
+  });
+}
+const points = n => `${n} ${n === 1 ? 'Punkt' : 'Punkte'}`;
+function aimsBox(id) {
+  const aims = aimsOf(id);
+  return aims.length ? `<div class="box"><h3>Abstände</h3><dl class="facts aims">${aims.map(a => `<div><dt>${a.label}<small>Platz ${a.p === 1 ? '1' : `1 bis ${a.p}`}</small></dt>
+    <dd class="${a.inside ? 'in' : ''}">${a.gap === 0 ? 'punktgleich' : `${a.gap > 0 ? '+' : '−'}${points(Math.abs(a.gap))}`}<small>${a.inside ? 'vor' : 'auf'} Platz ${a.rival}</small></dd></div>`).join('')}</dl></div>` : '';
+}
+// Eine Zeile für „Mein Verein“: das nächste Ziel und der Vorsprung nach hinten.
+function aimLine(id) {
+  const aims = aimsOf(id), held = aims.find(a => a.inside);
+  if (!aims.length) return '';
+  const word = a => a.label === 'Sicherer Klassenerhalt' ? `Platz ${a.p}` : a.label === 'Tabellenspitze' ? 'zur Spitze' : `Platz ${a.p}`;
+  const next = aims.filter(a => !a.inside).at(-1), out = [];
+  if (!next) out.push(aims[0].gap ? `${points(aims[0].gap)} vor Platz 2` : 'Punktgleich mit Platz 2');
+  else out.push(next.gap ? `${points(-next.gap)} ${next.p === 1 ? word(next) : `bis ${word(next)}`}` : `Punktgleich mit Platz ${next.p}`);
+  if (next && held) out.push(held.gap ? `${held.gap} vor Platz ${held.rival}` : `punktgleich mit Platz ${held.rival}`);
+  return out.join(' · ');
+}
+// Torschützen des Vereins aus den Toren bei OpenLigaDB. Dort steht mal „H. Kane“, mal „Harry Kane“: gleicher Nachname und Anfangsbuchstabe zählen zusammen.
+function clubScorers(id) {
+  const by = new Map();
+  for (const m of teamGames(id)) for (const g of goalList(m) ?? []) {
+    if (g.own || g.home !== (m.team1.teamId === id)) continue;
+    const last = norm(lastName(g.name)), first = norm(g.name.trim()).charAt(0), key = `${last}|${g.name.trim().includes(' ') ? first : ''}`;
+    const e = by.get(key) ?? { name:g.name, last, bare:key.endsWith('|'), n:0, pen:0 };
+    e.n++; if (g.pen) e.pen++;
+    if (g.name.length > e.name.length) e.name = g.name;
+    by.set(key, e);
+  }
+  for (const [k, e] of by) {
+    const twins = e.bare ? [...by.values()].filter(x => x !== e && x.last === e.last) : [];
+    if (twins.length === 1) { twins[0].n += e.n; twins[0].pen += e.pen; by.delete(k); }
+  }
+  return [...by.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'de'));
+}
+function scorersBox(id) {
+  const list = clubScorers(id);
+  if (!list.length) return '';
+  const top = list.slice(0, 5), max = top[0].n, more = list.length - top.length;
+  return `<div class="box"><h3>Torschützen</h3><ol class="club-scorers">${top.map(p => `<li><span>${esc(p.name)}${p.pen ? ` <small>${p.pen} per Elfmeter</small>` : ''}</span><i aria-hidden="true"><i style="width:${(p.n / max * 100).toFixed(0)}%"></i></i><b>${p.n}</b></li>`).join('')}</ol>
+    ${more ? `<p class="note">${more === 1 ? 'Ein weiterer Spieler hat' : `${more} weitere Spieler haben`} getroffen.</p>` : ''}</div>`;
 }
 
 function clubInfo(id) {
@@ -3966,6 +4051,7 @@ function clubInfo(id) {
       <span class="pct"><b>${chance} %</b>Siegchance</span></button></div>`;
   }
   return `${nextHtml}
+    ${aimsBox(id)}
     <div class="box"><h3>Bilanz</h3><table class="mini"><thead><tr><th></th><th>Sp.</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Pkt.</th></tr></thead>
       <tbody>${line('Gesamt', all)}${line('Heim', home)}${line('Auswärts', away)}</tbody></table></div>
     <div class="box"><h3>Kennzahlen</h3><dl class="facts">
@@ -3977,6 +4063,7 @@ function clubInfo(id) {
       <div><dt>Bester Platz</dt><dd>${places.length ? Math.min(...places) + '.' : '–'}</dd></div>
       <div><dt>Schlechtester Platz</dt><dd>${places.length ? Math.max(...places) + '.' : '–'}</dd></div>
     </dl></div>
+    ${scorersBox(id)}
     ${places.length > 1 ? `<div class="box"><h3>Platzierung im Saisonverlauf</h3><div class="chart" id="chart"></div></div>` : ''}
     ${FIRST_SEASON[data.league] ? `<div class="box" id="arch-box"><h3>Platzierung seit 2008/09</h3>${archiveChart.has(id) ? archiveSvg(id) : `<p class="arch-lead">Wo stand der Verein am Ende jeder Saison? 1. und 2. Liga in einer Kurve.</p><button class="tipp-act" data-archive-load="${id}">Alle Spielzeiten laden</button>`}</div>` : ''}
     ${goalMinutesBox(id)}
@@ -4588,7 +4675,7 @@ function renderMine() {
       <span><small>Mein Verein</small><b>${esc(short(team))}</b><em>${place ? `${place}. Platz · ` : ''}${row?.points ?? 0} Punkte</em></span></button>
     <div class="mine-cell">${nextCell}</div>
     <div class="mine-cell">${lastCell}</div>
-    <div class="mine-cell"><small>Form, letzte 5</small>${formHtml(formOf(id))}<span class="meta">${row ? `${row.won} S · ${row.draw} U · ${row.lost} N · Tore ${row.goals}:${row.opponentGoals}` : ''}</span>
+    <div class="mine-cell"><small>Form, letzte 5</small>${formHtml(formOf(id))}<span class="meta">${row ? `${row.won} S · ${row.draw} U · ${row.lost} N · Tore ${row.goals}:${row.opponentGoals}` : ''}</span>${aimLine(id) ? `<span class="meta aim">${aimLine(id)}</span>` : ''}
       <span class="mine-acts"><button class="alarm-btn" data-alarm aria-pressed="${alarm}" title="Ton, Vibration und Hinweis bei Toren deines Vereins, solange die Seite offen ist">Tor-Alarm: ${alarm ? 'an' : 'aus'}</button><button class="alarm-btn" data-week-open><svg class="ico" aria-hidden="true"><use href="#i-week"/></svg>Deine Woche</button></span></div>`;
 }
 // "in 3 Std. 20 Min." bis zum Anpfiff
@@ -5392,6 +5479,7 @@ document.addEventListener('click', e => {
   else if (d.tab) { current().tab = d.tab; renderSheet(false); }
   else if ('back' in d) { stack.pop(); renderSheet(false); }
   else if ('retry' in d) renderSheet(false);
+  else if (d.searchAsk) { $('search-q').value = d.searchAsk; runSearch(d.searchAsk); }
   else if ('reload' in d) { $('matches').innerHTML = $('table').innerHTML = '<p class="wait">Wird geladen …</p>'; setStatus('Lädt …'); load(); }
   else if ('scorersRetry' in d) renderScorers();
   else if ('close' in d) $('sheet').close();
