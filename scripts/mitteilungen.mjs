@@ -7,6 +7,7 @@
 //   --probe zeigt die Mitteilung nur an und schickt nichts.
 
 import { loadAbos, sendTo, html, PAGE } from './telegram.mjs';
+import { json } from './befehle.mjs';   // mit Zeitgrenze und zweitem Versuch
 const TZ = 'Europe/Berlin';
 
 const args = process.argv.slice(2);
@@ -22,11 +23,6 @@ const time = d => d.toLocaleTimeString('de-DE', { timeZone:TZ, hour:'2-digit', m
 const name = t => t.shortName || t.teamName;
 const final = m => m.matchResults?.find(r => r.resultTypeID === 2);
 
-async function json(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url} antwortet mit ${res.status}`);
-  return res.json();
-}
 const games = league => json(`https://api.openligadb.de/getmatchdata/${league}/${season}`);
 
 const abos = loadAbos();

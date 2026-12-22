@@ -17,7 +17,7 @@ const CUP = { dfb:'DFB-Pokal', ucl:'Champions League', uel:'Europa League', uecl
 
 // Antworten eine Minute lang wiederverwenden. Bremst ein Dienst (429) oder stolpert er (5xx), noch einmal versuchen.
 const kept = new Map();
-async function json(url, ms = 60e3) {
+export async function json(url, ms = 60e3) {
   const old = kept.get(url);
   if (old && Date.now() - old.time < ms) return old.body;
   let res;

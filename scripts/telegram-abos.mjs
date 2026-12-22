@@ -62,15 +62,25 @@ function berlinNow(d = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone:'Europe/Berlin', weekday:'short', hour:'numeric', hourCycle:'h23' }).formatToParts(d);
   return { day:parts.find(p => p.type === 'weekday').value, hour:Number(parts.find(p => p.type === 'hour').value), date:d.toLocaleDateString('sv-SE', { timeZone:'Europe/Berlin' }) };
 }
+const failed = new Map(), retryAt = new Map();
 function weekly(abos) {
   const t = berlinNow();
   if (!abos.sent) { abos.sent = Object.fromEntries(WEEKLY.map(w => [w.kind, t.date])); persist(abos); }   // erster Start: heute nichts nachholen
   for (const w of WEEKLY) {
-    if (t.day !== w.day || t.hour < w.hour || t.hour >= w.hour + 6 || abos.sent[w.kind] === t.date) continue;
+    const again = retryAt.has(w.kind) && Date.now() > retryAt.get(w.kind);
+    if (t.day !== w.day || t.hour < w.hour || t.hour >= w.hour + 6 || (abos.sent[w.kind] === t.date && !again)) continue;
+    retryAt.delete(w.kind);
+    if (abos.sent[w.kind] !== t.date) failed.delete(w.kind);
     abos.sent[w.kind] = t.date;
     persist(abos);   // vorher merken, damit nach einem Neustart nichts doppelt kommt
+    // Verschickt wird erst, wenn alle Daten da sind. Scheitert der Lauf vorher, in zehn Minuten noch einmal (höchstens viermal).
     try { execSync(`node scripts/mitteilungen.mjs ${w.kind}`, { stdio:'inherit' }); }
-    catch (e) { console.log(`Mitteilung ${w.kind} fehlgeschlagen: ${e.message}`); }
+    catch (e) {
+      const n = (failed.get(w.kind) ?? 0) + 1;
+      failed.set(w.kind, n);
+      console.log(`Mitteilung ${w.kind} fehlgeschlagen (${n}. Mal): ${e.message}`);
+      if (n < 4) retryAt.set(w.kind, Date.now() + 600e3);
+    }
   }
 }
 
