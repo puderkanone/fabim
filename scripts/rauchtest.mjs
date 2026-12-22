@@ -102,7 +102,7 @@ const report = await run(`
     const t = data.table[0]?.teamInfoId, m = data.matches.find(isDone);
     if (t) { openSheet({ type:'club', id:t }); await wait(600); $('sheet').close(); }
     if (m) { openSheet({ type:'match', id:m.matchID }); await wait(1500); $('sheet').close(); }
-    if (lg !== 'dfb') for (const mode of ['home', 'away', 'outlook', ...(lg === 'cl' ? [] : ['form', 'matrix', 'year']), 'all']) { tableMode = mode; renderTable(); odd(lg + ' Tabelle ' + mode, $('table').innerText + $('season').innerText); }
+    if (lg !== 'dfb') for (const mode of ['home', 'away', 'outlook', ...(lg === 'cl' ? [] : ['form', 'matrix', 'year', ...(lg === 'bl1' ? ['ever'] : [])]), 'all']) { tableMode = mode; renderTable(); odd(lg + ' Tabelle ' + mode, $('table').innerText + $('season').innerText); }
     // Jede Vereinsseite, jede Saison-Story und jedes Spiel einmal berechnen, ohne sie anzuzeigen.
     let views = 0;
     for (const id of Object.keys(data.teams).map(Number)) {
