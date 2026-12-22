@@ -143,6 +143,8 @@ Lineup lineup[2];          // 0 = Heim, 1 = Gast
 int lineSide = 0, lineLg = 0, lineBack = 0; long lineId = 0; bool lineLive = false;
 char lineScore[24] = "", lineTeam[2][18];
 bool espnOk = false;
+time_t freshAt = 0;                  // wann zuletzt Daten ankamen (für „Stand 15:42“)
+unsigned long offSince = 0, wifiTry = 0; int wifiTries = 0;   // WLAN-Ausfall: seit wann, letzter Versuch
 unsigned long lastLive = 0, lastFavGame = 0, lastKonf = 0, lastLine = 0;
 time_t remindedFor = 0;    // für diesen Anstoß wurde schon erinnert
 
@@ -296,6 +298,7 @@ bool fetchJson(const String &path, JsonDocument &doc, JsonDocument &filter, bool
   http.end();
   if (err) return fail(String("Daten: ") + err.c_str());
   if (!quiet) status = "";
+  freshAt = time(nullptr);
   return true;
 }
 
@@ -666,7 +669,8 @@ bool changed() {
   int code = http.GET();
   String body = code == 200 ? http.getString() : "";
   http.end();
-  if (!body.length() || body == lastChange) return code != 200;   // bei Fehler lieber neu laden
+  if (code == 200) freshAt = time(nullptr);
+  if (!body.length() || body == lastChange) return code != 200 && code != 429;   // bei Fehler lieber neu laden, außer der Dienst bremst gerade
   strlcpy(lastChange, body.c_str(), sizeof lastChange);
   return true;
 }
@@ -692,7 +696,7 @@ String countdownText(time_t k) {
 String standText() {
   if (demo) return "DEMO " + clockText(time(nullptr));
   if (status.length()) return status;
-  return (insecure ? "! " : "") + String("Stand ") + clockText(time(nullptr));
+  return (insecure ? "! " : "") + String("Stand ") + clockText(freshAt ? freshAt : time(nullptr));
 }
 
 int dayFrom() {   // passen nicht alle Spiele auf den Schirm: beendete zuerst weglassen
@@ -1501,8 +1505,11 @@ void loop() {
   updateLight(now);
   if (demo) demoTick(now);
   else if (WiFi.status() == WL_CONNECTED && timeReady()) {
+    if (offSince) {   // WLAN ist wieder da: Hinweis weg und alles sofort nachsehen
+      offSince = 0; status = ""; lastGroup = lastCheck = lastTable = lastLive = lastFavGame = lastPlan = retryAt = 0; dirty = true;
+    }
     // Nach einem Fehler 20 Sekunden Pause, damit Touch bedienbar bleibt und OpenLigaDB nicht überrannt wird
-    auto due = [&](unsigned long &last, unsigned long every) { if (now < retryAt || (last && now - last < every)) return false; last = now; return true; };
+    auto due = [&](unsigned long &last, unsigned long every) { if ((retryAt && (long)(now - retryAt) < 0) || (last && now - last < every)) return false; last = now; return true; };
     auto done = [&](bool ok, unsigned long &last) { if (ok) dirty = true; else { last = 0; retryAt = millis() + 20000; } };
     bool live = anyLive();
     if (due(lastGroup, 15UL * 60000)) done(refreshGroup(), lastGroup);
@@ -1526,7 +1533,11 @@ void loop() {
     if (autoUpdate && !anyLive() && !favLive() && !overlayUntil && ((!updChecked && now > 90000) || (updChecked && now - lastUpd > 24UL * 3600000))) {
       updChecked = true; lastUpd = now; checkUpdate(false);
     }
-  } else if (WiFi.status() != WL_CONNECTED) { status = "WLAN weg"; }
+  } else if (WiFi.status() != WL_CONNECTED) {
+    // Die letzten Daten bleiben stehen. Jede Minute neu verbinden, jedes fünfte Mal ganz von vorn.
+    if (!offSince) { offSince = now | 1; wifiTry = now; wifiTries = 0; status = "WLAN weg"; dirty = true; }
+    if (now - wifiTry > 60000) { wifiTry = now; if (++wifiTries % 5) WiFi.reconnect(); else { WiFi.disconnect(); delay(100); WiFi.begin(); } }
+  }
 
   if (overlayUntil) {
     if (millis() > overlayUntil) afterGoal();
