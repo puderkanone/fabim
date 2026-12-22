@@ -1835,7 +1835,7 @@ const CUP_NAMES = ['1. Runde', '2. Runde', 'Achtelfinale', 'Viertelfinale', 'Hal
 function cupPrepare(list) {
   for (const m of list ?? []) {
     if (m.group?.knockout) continue;
-    const rs = m.matchResults ?? [], ft = rs.find(r => r.resultTypeID === 2), et = rs.find(r => r.resultTypeID === 3), pen = rs.find(r => r.resultTypeID === 5);
+    const rs = m.matchResults ?? [], ft = rs.find(r => r.resultTypeID === 2), et = rs.find(r => r.resultTypeID === 4) ?? rs.find(r => r.resultTypeID === 3), pen = rs.find(r => r.resultTypeID === 5);
     if (ft && et && (et.pointsTeam1 !== ft.pointsTeam1 || et.pointsTeam2 !== ft.pointsTeam2)) { ft.pointsTeam1 = et.pointsTeam1; ft.pointsTeam2 = et.pointsTeam2; m.extra = true; }
     if (pen) m.pens = [pen.pointsTeam1, pen.pointsTeam2];
     m.group = { ...m.group, label:m.group.groupName, short:CUP_SHORT[m.group.groupName] ?? m.group.groupName, knockout:true };
@@ -3435,7 +3435,7 @@ function renderKonf(first = false) {
 
 /* ---------- Ewige Duelle: alle Pflichtspiele zweier Vereine (OpenLigaDB) ---------- */
 const h2hCache = new Map();
-const REAL_COMP = /^(bl1|bl2|bl3|dfb\d{0,4}|dfbp|cl|el|BLSupercup)$/;
+const REAL_COMP = /^(bl1|bl2|bl3|dfb\d{0,4}|dfbp|u?cl(\d{4})?|u?el(\d{4})?|uecl(\d{4})?|BLSupercup)$/;
 async function loadH2H(page) {
   const box = $('h2h-box');
   if (!box || data.league === 'cl') return;
@@ -3879,7 +3879,7 @@ const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => b
   <ul class="badges">${BADGES.map(([id, icon, name, how]) => `<li class="${badges[id] ? 'got' : ''}" title="${esc(how)}${badges[id] ? ` · seit ${new Date(badges[id]).toLocaleDateString('de-DE')}` : ''}"><span aria-hidden="true">${icon}</span><b>${esc(name)}</b><small>${esc(how)}</small></li>`).join('')}</ul>`;
 
 /* ---------- Was ist neu: einmal pro Version ---------- */
-const VERSION = '2026-12-22k';
+const VERSION = '2026-12-22l';
 const NEWS = ['Vergleich zum Vorjahr: Steht dein Verein besser da als letzte Saison? (Verein antippen)', 'Die Prognose zeigt ihre eigene Trefferquote (Tabelle → Prognose)', 'Kreuztabelle am PC in voller Breite'];
 function showNews() {
   const seen = store.get('seenVersion');
