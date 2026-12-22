@@ -6,10 +6,11 @@ Ein kleines Touch-Display für den Schreibtisch, passend zur Website <https://pu
 - **Tabelle**: zwei Seiten zu je 9 Vereinen, farbige Zonen (Champions League, Europapokal, Relegation, Abstieg)
 - **Mein Verein**: Platz, Punkte, aktuelles oder nächstes Spiel mit Countdown
 - **Tor-Alarm**: großer Hinweis auf dem Display, RGB-LED in Vereinsfarbe, Torjubel aus dem Lautsprecher
-- Daten von **OpenLigaDB** (frei, ohne Konto, verschlüsselt über HTTPS mit Zertifikatsprüfung)
+- **Konferenz** (alle Spiele von heute) und **Live-Aufstellungen** auf dem Spielfeld
+- Daten von **OpenLigaDB** (Spielplan, Tabelle) und **ESPN** (Live-Stände, Aufstellungen), beide ohne Konto, verschlüsselt über HTTPS mit Zertifikatsprüfung
 - WLAN, Liga und Verein stellst du **am Handy** ein, ohne Programmieren und ohne Passwort im Code
 
-> Stand: Der Code wird bei jeder Änderung automatisch auf GitHub kompiliert (Workflow „ESP32-Tafel bauen“). Auf echter Hardware ist er noch **nicht getestet**.
+> Stand: Der Code wird bei jeder Änderung automatisch auf GitHub kompiliert (Workflow „ESP32-Tafel bauen“). Diese Version ist auf echter Hardware noch **nicht getestet**.
 
 ## Am einfachsten: mit einem Klick im Browser installieren
 
@@ -64,6 +65,7 @@ Das WLAN-Passwort liegt nur im Speicher des ESP32, nirgends im Code oder auf Git
   | Kachel | Was sie macht |
   |---|---|
   | **Live** | Spieltag mit Live-Ständen |
+  | **Konferenz** | Alle Spiele von heute aus 1. Liga, 2. Liga und Pokal, laufende zuerst |
   | **Tabelle** | Tabelle in zwei Hälften |
   | **Verein** | Dein Verein mit Platz, Spiel und Countdown. Oben rechts „aendern“ öffnet die Vereinsauswahl |
   | **Plan** | Die nächsten fünf Spiele deines Vereins, auch Pokal und Champions League |
@@ -73,11 +75,11 @@ Das WLAN-Passwort liegt nur im Speicher des ESP32, nirgends im Code oder auf Git
   | **Ton** | an / aus |
   | **Licht** | nachts aus (23 bis 7 Uhr fast dunkel und still) → hell → gedimmt |
   | **Wechsel** | automatischer Wechsel der Ansichten an / aus |
-  | **Test** | Gerätetest |
   | **Optionen** | Einrichtungsseite, z. B. für ein neues WLAN, ohne etwas zu löschen |
 - **Eigener Verein**: Erinnerung 15 Minuten vor Anpfiff, blinkender Rahmen und LED bei Tor und Sieg, Hinweis beim Abpfiff.
 - **Nachts**: Das erste Antippen macht nur das Licht an.
-- **Rechts antippen**: nächste Ansicht, **links antippen**: vorherige.
+- **Ein Spiel antippen** (Spieltag oder Konferenz): Aufstellung, links Heim, rechts Gast. Aufs Spielfeld tippen zeigt das andere Team, die Kopfzeile führt zurück. Grau mit rotem Pfeil = ausgewechselt.
+- In den anderen Ansichten: **rechts antippen** = nächste Ansicht, **links antippen** = vorherige.
 - **Lange drücken** (gut 1 Sekunde): Gerätetest mit Version, WLAN-Stärke, LED-, Ton- und Touch-Test, Update von Hand.
 - Automatischer Wechsel: sonst alle 20 Sekunden reihum. Während Live-Spielen steht öfter und länger (30 s) der Spieltag. Nach Antippen 1 Minute Pause. Im Menü unter „Wechsel“ abschaltbar, dann bleibt die gewählte Ansicht stehen.
 - Bei einem Tor: großer Hinweis mit Spiel, Torschütze und Minute (antippen = wegklicken). Danach springt die Tafel auf den Spieltag, und das Spiel bleibt **3 Minuten grün markiert** („TOR 63'“, Torschütze-Mannschaft gelb).
@@ -88,7 +90,8 @@ Das WLAN-Passwort liegt nur im Speicher des ESP32, nirgends im Code oder auf Git
 
 ## Wie oft wird abgefragt?
 
-- Normal alle 15 Minuten, während Live-Spielen alle 30 Sekunden.
+- Normal alle 15 Minuten, während Live-Spielen alle 30 Sekunden bei ESPN. Antwortet ESPN nicht, übernimmt OpenLigaDB.
+- Spielt dein Verein in einem anderen Wettbewerb als dem angezeigten, wird sein Spiel trotzdem verfolgt (Tor-Alarm).
 - Dabei fragt die Tafel zuerst nur „Hat sich am Spieltag etwas geändert?“ (`getlastchangedate`, wenige Bytes) und lädt den Spieltag nur dann neu. Das schont OpenLigaDB.
 - Der Spieltag wird gefiltert eingelesen (nur Namen, Tore, Zeiten), damit der kleine Speicher reicht.
 

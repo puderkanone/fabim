@@ -2,10 +2,10 @@
 //
 // Zeigt den aktuellen Spieltag mit Live-Ergebnissen, die Tabelle (zwei Seiten) und „Mein Verein“.
 // Bei einem Tor des eigenen Vereins: großer Hinweis, RGB-LED in Vereinsfarbe und Torjubel aus dem Lautsprecher.
-// Daten: OpenLigaDB (frei, ohne Konto). Einrichtung (WLAN, Liga, Verein) über ein eigenes WLAN „Bundesliga-Tafel“.
+// Daten: OpenLigaDB (Spielplan, Tabelle) und ESPN (Live-Stände, Aufstellungen), beide ohne Konto. Einrichtung (WLAN, Liga, Verein) über ein eigenes WLAN „Bundesliga-Tafel“.
 //
 // Bedienung: rote Kopfzeile antippen = Menü mit allen Ansichten (wie Apps auf dem Handy),
-// rechts antippen = nächste Ansicht, links antippen = vorherige, lange drücken = Gerätetest.
+// ein Spiel antippen = Aufstellung, sonst rechts = nächste Ansicht, links = vorherige, lange drücken = Gerätetest.
 // Ohne WLAN ausprobieren: beim Start den Bildschirm antippen (Demo-Modus).
 // Einstellungen zurücksetzen: beim Einschalten die BOOT-Taste 3 Sekunden gedrückt halten.
 // Neue Versionen spielt die Tafel selbst über WLAN ein (abschaltbar in der Einrichtung).
@@ -96,11 +96,18 @@ struct Match {
   int minute;
   unsigned long goalAt;     // millis() des letzten erkannten Tors (0 = keins)
   bool goalHome;
+  long espnId;              // Spielnummer bei ESPN (für die Aufstellung)
+  bool espn, live;          // espn = Stand kommt von ESPN, live = läuft laut ESPN
+  char clock[8];            // Spielminute („63'“) oder „HZ“
+  unsigned long espnAt;
 };
 struct Row { char name[18]; int id, pts, played, diff; };
 
 #define MAX_MATCH 32       // erste Pokalrunde: 32 Spiele
-struct Plan { time_t kickoff; char home[16], away[16]; bool atHome; char comp[8]; };
+struct Plan { time_t kickoff; char home[16], away[16]; bool atHome; char comp[8]; int lg; };   // lg = Wettbewerb bei ESPN, -1 = unbekannt
+struct Espn { long id; time_t t; char home[18], away[18], hn[44], an[44]; int g1, g2, p1, p2; char state; char clock[8]; int lg; char scorer[24]; int minute; };   // p1/p2 = Elfmeterschießen; state: V vorher, L live, E Ende, X fällt aus
+struct Player { int nr; char name[16]; char pos[7]; bool start, in, out; int goals, yellow, red; };
+struct Lineup { char team[20]; char formation[12]; Player p[28]; int n; };
 Plan plan[5];              // die nächsten Spiele des eigenen Vereins, alle Wettbewerbe
 int planCount = 0;
 Match matches[MAX_MATCH];
@@ -113,8 +120,9 @@ char lastChange[32] = "";
 int favId = 0;
 String status = "";
 
-enum Screen { S_DAY, S_TABLE1, S_TABLE2, S_FAV, S_PLAN, S_CLOCK, S_COUNT, S_TEST, S_HOME, S_PICK };   // ab S_TEST nur auf Wunsch
+enum Screen { S_DAY, S_TABLE1, S_TABLE2, S_FAV, S_PLAN, S_CLOCK, S_COUNT, S_TEST, S_HOME, S_PICK, S_KONF, S_LINEUP };   // ab S_TEST nur auf Wunsch
 bool isCup() { return league == "dfb"; }
+int leagueIdx() { return isCup() ? 2 : league == "bl2" ? 1 : 0; }
 bool viewOk(int v) { return !(isCup() && (v == S_TABLE1 || v == S_TABLE2)); }   // im Pokal gibt es keine Tabelle
 int prevScreen = S_DAY, rotIdx = 0;
 unsigned long nextAuto = 0;
@@ -123,6 +131,16 @@ bool dirty = true;
 unsigned long lastCheck = 0, lastTable = 0, lastGroup = 0, lastPlan = 0, retryAt = 0, touchPause = 0, overlayUntil = 0;
 bool overlayFav = false, overlayBlink = false;
 uint16_t overlayBg = 0;
+const char *ESPN_SLUG[] = { "ger.1", "ger.2", "ger.dfb_pokal", "uefa.champions", "uefa.europa", "uefa.europa.conf" };
+Espn espnList[24];         // Zwischenspeicher für einen Tag eines Wettbewerbs
+Espn konf[24];             // Konferenz: alle deutschen Spiele von heute
+int konfCount = 0; bool konfLoaded = false; time_t konfAt = 0;
+Match favGame;             // laufendes Spiel des eigenen Vereins in einem anderen Wettbewerb als dem angezeigten
+Lineup lineup[2];          // 0 = Heim, 1 = Gast
+int lineSide = 0, lineLg = 0, lineBack = 0; long lineId = 0; bool lineLive = false;
+char lineScore[24] = "", lineTeam[2][18];
+bool espnOk = false;
+unsigned long lastLive = 0, lastFavGame = 0, lastKonf = 0, lastLine = 0;
 time_t remindedFor = 0;    // für diesen Anstoß wurde schon erinnert
 
 // ---------- Hilfsfunktionen ----------
@@ -188,7 +206,8 @@ bool isNight() {
   time_t now = time(nullptr); struct tm l; localtime_r(&now, &l); return l.tm_hour >= 23 || l.tm_hour < 7;
 }
 bool nightMode() { return lightMode == 0 && isNight(); }
-bool isLive(const Match &m) { time_t now = time(nullptr); return !m.finished && now >= m.kickoff && now < m.kickoff + 3 * 3600; }
+bool isLive(const Match &m) { if (m.espn) return m.live; time_t now = time(nullptr); return !m.finished && now >= m.kickoff && now < m.kickoff + 3 * 3600; }
+bool favLive() { return favGame.espn && favGame.live && time(nullptr) - favGame.kickoff < 4 * 3600; }
 bool anyLive() { for (int i = 0; i < matchCount; i++) if (isLive(matches[i])) return true; return false; }
 
 // RGB-LED (auf dem CYD: LOW = an)
@@ -227,24 +246,26 @@ void goalSound(bool ours) {
 }
 
 // ---------- Daten holen ----------
-bool fetchJson(const String &path, JsonDocument &doc, JsonDocument &filter) {
+// path beginnt mit „/“ = OpenLigaDB, sonst ganze Adresse. quiet: Fehler nicht oben rechts anzeigen (ESPN ist nur eine Ergänzung).
+bool fetchJson(const String &path, JsonDocument &doc, JsonDocument &filter, bool quiet = false) {
+  auto fail = [&](const String &why) { if (!quiet) status = why; else Serial.println("ESPN: " + why); return false; };
   WiFiClientSecure client;
   if (insecure) client.setInsecure(); else client.setCACert(ROOT_CA);
   HTTPClient http;
   http.useHTTP10(true);          // ohne „chunked“, damit ArduinoJson direkt aus dem Datenstrom lesen kann
   http.setTimeout(15000);
-  if (!http.begin(client, "https://api.openligadb.de" + path)) { status = "keine Verbindung"; return false; }
+  if (!http.begin(client, path[0] == '/' ? "https://api.openligadb.de" + path : path)) return fail("keine Verbindung");
   int code = http.GET();
   if (code <= 0) {
     // Ohne gültige Uhrzeit scheitert jede Zertifikatsprüfung; sonst ist es ein echter Verbindungs- oder Zertifikatsfehler.
-    status = timeReady() ? "HTTPS-Fehler " + String(code) : "Uhrzeit fehlt";
-    http.end(); return false;
+    http.end(); return fail(timeReady() ? "HTTPS-Fehler " + String(code) : String("Uhrzeit fehlt"));
   }
-  if (code != 200) { status = "Fehler " + String(code); http.end(); return false; }
-  DeserializationError err = deserializeJson(doc, http.getStream(), DeserializationOption::Filter(filter));
+  if (code != 200) { http.end(); return fail("Fehler " + String(code)); }
+  // ESPN ist tiefer verschachtelt als die Standardgrenze von ArduinoJson (10)
+  DeserializationError err = deserializeJson(doc, http.getStream(), DeserializationOption::Filter(filter), DeserializationOption::NestingLimit(30));
   http.end();
-  if (err) { status = String("Daten: ") + err.c_str(); return false; }
-  status = "";
+  if (err) return fail(String("Daten: ") + err.c_str());
+  if (!quiet) status = "";
   return true;
 }
 
@@ -270,6 +291,15 @@ bool isFavName(const char *longName, const char *shortName) {
 // nach Anstoß sortieren
 void sortMatches() {
   for (int i = 1; i < matchCount; i++) for (int j = i; j > 0 && matches[j].kickoff < matches[j - 1].kickoff; j--) { Match t = matches[j]; matches[j] = matches[j - 1]; matches[j - 1] = t; }
+}
+
+// Vergleicht alten und neuen Stand eines Spiels: Tor, zurückgenommenes Tor, Abpfiff
+void compareMatch(const Match &o, Match &m) {
+  if (o.finished || o.g1 < 0 || m.g1 < 0) return;
+  if (m.g1 < o.g1 || m.g2 < o.g2) { m.goalAt = 0; return; }   // Tor zurückgenommen
+  if (m.g1 > o.g1) { m.goalAt = millis(); m.goalHome = true; showGoal(m, true); }
+  else if (m.g2 > o.g2) { m.goalAt = millis(); m.goalHome = false; showGoal(m, false); }
+  else if (m.finished) showFullTime(m);
 }
 
 bool refreshMatches() {
@@ -314,17 +344,16 @@ bool refreshMatches() {
     if (!favId && isFavName(m["team2"]["teamName"] | "", m["team2"]["shortName"] | "")) foundFav(x.awayId);
   }
   sortMatches();
-  for (int i = 0; i < matchCount; i++) for (int k = 0; k < oldCount; k++)
-    if (old[k].id == matches[i].id) { matches[i].goalAt = old[k].goalAt; matches[i].goalHome = old[k].goalHome; }
-
-  // Tore seit dem letzten Abruf erkennen
   for (int i = 0; i < matchCount; i++) for (int k = 0; k < oldCount; k++) {
-    if (old[k].id != matches[i].id || old[k].g1 < 0 || matches[i].g1 < 0) continue;
-    if (matches[i].g1 < old[k].g1 || matches[i].g2 < old[k].g2) { matches[i].goalAt = 0; continue; }   // Tor zurückgenommen
-    if (matches[i].g1 > old[k].g1) { matches[i].goalAt = millis(); matches[i].goalHome = true; showGoal(matches[i], true); }
-    else if (matches[i].g2 > old[k].g2) { matches[i].goalAt = millis(); matches[i].goalHome = false; showGoal(matches[i], false); }
-    else if (matches[i].finished && !old[k].finished) showFullTime(matches[i]);
+    const Match &o = old[k]; Match &m = matches[i];
+    if (o.id != m.id) continue;
+    m.goalAt = o.goalAt; m.goalHome = o.goalHome; m.espnId = o.espnId;
+    if (o.espn && !m.finished) {   // ESPN ist schneller: diesen Stand behalten, bis OpenLigaDB das Endergebnis hat
+      m.g1 = o.g1; m.g2 = o.g2; m.finished = o.finished; m.live = o.live; m.espn = true; m.espnAt = o.espnAt; m.minute = o.minute;
+      strlcpy(m.clock, o.clock, sizeof m.clock); strlcpy(m.scorer, o.scorer, sizeof m.scorer);
+    } else compareMatch(o, m);
   }
+  lastLive = 0;   // gleich mit ESPN abgleichen
   return true;
 }
 
@@ -358,7 +387,7 @@ bool refreshPlan() {
   time_t now = time(nullptr);
   for (JsonObject m : doc.as<JsonArray>()) {
     time_t k = parseUtc(m["matchDateTimeUTC"] | "");
-    if ((m["matchIsFinished"] | false) || k < now - 2 * 3600) continue;
+    if ((m["matchIsFinished"] | false) || k < now - 3 * 3600) continue;
     bool twice = false; for (int i = 0; i < planCount; i++) if (plan[i].kickoff == k) twice = true;
     if (twice) continue;
     // nach Datum einsortieren, die fünf nächsten behalten
@@ -376,7 +405,213 @@ bool refreshPlan() {
     const char *c = l.startsWith("bl1") ? "Liga" : l.startsWith("bl2") ? "2. Liga" : l.startsWith("dfb") ? "Pokal" : l.startsWith("uecl") ? "ECL"
                   : l.startsWith("ucl") || l.startsWith("cl") ? "CL" : l.startsWith("uel") || l.startsWith("el") ? "EL" : "";
     strlcpy(p.comp, c, sizeof p.comp);
+    static const char *comps[] = { "Liga", "2. Liga", "Pokal", "CL", "EL", "ECL" };
+    p.lg = -1; for (int i = 0; i < 6; i++) if (!strcmp(c, comps[i])) p.lg = i;
   }
+  return true;
+}
+
+// ---------- ESPN: Live-Stände und Aufstellungen ----------
+// OpenLigaDB wird von Freiwilligen gepflegt; laufende Stände (vor allem der 2. Liga) fehlen dort manchmal.
+int num(JsonVariant v) { return v.is<const char *>() ? atoi(v.as<const char *>()) : v.as<int>(); }
+String dayStamp(time_t t) { struct tm l; localtime_r(&t, &l); char b[12]; strftime(b, sizeof b, "%Y%m%d", &l); return b; }
+// Namen vergleichbar machen: ohne Umlaute, klein, „ue“ = „u“
+String norm(const char *name) {
+  String t = lower(ascii(name)), o;
+  for (unsigned i = 0; i < t.length(); i++) {
+    char c = t.charAt(i), p = o.length() ? o.charAt(o.length() - 1) : ' ';
+    if (c == 'e' && (p == 'a' || p == 'o' || p == 'u')) continue;
+    o += c;
+  }
+  return o;
+}
+// Kurzer Schlüssel, der auch im ESPN-Namen vorkommt
+String teamKey(const char *name) {
+  String n = norm(name);
+  static const char *alias[][2] = { { "hsv", "hamb" }, { "s04", "scha" }, { "koln", "colo" }, { "gladbach", "glad" }, { "bayern", "bayern" } };
+  for (auto &a : alias) if (n.startsWith(a[0])) return a[1];
+  for (unsigned i = 0; i < n.length();) {
+    while (i < n.length() && !isalpha((unsigned char)n.charAt(i))) i++;
+    unsigned from = i; while (i < n.length() && isalpha((unsigned char)n.charAt(i))) i++;
+    if (i - from >= 4) return n.substring(from, from + 4);
+  }
+  return "";
+}
+// Alle Spiele eines Tages in einem Wettbewerb, angehängt an list
+bool loadEspn(int lg, const String &day, Espn *list, int max, int &n) {
+  JsonDocument filter;
+  JsonObject e = filter["events"][0].to<JsonObject>();
+  e["id"] = true; e["date"] = true;
+  e["status"]["displayClock"] = true; e["status"]["type"]["state"] = true; e["status"]["type"]["completed"] = true; e["status"]["type"]["shortDetail"] = true;
+  JsonObject c = e["competitions"][0].to<JsonObject>();
+  JsonObject t = c["competitors"][0].to<JsonObject>();
+  t["homeAway"] = true; t["score"] = true; t["shootoutScore"] = true; t["team"]["shortDisplayName"] = true; t["team"]["displayName"] = true;
+  JsonObject d = c["details"][0].to<JsonObject>();
+  d["scoringPlay"] = true; d["shootout"] = true; d["clock"]["displayValue"] = true; d["athletesInvolved"][0]["shortName"] = true;
+  JsonDocument doc;
+  if (!fetchJson(String("https://site.api.espn.com/apis/site/v2/sports/soccer/") + ESPN_SLUG[lg] + "/scoreboard?dates=" + day, doc, filter, true)) return false;
+  for (JsonObject ev : doc["events"].as<JsonArray>()) {
+    if (n >= max) break;
+    Espn &x = list[n]; memset(&x, 0, sizeof x);
+    x.id = atol(ev["id"] | "0"); x.t = parseUtc(ev["date"] | ""); x.lg = lg;
+    const char *st = ev["status"]["type"]["state"] | "pre";
+    x.state = !strcmp(st, "in") ? 'L' : strcmp(st, "post") ? 'V' : (ev["status"]["type"]["completed"] | false) ? 'E' : 'X';
+    strlcpy(x.clock, strcmp(ev["status"]["type"]["shortDetail"] | "", "HT") ? (ev["status"]["displayClock"] | "") : "HZ", sizeof x.clock);
+    JsonObject co = ev["competitions"][0];
+    for (JsonObject tm : co["competitors"].as<JsonArray>()) {
+      const char *kurz = tm["team"]["shortDisplayName"] | "";
+      String all = norm(tm["team"]["displayName"] | "") + " " + norm(kurz), shortName = ascii(kurz);
+      if (!strcmp(tm["homeAway"] | "", "home")) { strlcpy(x.home, shortName.c_str(), sizeof x.home); strlcpy(x.hn, all.c_str(), sizeof x.hn); x.g1 = num(tm["score"]); x.p1 = num(tm["shootoutScore"]); }
+      else { strlcpy(x.away, shortName.c_str(), sizeof x.away); strlcpy(x.an, all.c_str(), sizeof x.an); x.g2 = num(tm["score"]); x.p2 = num(tm["shootoutScore"]); }
+    }
+    for (JsonObject g : co["details"].as<JsonArray>()) {   // das letzte Tor
+      if (!(g["scoringPlay"] | false) || (g["shootout"] | false)) continue;
+      x.minute = atoi(g["clock"]["displayValue"] | "0");
+      strlcpy(x.scorer, ascii(g["athletesInvolved"][0]["shortName"] | "").c_str(), sizeof x.scorer);
+    }
+    n++;
+  }
+  return true;
+}
+int findEspn(const Espn *list, int n, const char *home, const char *away, time_t kickoff) {
+  String h = teamKey(home), a = teamKey(away);
+  int best = -1, points = 0;
+  for (int i = 0; i < n; i++) {
+    if (labs((long)(list[i].t - kickoff)) > 1800) continue;
+    int p = (h.length() && strstr(list[i].hn, h.c_str()) ? 1 : 0) + (a.length() && strstr(list[i].an, a.c_str()) ? 1 : 0);
+    if (p > points) { points = p; best = i; }
+  }
+  return best;
+}
+void applyEspn(Match &m, const Espn &e) {
+  m.espnId = e.id;
+  if (e.state != 'L' && e.state != 'E') return;
+  Match o = m;
+  m.espn = true; m.espnAt = millis(); m.live = e.state == 'L'; m.finished = e.state == 'E';
+  m.g1 = e.g1; m.g2 = e.g2; m.minute = e.minute;
+  strlcpy(m.clock, e.clock, sizeof m.clock); strlcpy(m.scorer, e.scorer, sizeof m.scorer);
+  if (m.finished && (e.p1 || e.p2)) {   // nach Elfmeterschießen zusammenzählen wie OpenLigaDB, aber keine Tore melden
+    m.g1 += e.p1; m.g2 += e.p2;
+    if (o.espn && !o.finished) showFullTime(m);
+    return;
+  }
+  if (o.espn) compareMatch(o, m);   // der erste Abruf ist nur der Ausgangsstand, kein Tor
+}
+// 2 = angepfiffen und noch offen, 1 = älteres Spiel ohne Ergebnis, 0 = nichts offen
+int openGames() {
+  int state = 0; time_t now = time(nullptr);
+  for (int i = 0; i < matchCount; i++) {
+    const Match &m = matches[i];
+    if (m.finished || !m.kickoff || m.kickoff > now) continue;
+    if (now - m.kickoff < 4 * 3600) return 2;
+    if (now - m.kickoff < 5 * 86400) state = 1;
+  }
+  return state;
+}
+// ESPN kennt nur einzelne Tage: jeden Tag abfragen, an dem ein Spiel offen ist
+bool refreshLive() {
+  String days[4]; int dayCount = 0; time_t now = time(nullptr);
+  for (int i = 0; i < matchCount; i++) {
+    if (matches[i].finished || matches[i].kickoff > now || now - matches[i].kickoff > 5 * 86400) continue;
+    String d = dayStamp(matches[i].kickoff); bool seen = false;
+    for (int k = 0; k < dayCount; k++) if (days[k] == d) seen = true;
+    if (!seen && dayCount < 4) days[dayCount++] = d;
+  }
+  bool ok = dayCount > 0;
+  for (int k = 0; k < dayCount; k++) {
+    int n = 0;
+    if (!loadEspn(leagueIdx(), days[k], espnList, 24, n)) { ok = false; continue; }
+    for (int i = 0; i < matchCount; i++) {
+      Match &m = matches[i];
+      if (m.finished || m.kickoff > now || dayStamp(m.kickoff) != days[k]) continue;
+      int j = findEspn(espnList, n, m.home, m.away, m.kickoff);
+      if (j >= 0) applyEspn(m, espnList[j]);
+    }
+  }
+  for (int i = 0; i < matchCount; i++) if (matches[i].espn && matches[i].live && millis() - matches[i].espnAt > 600000UL) matches[i].espn = false;   // ESPN antwortet nicht mehr
+  return ok;
+}
+// Spielt der eigene Verein gerade in einem anderen Wettbewerb als dem angezeigten?
+bool favGameDue() {
+  if (!planCount || plan[0].lg < 0 || plan[0].lg == leagueIdx()) return false;
+  long age = (long)(time(nullptr) - plan[0].kickoff);
+  return age >= 0 && age < 3 * 3600 && !(favGame.kickoff == plan[0].kickoff && favGame.finished);
+}
+bool refreshFavGame() {
+  const Plan &p = plan[0];
+  if (favGame.kickoff != p.kickoff) {
+    memset(&favGame, 0, sizeof favGame);
+    favGame.id = 1; favGame.kickoff = p.kickoff; favGame.g1 = favGame.g2 = -1;
+    strlcpy(favGame.home, p.home, sizeof favGame.home); strlcpy(favGame.away, p.away, sizeof favGame.away);
+    favGame.homeId = p.atHome ? favId : -1; favGame.awayId = p.atHome ? -1 : favId;
+  }
+  int n = 0;
+  if (!loadEspn(p.lg, dayStamp(p.kickoff), espnList, 24, n)) return false;
+  int j = findEspn(espnList, n, p.home, p.away, p.kickoff);
+  if (j >= 0) applyEspn(favGame, espnList[j]);
+  return true;
+}
+// Konferenz: 1. Liga, 2. Liga und Pokal von heute; laufende Spiele zuerst
+bool refreshKonf() {
+  static String emptyOn[3];   // Wettbewerbe ohne Spiele heute nicht immer wieder abfragen
+  static Espn fresh[24];
+  String today = dayStamp(time(nullptr)); int n = 0; bool ok = true;
+  for (int lg = 0; lg < 3; lg++) {
+    if (emptyOn[lg] == today) continue;
+    int had = n;
+    if (!loadEspn(lg, today, fresh, 24, n)) ok = false;
+    else if (n == had) emptyOn[lg] = today;
+  }
+  if (!ok && !n) return false;
+  auto rank = [](const Espn &e) { return e.state == 'L' ? 0 : e.state == 'V' ? 1 : 2; };
+  for (int i = 1; i < n; i++) for (int j = i; j > 0 && (rank(fresh[j]) < rank(fresh[j - 1]) || (rank(fresh[j]) == rank(fresh[j - 1]) && fresh[j].t < fresh[j - 1].t)); j--) { Espn t = fresh[j]; fresh[j] = fresh[j - 1]; fresh[j - 1] = t; }
+  memcpy(konf, fresh, sizeof konf); konfCount = n; konfLoaded = true; konfAt = time(nullptr);
+  return true;
+}
+bool konfLive() { for (int i = 0; i < konfCount; i++) if (konf[i].state == 'L') return true; return false; }
+
+bool loadLineup() {
+  JsonDocument filter;
+  JsonObject r = filter["rosters"][0].to<JsonObject>();
+  r["homeAway"] = true; r["formation"] = true; r["team"]["shortDisplayName"] = true;
+  JsonObject p = r["roster"][0].to<JsonObject>();
+  p["jersey"] = true; p["starter"] = true; p["subbedIn"] = true; p["subbedOut"] = true;
+  p["position"]["abbreviation"] = true; p["athlete"]["lastName"] = true; p["athlete"]["shortName"] = true;
+  p["stats"][0]["name"] = true; p["stats"][0]["value"] = true;
+  JsonObject h = filter["header"]["competitions"][0].to<JsonObject>();
+  h["status"]["displayClock"] = true; h["status"]["type"]["state"] = true; h["status"]["type"]["shortDetail"] = true;
+  h["competitors"][0]["homeAway"] = true; h["competitors"][0]["score"] = true;
+  JsonDocument doc;
+  if (!fetchJson(String("https://site.api.espn.com/apis/site/v2/sports/soccer/") + ESPN_SLUG[lineLg] + "/summary?event=" + String(lineId), doc, filter, true)) return false;
+  lineup[0].n = lineup[1].n = 0;
+  for (JsonObject ro : doc["rosters"].as<JsonArray>()) {
+    Lineup &l = lineup[strcmp(ro["homeAway"] | "", "home") ? 1 : 0];
+    strlcpy(l.team, ascii(ro["team"]["shortDisplayName"] | "").c_str(), sizeof l.team);
+    strlcpy(l.formation, ro["formation"] | "", sizeof l.formation);
+    for (JsonObject pl : ro["roster"].as<JsonArray>()) {
+      if (l.n >= 28) break;
+      Player &x = l.p[l.n++]; memset(&x, 0, sizeof x);
+      x.nr = num(pl["jersey"]);
+      const char *name = pl["athlete"]["lastName"] | ""; if (!*name) name = pl["athlete"]["shortName"] | "";
+      strlcpy(x.name, ascii(name).c_str(), sizeof x.name);
+      strlcpy(x.pos, pl["position"]["abbreviation"] | "", sizeof x.pos);
+      x.start = pl["starter"] | false; x.in = pl["subbedIn"] | false; x.out = pl["subbedOut"] | false;
+      for (JsonObject st : pl["stats"].as<JsonArray>()) {
+        const char *what = st["name"] | ""; int v = (int)(st["value"] | 0.0f);
+        if (!strcmp(what, "totalGoals")) x.goals = v; else if (!strcmp(what, "yellowCards")) x.yellow = v; else if (!strcmp(what, "redCards")) x.red = v;
+      }
+    }
+  }
+  JsonObject c = doc["header"]["competitions"][0];
+  const char *st = c["status"]["type"]["state"] | "";
+  int g1 = 0, g2 = 0;
+  for (JsonObject t : c["competitors"].as<JsonArray>()) { if (!strcmp(t["homeAway"] | "", "home")) g1 = num(t["score"]); else g2 = num(t["score"]); }
+  String score = String(g1) + ":" + String(g2) + " ";
+  if (!strcmp(st, "in")) score += strcmp(c["status"]["type"]["shortDetail"] | "", "HT") ? String(c["status"]["displayClock"] | "") : String("HZ");
+  else if (!strcmp(st, "post")) score += "Ende";
+  else score = "";
+  strlcpy(lineScore, score.c_str(), sizeof lineScore);
+  lineLive = strcmp(st, "post") != 0;   // auch vor dem Anpfiff weiter nachsehen
   return true;
 }
 
@@ -418,13 +653,15 @@ String standText() {
   return (insecure ? "! " : "") + String("Stand ") + clockText(time(nullptr));
 }
 
+int dayFrom() {   // passen nicht alle Spiele auf den Schirm: beendete zuerst weglassen
+  int from = 0; while (matchCount - from > 9 && matches[from].finished) from++; return from;
+}
 void drawDay() {
   tft.fillScreen(C_BG);
   header(groupName[0] ? groupName : "Spieltag", standText());
   if (!matchCount) { tft.setTextDatum(MC_DATUM); tft.setTextColor(C_MUTED, C_BG); tft.drawString("Lade Spiele ...", 160, 130, 2); return; }
   int y = 32;
-  int from = 0;   // passen nicht alle Spiele auf den Schirm: beendete zuerst weglassen
-  while (matchCount - from > 9 && matches[from].finished) from++;
+  int from = dayFrom();
   for (int i = from; i < matchCount && i < from + 9; i++, y += 23) {
     const Match &m = matches[i];
     bool fav = favId && (m.homeId == favId || m.awayId == favId), live = isLive(m);
@@ -433,7 +670,7 @@ void drawDay() {
     tft.fillRect(0, y, 320, 22, bg);
     tft.setTextDatum(TL_DATUM);
     if (fresh) { tft.setTextColor(TFT_YELLOW, bg); tft.drawString(m.minute ? "TOR " + String(m.minute) + "'" : String("TOR"), 4, y + 3, 2); }
-    else { tft.setTextColor(live ? C_LIVE : C_MUTED, bg); tft.drawString(live ? "live" : m.finished ? "Ende" : dayText(m.kickoff), 4, y + 3, 2); }
+    else { tft.setTextColor(live ? C_LIVE : C_MUTED, bg); tft.drawString(live ? String(m.clock[0] ? m.clock : "live") : m.finished ? String("Ende") : dayText(m.kickoff), 4, y + 3, 2); }
     tft.setTextColor(fresh && m.goalHome ? TFT_YELLOW : C_INK, bg);
     tft.setTextDatum(TR_DATUM); tft.drawString(m.home, 150, y + 3, 2);
     tft.setTextColor(fresh && !m.goalHome ? TFT_YELLOW : C_INK, bg);
@@ -492,10 +729,11 @@ void drawFav() {
   if (row) { tft.setTextColor(C_ACCENT, C_BG); tft.drawString(String(place) + ". Platz  -  " + String(row->pts) + " Punkte", 160, 80, 4); }
   const Match *m = nullptr;
   for (int i = 0; i < matchCount; i++) if (favId && (matches[i].homeId == favId || matches[i].awayId == favId)) m = &matches[i];
+  if (favLive()) m = &favGame;   // spielt gerade in einem anderen Wettbewerb
   if (m && (m->g1 >= 0 || !planCount)) {   // Spiel des aktuellen Spieltags
     bool live = isLive(*m);
     tft.setTextColor(live ? C_LIVE : C_MUTED, C_BG);
-    tft.drawString(live ? "Laeuft gerade" : m->finished ? "Letztes Spiel" : "Naechstes Spiel", 160, 110, 2);
+    tft.drawString(live ? String("Laeuft gerade  ") + m->clock : m->finished ? String("Letztes Spiel") : String("Naechstes Spiel"), 160, 110, 2);
     tft.setTextColor(C_INK, C_BG);
     drawFit(String(m->home) + "  -  " + m->away, 160, 134, 312);
     if (m->g1 >= 0) { tft.setTextColor(live ? C_LIVE : C_INK, C_BG); tft.drawString(String(m->g1) + ":" + String(m->g2), 160, 178, 7); }
@@ -567,6 +805,106 @@ void drawPick() {
     tft.fillRoundRect(x, y, 155, 21, 4, c);
     tft.setTextDatum(ML_DATUM); tft.setTextColor(C_INK, c); tft.drawString(rows[i].name, x + 8, y + 10, 2);
   }
+}
+
+// Konferenz: alle deutschen Spiele von heute auf einen Blick
+void drawKonf() {
+  tft.fillScreen(C_BG);
+  header("Konferenz", demo ? String("DEMO") : konfCount > 9 ? "+" + String(konfCount - 9) + " weitere" : konfAt ? "Stand " + clockText(konfAt) : String(""));
+  if (demo || !konfCount) {
+    tft.setTextDatum(MC_DATUM); tft.setTextColor(C_MUTED, C_BG);
+    tft.drawString(demo ? "Nur mit WLAN" : konfLoaded ? "Heute keine Spiele" : "Lade Spiele ...", 160, 130, 2); return;
+  }
+  String mine = favName.length() ? teamKey(favName.c_str()) : String("");
+  for (int i = 0; i < konfCount && i < 9; i++) {
+    const Espn &e = konf[i]; int y = 32 + i * 23;
+    bool live = e.state == 'L', fav = mine.length() && (strstr(e.hn, mine.c_str()) || strstr(e.an, mine.c_str()));
+    uint16_t bg = fav ? C_FAV : C_BG;
+    tft.fillRect(0, y, 320, 22, bg);
+    tft.setTextDatum(TL_DATUM); tft.setTextColor(live ? C_LIVE : C_MUTED, bg);
+    tft.drawString(live ? String(e.clock) : e.state == 'E' ? String("Ende") : e.state == 'X' ? String("abgesagt") : clockText(e.t), 4, y + 3, 2);
+    tft.setTextColor(C_INK, bg);
+    tft.setTextDatum(TR_DATUM); tft.drawString(e.home, 150, y + 3, 2);
+    tft.setTextDatum(TL_DATUM); tft.drawString(e.away, 194, y + 3, 2);
+    tft.setTextDatum(TC_DATUM); tft.setTextColor(live ? C_LIVE : C_INK, bg);
+    tft.drawString(live || e.state == 'E' ? String(e.g1) + ":" + String(e.g2) : String("-:-"), 172, y + 3, 2);
+    tft.drawFastHLine(0, y + 22, 320, C_LINE);
+  }
+}
+
+// Aufstellung auf dem Spielfeld, quer: Tor links, Angriff rechts
+int posLine(const char *p) {   // 0 Tor, 1 Abwehr, 2 defensives, 3 zentrales, 4 offensives Mittelfeld, 5 Sturm
+  if (!strcmp(p, "G") || !strcmp(p, "GK")) return 0;
+  if (strchr(p, 'B') || !strcmp(p, "D") || !strncmp(p, "CD", 2) || !strcmp(p, "SW")) return 1;   // auch LWB und RWB
+  if (!strncmp(p, "DM", 2)) return 2;
+  if (!strncmp(p, "AM", 2) || !strncmp(p, "LW", 2) || !strncmp(p, "RW", 2)) return 4;
+  if (p[0] == 'F' || !strncmp(p, "CF", 2) || !strncmp(p, "ST", 2) || !strncmp(p, "LF", 2) || !strncmp(p, "RF", 2)) return 5;
+  return 3;
+}
+int posSide(const char *p) {   // 0 links außen, 1 halblinks, 2 Mitte, 3 halbrechts, 4 rechts außen
+  int n = strlen(p);
+  if (n >= 2 && p[n - 2] == '-') return p[n - 1] == 'L' ? 1 : p[n - 1] == 'R' ? 3 : 2;
+  return p[0] == 'L' ? 0 : p[0] == 'R' ? 4 : 2;
+}
+void drawPlayer(int x, int y, const Player &p, uint16_t color, int maxW) {
+  uint16_t c = p.out ? 0x7BEF : color;
+  tft.fillCircle(x, y, 10, c); tft.drawCircle(x, y, 10, TFT_WHITE);
+  tft.setTextDatum(MC_DATUM); tft.setTextColor(TFT_WHITE, c); tft.drawString(String(p.nr), x, y + 1, 2);
+  String n = p.name; while (n.length() > 2 && tft.textWidth(n, 1) > maxW) n.remove(n.length() - 1);
+  tft.setTextColor(TFT_WHITE); tft.drawString(n, x, y + 15, 1);
+  for (int g = 0; g < p.goals && g < 3; g++) { tft.fillCircle(x + 10 + g * 6, y - 8, 3, TFT_WHITE); tft.drawCircle(x + 10 + g * 6, y - 8, 3, TFT_BLACK); }
+  if (p.red || p.yellow) tft.fillRect(x - 15, y - 11, 5, 7, p.red ? TFT_RED : TFT_YELLOW);
+  if (p.out) tft.fillTriangle(x + 7, y + 4, x + 14, y + 4, x + 10, y + 9, TFT_RED);   // ausgewechselt
+}
+void drawLineup() {
+  const Lineup &l = lineup[lineSide];
+  tft.fillScreen(C_BG);
+  tft.fillRect(0, 0, 320, 28, C_ACCENT); tft.fillTriangle(6, 14, 16, 6, 16, 22, TFT_WHITE);   // zurück
+  tft.setTextColor(TFT_WHITE, C_ACCENT); tft.setTextDatum(ML_DATUM);
+  tft.drawString(String(l.team[0] ? l.team : lineTeam[lineSide]) + "  " + l.formation, 26, 14, 2);
+  tft.setTextDatum(MR_DATUM); tft.drawString(lineScore, 314, 14, 2);
+  const uint16_t G1 = 0x12C3, G2 = 0x1B65, CHALK = 0xBDF7;
+  for (int i = 0; i < 8; i++) tft.fillRect(i * 40, 28, 40, 188, i % 2 ? G2 : G1);
+  tft.drawRect(3, 31, 314, 182, CHALK); tft.drawFastVLine(160, 31, 182, CHALK); tft.drawCircle(160, 122, 22, CHALK);
+  tft.drawRect(3, 80, 32, 84, CHALK); tft.drawRect(285, 80, 32, 84, CHALK);
+  tft.setTextDatum(MC_DATUM); tft.setTextColor(TFT_WHITE);
+  if (demo || !lineId) { tft.drawString(demo ? "Aufstellungen nur mit WLAN" : "Keine Daten fuer dieses Spiel", 160, 100, 2); return; }
+  if (!l.n) { tft.drawString("Aufstellung noch nicht da", 160, 96, 2); tft.drawString("(kommt etwa 1 Stunde vor Anpfiff)", 160, 146, 2); return; }
+  int row[6][11], count[6] = {};
+  for (int i = 0; i < l.n; i++) if (l.p[i].start) { int k = posLine(l.p[i].pos); if (count[k] < 11) row[k][count[k]++] = i; }
+  for (int k = 0; k < 6; k++) for (int i = 1; i < count[k]; i++)
+    for (int j = i; j > 0 && posSide(l.p[row[k][j]].pos) < posSide(l.p[row[k][j - 1]].pos); j--) { int t = row[k][j]; row[k][j] = row[k][j - 1]; row[k][j - 1] = t; }
+  int used = 0; for (int k = 0; k < 6; k++) if (count[k]) used++;
+  int step = used > 1 ? 264 / (used - 1) : 0, at = 0;
+  for (int k = 0; k < 6; k++) {
+    if (!count[k]) continue;
+    int x = 28 + step * at++;
+    for (int i = 0; i < count[k]; i++) drawPlayer(x, 26 + 180 * (i + 1) / (count[k] + 1), l.p[row[k][i]], lineSide ? 0xC2A0 : 0x1B7A, step ? step - 4 : 60);
+  }
+  // unten: Einwechslungen, sonst die Bank
+  bool subs = false; for (int i = 0; i < l.n; i++) if (l.p[i].in) subs = true;
+  String t = subs ? "Ein: " : "Bank: ";
+  for (int i = 0; i < l.n; i++) if (!l.p[i].start && (!subs || l.p[i].in)) t += String(l.p[i].nr) + " " + l.p[i].name + (l.p[i].goals ? "(T), " : ", ");
+  if (t.endsWith(", ")) t.remove(t.length() - 2);
+  tft.setTextDatum(TL_DATUM); tft.setTextColor(subs ? C_LIVE : C_MUTED, C_BG);
+  for (int line = 0; line < 2 && t.length(); line++) {
+    int len = t.length(); while (len > 1 && tft.textWidth(t.substring(0, len), 1) > 312) len--;
+    if (len < (int)t.length()) { int sp = t.lastIndexOf(' ', len); if (sp > 0) len = sp; }
+    tft.drawString(t.substring(0, len), 4, 219 + line * 11, 1);
+    t = t.substring(len); t.trim();
+  }
+}
+void openLineup(int lg, long id, time_t kickoff, const char *home, const char *away, int side) {
+  tft.fillScreen(C_BG); header("Aufstellung", "", false);
+  tft.setTextDatum(MC_DATUM); tft.setTextColor(C_MUTED, C_BG); tft.drawString("Lade Aufstellung ...", 160, 130, 2);
+  if (screen != S_LINEUP) lineBack = screen;
+  strlcpy(lineTeam[0], home, sizeof lineTeam[0]); strlcpy(lineTeam[1], away, sizeof lineTeam[1]);
+  for (Lineup &l : lineup) { l.n = 0; l.team[0] = l.formation[0] = 0; }
+  lineScore[0] = 0; lineLg = lg; lineSide = side; lineLive = true;
+  if (!demo && !id) { int n = 0; if (loadEspn(lg, dayStamp(kickoff), espnList, 24, n)) { int j = findEspn(espnList, n, home, away, kickoff); if (j >= 0) id = espnList[j].id; } }
+  lineId = id;
+  if (id && !demo) loadLineup();
+  lastLine = millis(); screen = S_LINEUP; touchPause = millis(); dirty = true;
 }
 
 // ---------- Update über WLAN ----------
@@ -717,7 +1055,7 @@ void demoTick(unsigned long now) {
 }
 
 // ---------- Menü: Ansichten wie Apps auf dem Handy ----------
-enum Tile { T_LIVE, T_TABLE, T_FAV, T_PLAN, T_CLOCK, T_LEAGUE, T_GOALS, T_SOUND, T_LIGHT, T_ROTATE, T_TEST, T_SETUP, TILES };
+enum Tile { T_LIVE, T_KONF, T_TABLE, T_FAV, T_PLAN, T_CLOCK, T_LEAGUE, T_GOALS, T_SOUND, T_LIGHT, T_ROTATE, T_SETUP, TILES };
 const int TILE_W = 74, TILE_H = 65;
 int tileX(int i) { return 3 + (i % 4) * (TILE_W + 6); }
 int tileY(int i) { return 33 + (i / 4) * (TILE_H + 4); }
@@ -726,6 +1064,7 @@ String clip(const String &t, int n) { return t.length() > (unsigned)n ? t.substr
 uint16_t tileColor(int i) {
   switch (i) {
     case T_LIVE: return C_ACCENT;
+    case T_KONF: return 0x9009;
     case T_TABLE: return 0x1B7A;
     case T_FAV: return 0xD3A0;
     case T_PLAN: return 0x0410;
@@ -765,14 +1104,14 @@ void drawIcon(int i, int cx, int cy) {
     case T_ROTATE:
       tft.drawCircle(cx, cy, 11, w); tft.drawCircle(cx, cy, 10, w); tft.drawCircle(cx, cy, 9, w);
       tft.fillRect(cx + 2, cy - 13, 13, 10, bg); tft.fillTriangle(cx + 2, cy - 15, cx + 2, cy - 5, cx + 9, cy - 10, w); break;
-    case T_TEST: tft.drawCircle(cx, cy, 12, w); tft.drawCircle(cx, cy, 11, w); tft.fillRect(cx - 2, cy - 2, 4, 9, w); tft.fillRect(cx - 2, cy - 7, 4, 4, w); break;
+    case T_KONF: for (int k = 0; k < 4; k++) tft.fillRoundRect(cx - 13 + (k % 2) * 14, cy - 11 + (k / 2) * 12, 12, 10, 2, w); break;   // vier Bildschirme
     default:
       for (int k = 0; k < 8; k++) { float a = k * 0.785f; tft.fillCircle(cx + (int)(11 * cosf(a)), cy + (int)(11 * sinf(a)), 3, w); }
       tft.fillCircle(cx, cy, 9, w); tft.fillCircle(cx, cy, 4, bg);
   }
 }
 void drawTile(int i, const String &sub) {
-  static const char *names[] = { "Live", "Tabelle", "Verein", "Plan", "Uhr", "Liga", "Tore", "Ton", "Licht", "Wechsel", "Test", "Optionen" };
+  static const char *names[] = { "Live", "Konferenz", "Tabelle", "Verein", "Plan", "Uhr", "Liga", "Tore", "Ton", "Licht", "Wechsel", "Optionen" };
   int x = tileX(i), y = tileY(i); uint16_t c = tileColor(i);
   tft.fillRoundRect(x, y, TILE_W, TILE_H, 8, c);
   drawIcon(i, x + TILE_W / 2, y + 18);
@@ -787,6 +1126,7 @@ void drawHome() {
   for (int i = 0; i < matchCount; i++) { if (isLive(matches[i])) live++; else if (!matches[i].finished && matches[i].g1 < 0 && !next) next = &matches[i]; }
   int place = 0; for (int i = 0; i < rowCount; i++) if (favId && rows[i].id == favId) place = i + 1;
   drawTile(T_LIVE, live ? String(live) + " live" : next ? dayText(next->kickoff) : String("Spieltag"));
+  drawTile(T_KONF, konfLive() ? "live" : "heute");
   drawTile(T_TABLE, isCup() ? String("nur Liga") : rowCount ? "1. " + String(rows[0].name) : String("laedt ..."));
   drawTile(T_FAV, place ? String(place) + ". Platz" : favName.length() ? ascii(favName.c_str()) : String("waehlen"));
   drawTile(T_PLAN, planCount ? dateText(plan[0].kickoff).substring(0, 9) : String("-"));
@@ -796,8 +1136,7 @@ void drawHome() {
   drawTile(T_SOUND, soundOn ? "an" : "aus");
   drawTile(T_LIGHT, lightMode == 0 ? "nachts aus" : lightMode == 1 ? "hell" : "gedimmt");
   drawTile(T_ROTATE, rotate ? "automatisch" : "aus");
-  drawTile(T_TEST, "Version " + versionText());
-  drawTile(T_SETUP, "WLAN");
+  drawTile(T_SETUP, "Version " + versionText());
   if (live) tft.fillCircle(tileX(0) + TILE_W - 9, tileY(0) + 9, 4, C_LIVE);   // grüner Punkt: es läuft gerade etwas
 }
 void openView(int v) { screen = v; touchPause = millis(); rotIdx = 0; nextAuto = 0; dirty = true; }
@@ -806,7 +1145,7 @@ void nextLeague() {   // 1. Liga → 2. Liga → Pokal
   league = league == "bl1" ? "bl2" : league == "bl2" ? "dfb" : "bl1";
   prefs.putString("liga", league);
   groupId = 0; matchCount = 0; rowCount = 0; lastChange[0] = 0; groupName[0] = 0; status = "";
-  lastGroup = lastCheck = lastTable = retryAt = 0;
+  lastGroup = lastCheck = lastTable = lastLive = retryAt = 0;
 }
 void homeTap(int x, int y) {
   if (y < 30) { screen = prevScreen; dirty = true; return; }   // Kopfzeile: zurück
@@ -815,6 +1154,7 @@ void homeTap(int x, int y) {
     dirty = true;
     switch (i) {
       case T_LIVE: openView(S_DAY); break;
+      case T_KONF: lastKonf = 0; openView(S_KONF); break;
       case T_TABLE: openView(isCup() ? S_DAY : S_TABLE1); break;
       case T_FAV: openView(favId || favName.length() ? S_FAV : S_PICK); break;
       case T_PLAN: openView(S_PLAN); break;
@@ -824,7 +1164,6 @@ void homeTap(int x, int y) {
       case T_SOUND: soundOn = !soundOn; prefs.putBool("ton", soundOn); beep(1200, 60); break;
       case T_LIGHT: lightMode = (lightMode + 1) % 3; prefs.putInt("licht", lightMode); break;
       case T_ROTATE: rotate = !rotate; prefs.putBool("rundlauf", rotate); break;
-      case T_TEST: touchMsg = ""; openView(S_TEST); break;
       default: setupPortalScreen();
     }
     return;
@@ -856,7 +1195,7 @@ void autoAdvance(unsigned long now) {
 void updateLight(unsigned long now) {
   static int cur = -1;
   bool awake = touchPause && now - touchPause < 30000;
-  dimmed = nightMode() && !awake && !overlayUntil && !anyLive();
+  dimmed = nightMode() && !awake && !overlayUntil && !anyLive() && !favLive();
   int target = dimmed ? 6 : lightMode == 2 && !awake && !overlayUntil ? 60 : 255;
   if (target != cur) { ledcWrite(BL_CHANNEL, target); cur = target; }
 }
@@ -876,6 +1215,8 @@ void draw() {
     case S_TEST: drawTest(); break;
     case S_HOME: drawHome(); break;
     case S_PICK: drawPick(); break;
+    case S_KONF: drawKonf(); break;
+    case S_LINEUP: drawLineup(); break;
     default: drawFav();
   }
   dirty = false;
@@ -1039,6 +1380,10 @@ void onTap(int x, int y, const TS_Point &raw) {
   if (overlayUntil) { afterGoal(); return; }
   if (screen == S_HOME) { homeTap(x, y); return; }
   if (screen == S_FAV && x > 244 && y >= 30 && y < 62) { openView(S_PICK); return; }
+  if (screen == S_LINEUP) {   // Kopfzeile: zurück, Spielfeld: das andere Team
+    if (y < 30) { screen = lineBack; dirty = true; return; }
+    lineSide = !lineSide; dirty = true; return;
+  }
   if (y < 30) {   // Kopfzeile: Menü öffnen
     if (screen == S_TEST) { led(0, 0, 0); ledStep = 0; }
     prevScreen = screen >= S_COUNT ? S_DAY : screen; screen = S_HOME; dirty = true; beep(1000, 30); return;
@@ -1059,6 +1404,14 @@ void onTap(int x, int y, const TS_Point &raw) {
     else if (b == 3) { updateState = "wird geprueft ..."; drawTest(); checkUpdate(true); }
     else { screen = S_DAY; led(0, 0, 0); ledStep = 0; touchMsg = ""; }
     dirty = true; return;
+  }
+  int row = (y - 32) / 23;   // ein Spiel antippen: Aufstellung (links Heim, rechts Gast)
+  if (screen == S_KONF) {
+    if (y >= 32 && row < 9 && row < konfCount && !demo) { const Espn e = konf[row]; openLineup(e.lg, e.id, e.t, e.home, e.away, x > 172); }
+    return;
+  }
+  if (screen == S_DAY && y >= 32 && row < 9 && dayFrom() + row < matchCount) {
+    const Match &m = matches[dayFrom() + row]; openLineup(leagueIdx(), m.espnId, m.kickoff, m.home, m.away, x > 172); return;
   }
   do screen = (screen + (x < 160 ? S_COUNT - 1 : 1)) % S_COUNT; while (!viewOk(screen));
   dirty = true;
@@ -1109,13 +1462,19 @@ void loop() {
     bool live = anyLive();
     if (due(lastGroup, 15UL * 60000)) done(refreshGroup(), lastGroup);
     // Während Live-Spielen alle 30 s nachsehen, sonst alle 15 Minuten
-    if (groupId && due(lastCheck, live ? 30000UL : matchCount ? 15UL * 60000 : 60000UL) && (!matchCount || changed())) {
+    if (groupId && due(lastCheck, live ? (espnOk ? 120000UL : 30000UL) : matchCount ? 15UL * 60000 : 60000UL) && (!matchCount || changed())) {
       bool ok = refreshMatches(); if (!ok) lastChange[0] = 0;
       done(ok, lastCheck);
     }
+    // Live-Stände von ESPN: alle 30 s, ältere Spiele ohne Ergebnis alle 15 Minuten
+    int open = openGames();
+    if (open && due(lastLive, open == 2 ? 30000UL : 15UL * 60000)) { espnOk = refreshLive(); dirty = true; }
+    if (favGameDue() && due(lastFavGame, 30000UL) && refreshFavGame()) dirty = true;
+    if (screen == S_KONF && !dimmed && due(lastKonf, konfLive() ? 45000UL : konfLoaded ? 5UL * 60000 : 20000UL) && refreshKonf()) dirty = true;
+    if (screen == S_LINEUP && lineId && lineLive && due(lastLine, 60000UL) && loadLineup()) dirty = true;
     if (!isCup() && due(lastTable, (live ? 3UL : 30UL) * 60000)) done(refreshTable(), lastTable);
     if (favId && due(lastPlan, 3UL * 3600000)) done(refreshPlan(), lastPlan);
-    if (planCount && plan[0].kickoff < time(nullptr) - 2 * 3600) { for (int i = 1; i < planCount; i++) plan[i - 1] = plan[i]; planCount--; dirty = true; }
+    if (planCount && plan[0].kickoff < time(nullptr) - 3 * 3600) { for (int i = 1; i < planCount; i++) plan[i - 1] = plan[i]; planCount--; dirty = true; }
     kickoffReminder();
     // Neue Version: kurz nach dem Start und dann einmal am Tag, nie während Live-Spielen oder eines Tor-Hinweises
     static unsigned long lastUpd = 0; static bool updChecked = false;
@@ -1131,6 +1490,7 @@ void loop() {
   // Ansichten wechseln automatisch (nach Antippen 60 s Pause); Menü und Gerätetest schließen sich von selbst
   if (screen == S_TEST && now - touchPause > 300000) { screen = S_DAY; led(0, 0, 0); dirty = true; }
   if ((screen == S_HOME || screen == S_PICK) && now - touchPause > 60000) { screen = screen == S_HOME ? prevScreen : S_FAV; dirty = true; }
+  if (screen == S_LINEUP && now - touchPause > 10UL * 60000) { screen = lineBack; dirty = true; }
   autoAdvance(now);
   static int lastMinute = -1;
   int minute = (int)(time(nullptr) / 60);

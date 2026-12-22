@@ -57,9 +57,9 @@
     <div class="device"><canvas id="tafel" width="960" height="720" role="img" aria-label="Bedienbare Vorschau der Tafel" aria-describedby="tafel-text"></canvas></div>
     <div>
       <h2 id="try-title">Hier ausprobieren</h2>
-      <p>Echte Daten, gleiche Bedienung: links oben tippen oder lange drücken öffnet das Menü, sonst geht es zur nächsten Ansicht.</p>
+      <p>Echte Daten, gleiche Bedienung: Die rote Kopfzeile öffnet das Menü, ein Tipp auf ein Spiel zeigt die Aufstellung, sonst geht es zur nächsten Ansicht.</p>
       <div class="keys">
-        <button data-tafel="home">Menü</button><button data-tafel="day">Spieltag</button><button data-tafel="table1">Tabelle</button><button data-tafel="fav">Verein</button><button data-tafel="plan">Plan</button><button data-tafel="clock">Uhr</button><button class="go" data-tafel="goal">Tor!</button>
+        <button data-tafel="home">Menü</button><button data-tafel="day">Spieltag</button><button data-tafel="konf">Konferenz</button><button data-tafel="table1">Tabelle</button><button data-tafel="fav">Verein</button><button data-tafel="plan">Plan</button><button data-tafel="clock">Uhr</button><button class="go" data-tafel="goal">Tor!</button>
       </div>
       <p id="tafel-text" class="sr" role="status"></p>
     </div>
@@ -67,8 +67,10 @@
 
   <h2>Was sie kann</h2>
   <ul class="can">
-    <li><b>Menü wie am Handy</b>Zwölf Kacheln für Live, Tabelle, Verein, Plan, Uhr und Einstellungen.</li>
+    <li><b>Menü wie am Handy</b>Zwölf Kacheln für Live, Konferenz, Tabelle, Verein, Plan, Uhr und Einstellungen.</li>
     <li><b>Tor-Alarm</b>Großes Bild, Licht und Ton. Im Spieltag ist markiert, wo das Tor fiel. Auf Wunsch nur für deinen Verein.</li>
+    <li><b>Live-Aufstellungen</b>Ein Spiel antippen: Startelf auf dem Feld, Tore, Karten und Wechsel.</li>
+    <li><b>Konferenz</b>Alle Spiele des Tages aus 1. Liga, 2. Liga und Pokal auf einem Bild.</li>
     <li><b>Spielplan und Erinnerung</b>Die nächsten fünf Spiele deines Vereins und ein Hinweis 15 Minuten vor Anpfiff.</li>
     <li><b>1. Liga, 2. Liga, DFB-Pokal</b>Im Menü umschalten, ohne PC.</li>
     <li><b>Nachtmodus</b>Von 23 bis 7 Uhr dunkel und still, außer es läuft ein Spiel.</li>
@@ -84,7 +86,7 @@
       <li>Nach etwa einer Minute startet die Tafel. Weiter bei „Einrichten am Handy“.</li>
     </ol>
     <div class="variants">
-      <div class="variant"><b>Original (meist Micro-USB)</b><small>Die häufigste Version des Displays.</small>
+      <div class="variant"><b>Original (meist Micro-USB)</b><small>Die häufigste Version. Im Zweifel zuerst diese nehmen, auch wenn dein Board USB-C hat.</small>
         <esp-web-install-button manifest="firmware/manifest-cyd.json"><button slot="activate">Installieren</button><span slot="unsupported">Bitte Chrome oder Edge am PC nutzen.</span><span slot="not-allowed">Nur über https möglich.</span></esp-web-install-button></div>
       <div class="variant"><b>USB-C</b><small>Wenn bei „Original“ die Farben invertiert aussehen.</small>
         <esp-web-install-button manifest="firmware/manifest-cyd-usbc.json"><button slot="activate">Installieren</button><span slot="unsupported">Bitte Chrome oder Edge am PC nutzen.</span></esp-web-install-button></div>
@@ -104,7 +106,7 @@
 
   <h2>Was du brauchst</h2>
   <p>ESP32-2432S028R („Cheap Yellow Display“), ein USB-Datenkabel, ein USB-Netzteil und optional einen kleinen 8-Ω-Lautsprecher mit JST-1,25-mm-Stecker für den Torjubel. Programm, Anleitung und Quelltext: <a href="https://github.com/puderkanone/fabim/tree/main/esp32/bundesliga-tafel" target="_blank" rel="noopener">auf GitHub</a>.</p>
-  <p style="color:var(--muted);font-size:14px">Daten: OpenLigaDB. Installation mit ESP Web Tools. Die Vorschau oben ist nachgebaut, Schrift und Farben weichen auf dem Gerät leicht ab.</p>
+  <p style="color:var(--muted);font-size:14px">Daten: OpenLigaDB und ESPN. Installation mit ESP Web Tools. Die Vorschau oben ist nachgebaut, Schrift und Farben weichen auf dem Gerät leicht ab.</p>
 </main>
 <script src="vorschau.js"></script>
 </body>
