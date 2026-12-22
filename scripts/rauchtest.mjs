@@ -28,6 +28,12 @@ const BROWSERS = [
 const browser = process.env.BROWSER ?? BROWSERS.find(existsSync);
 if (!browser) { console.error('Kein Edge oder Chrome gefunden. Pfad über BROWSER=... angeben.'); process.exit(2); }
 
+// Doppelte Namen: Eine zweite Funktion gleichen Namens ersetzt die erste ohne Fehlermeldung.
+const source = await readFile(join(root, 'index.html'), 'utf8'), twice = list => [...new Set(list.filter((x, i) => list.indexOf(x) !== i))];
+const code = [...source.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
+const early = [...twice([...code.matchAll(/^(?:async )?function (\w+)|^(?:const|let) (\w+) =/gm)].map(m => m[1] ?? m[2])).map(n => `Name doppelt vergeben: ${n}`),
+  ...twice([...source.replace(/<script[\s\S]*?<\/script>/g, '').matchAll(/\sid="([^"]+)"/g)].map(m => m[1])).map(n => `id doppelt vergeben: ${n}`)];
+
 // Kleiner Webserver für den Ordner
 const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.json':'application/json', '.webmanifest':'application/manifest+json', '.png':'image/png', '.svg':'image/svg+xml' };
 const server = createServer(async (req, res) => {
@@ -85,17 +91,28 @@ const report = await run(`
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const until = async (f, ms = 15000) => { const t = Date.now(); while (!f() && Date.now() - t < ms) await wait(100); return f(); };
   const steps = [];
+  // Platzhalter wie „undefined“ dürfen nirgends im Text stehen.
+  const plain = html => { const d = document.createElement('div'); d.innerHTML = html ?? ''; return d.textContent.replace(/\\s+/g, ' '); };
+  const odd = (where, text) => { const hit = /.{0,40}(undefined|NaN|\\[object|Infinity|Invalid Date).{0,25}/.exec(text); if (hit && steps.filter(s => s.startsWith('FEHLER')).length < 12) steps.push('FEHLER ' + where + ': „' + hit[0].trim() + '“'); };
   if (!await until(() => typeof data !== 'undefined' && data)) return { steps, fail:'Daten kamen nicht an' };
   for (const lg of ['bl1', 'bl2', 'cl', 'dfb']) {
     document.querySelector('[data-liga="' + lg + '"]').click();
-    if (!await until(() => data?.league === lg)) { steps.push(lg === 'cl' && !${existsSync(FIX)} ? 'HINWEIS cl: nicht geprüft (keine Beispieldaten, ESPN antwortet Browsern ohne Fenster nicht)' : 'FEHLER ' + lg + ': lädt nicht'); continue; }
+    if (!await until(() => data?.league === lg, 30000)) { steps.push(lg === 'cl' && !${existsSync(FIX)} ? 'HINWEIS cl: nicht geprüft (keine Beispieldaten, ESPN antwortet Browsern ohne Fenster nicht)' : 'FEHLER ' + lg + ': lädt nicht'); continue; }
     await wait(300);
     const t = data.table[0]?.teamInfoId, m = data.matches.find(isDone);
     if (t) { openSheet({ type:'club', id:t }); await wait(600); $('sheet').close(); }
     if (m) { openSheet({ type:'match', id:m.matchID }); await wait(1500); $('sheet').close(); }
-    if (lg !== 'dfb') for (const mode of ['home', 'away', 'outlook', 'all']) { tableMode = mode; renderTable(); }
+    if (lg !== 'dfb') for (const mode of ['home', 'away', 'outlook', ...(lg === 'cl' ? [] : ['form', 'matrix', 'year']), 'all']) { tableMode = mode; renderTable(); odd(lg + ' Tabelle ' + mode, $('table').innerText + $('season').innerText); }
+    // Jede Vereinsseite, jede Saison-Story und jedes Spiel einmal berechnen, ohne sie anzuzeigen.
+    let views = 0;
+    for (const id of Object.keys(data.teams).map(Number)) {
+      for (const [name, make] of [['Übersicht', () => clubInfo(id)], ['Spiele', () => clubGames(id)], ['Vergleich', () => clubCompare({ id })], ['Story', () => wrappedSlides(id).map(x => [x.kicker, x.big, x.small ?? '', x.line].map(v => v === null ? '' : String(v ?? '')).join(' ')).join(' | ')]]) {
+        try { odd(lg + ' ' + name + ' ' + short(data.teams[id]), plain(make())); views++; } catch (e) { steps.push('FEHLER ' + lg + ' ' + name + ' ' + id + ': ' + e.message); }
+      }
+    }
+    for (const g of data.matches) { try { odd(lg + ' Spiel ' + g.matchID, plain(gameCard(g))); views++; } catch (e) { steps.push('FEHLER ' + lg + ' Spiel ' + g.matchID + ': ' + e.message); } }
     if (document.documentElement.scrollWidth > innerWidth + 1) steps.push('FEHLER ' + lg + ': Seite breiter als der Bildschirm');
-    steps.push(lg + ': ' + data.matches.length + ' Spiele');
+    steps.push(lg + ': ' + data.matches.length + ' Spiele, ' + views + ' Ansichten');
   }
   document.querySelector('[data-liga="bl1"]').click(); await until(() => data?.league === 'bl1');
   for (const open of [() => openSim(), () => openQuiz(), () => openFriends(), () => openWeek(), () => openSearch(), () => $('features').showModal(), () => { $('notify').showModal(); renderNotify(); }]) {
@@ -110,6 +127,7 @@ if (notes.length) { console.log(`Hinweise (Netzwerk fremder Dienste, ${notes.len
 console.log(`Beispieldaten: ${replayed} aus Dateien${recorded ? `, ${recorded} neu aufgenommen` : ''}${missing.length ? `, ${missing.length} fehlen (node scripts/rauchtest.mjs --aufnehmen)` : ''}`);
 console.log(`Rauchtest mit ${browser.split(/[\\/]/).pop()} für ${root}`);
 for (const s of report?.steps ?? []) console.log('  ·', s);
+problems.unshift(...early);
 if (report?.fail) problems.unshift(report.fail);
 for (const s of report?.steps ?? []) if (s.startsWith('FEHLER')) problems.push(s.slice(7));
 if (typeof report === 'string') problems.unshift(report);
