@@ -1,6 +1,6 @@
 {
   "name": "Bundesliga-Tafel (USB-C mit ST7789)",
-  "version": "Build 10",
+  "version": "Build 11",
   "new_install_prompt_erase": true,
   "builds": [
     {
