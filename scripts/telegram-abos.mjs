@@ -5,7 +5,7 @@
 //   /start test, /test schickt eine Testnachricht (Knopf „Test“ auf der Seite)
 //   /status            zeigt das Abo
 //   /stop              beendet alle Mitteilungen
-//   /heute, /naechstes, /tabelle, /spieler, /hilfe   Fragen zum Fußball (befehle.mjs)
+//   /heute, /naechstes, /spieltag, /tabelle, /torjaeger, /spieler, /hilfe, Knöpfe und Namen   Fragen zum Fußball (befehle.mjs)
 // Ein Lauf wartet bis zu MINUTES Minuten auf neue Nachrichten, damit Antworten nach Sekunden kommen.
 // Nebenbei schickt er den Tor-Alarm (tore-watch.mjs) und pünktlich die Wochen-Nachrichten (mitteilungen.mjs).
 // Geänderte Abos werden sofort ins Projekt geschrieben (in GitHub Actions per git push).
@@ -13,7 +13,7 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import { TOKEN, PAGE, loadAbos, saveAbos, tg, html } from './telegram.mjs';
 import { goalWatch } from './tore-watch.mjs';
-import { answer, HELP } from './befehle.mjs';
+import { answer, HELP, KEYBOARD } from './befehle.mjs';
 
 if (!TOKEN) { console.log('Telegram ist noch nicht eingerichtet (Geheimnis TELEGRAM_TOKEN fehlt).'); process.exit(0); }
 
@@ -78,7 +78,9 @@ function weekly(abos) {
 await tg('setMyCommands', { commands:[
   { command:'heute', description:'Spiele von heute mit Live-Stand' },
   { command:'naechstes', description:'Nächstes Spiel deines Vereins' },
-  { command:'tabelle', description:'Tabelle 1. Liga (/tabelle 2 für die 2. Liga)' },
+  { command:'spieltag', description:'Ergebnisse und Termine des Spieltags' },
+  { command:'tabelle', description:'Tabelle (/tabelle 2 für die 2. Liga)' },
+  { command:'torjaeger', description:'Beste Torschützen und Vorlagengeber' },
   { command:'spieler', description:'Steckbrief eines Spielers, z. B. /spieler Musiala' },
   { command:'test', description:'Testnachricht schicken' },
   { command:'status', description:'Dein Abo anzeigen' },
@@ -108,7 +110,7 @@ do {
       const team = arg.match(/t(\d+)/)?.[1];
       const name = (arg.match(/n([A-Za-z0-9_-]+)$/)?.[1] ?? '').replace(/_/g, ' ');
       abos.chats[chat] = { w:flag('w'), e:flag('e'), c:flag('c'), t:team ? [team] : [], n:name };
-      await tg('sendMessage', { chat_id:chat, parse_mode:'HTML', text:`✅ <b>Eingerichtet.</b> Du bekommst jetzt:\n${describe(abos.chats[chat])}\n\nAusprobieren: /test · Ändern: auf der Seite neu auswählen · Beenden: /stop` });
+      await tg('sendMessage', { chat_id:chat, parse_mode:'HTML', reply_markup:KEYBOARD, text:`✅ <b>Eingerichtet.</b> Du bekommst jetzt:\n${describe(abos.chats[chat])}\n\nAusprobieren: /test · Ändern: auf der Seite neu auswählen · Beenden: /stop` });
     } else if (cmd === '/stop') {
       delete abos.chats[chat];
       await tg('sendMessage', { chat_id:chat, text:'🛑 Alle Mitteilungen sind aus. Wieder einschalten geht über die Glocke auf der Fußball-Seite.' });
@@ -116,8 +118,9 @@ do {
       const abo = abos.chats[chat];
       await tg('sendMessage', { chat_id:chat, parse_mode:'HTML', text:abo ? `Dein Abo:\n${describe(abo)}` : `Noch kein Abo. Einrichten über die Glocke auf ${PAGE}` });
     } else {
+      tg('sendChatAction', { chat_id:chat, action:'typing' });   // „schreibt …“, während die Daten geholt werden
       const reply = await answer(cmd, text.slice(cmd.length).trim(), abos.chats[chat]);
-      await tg('sendMessage', { chat_id:chat, parse_mode:'HTML', disable_web_page_preview:true,
+      await tg('sendMessage', { chat_id:chat, parse_mode:'HTML', disable_web_page_preview:true, reply_markup:KEYBOARD,
         text:reply ?? `👋 Hallo! Ich bin der Fußball-Bot.\n\n${HELP}` });
     }
   }
