@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14161d" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.openligadb.de" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&display=swap">
 <style>
   /* Matchday-Poster: helles Papier, schwarze Tinte, ein Signalrot, kursive schmale Sportschrift, Vereinsfarben als Streifen */
@@ -3892,7 +3893,7 @@ const badgesHtml = () => `<h3 class="sr-h">Erfolge <small>${BADGES.filter(b => b
   <ul class="badges">${BADGES.map(([id, icon, name, how]) => `<li class="${badges[id] ? 'got' : ''}" title="${esc(how)}${badges[id] ? ` · seit ${new Date(badges[id]).toLocaleDateString('de-DE')}` : ''}"><span aria-hidden="true">${icon}</span><b>${esc(name)}</b><small>${esc(how)}</small></li>`).join('')}</ul>`;
 
 /* ---------- Was ist neu: einmal pro Version ---------- */
-const VERSION = '2026-12-22p';
+const VERSION = '2026-12-22q';
 const NEWS = ['Ewige Tabelle seit 2008/09 mit allen Meistern (Tabelle → Mehr …)', 'Jahrestabelle 2026: Wer war von Januar bis Dezember am besten? (Tabelle → Mehr …)', 'Der Telegram-Bot hat jetzt Knöpfe, Torjäger und den Spieltag. Du kannst ihm auch einfach „Bayern“ schreiben.'];
 function showNews() {
   const seen = store.get('seenVersion');
